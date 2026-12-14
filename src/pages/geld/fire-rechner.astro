@@ -95,7 +95,8 @@ function berechne() {
     kapital = (kapital + sparen) * (1 + realeRendite);
     jahre += 1;
   }
-  const erreichbar = sparen > 0 && jahre < 100;
+  // Wer das Ziel schon erreicht hat, braucht keine Sparrate mehr.
+  const erreichbar = kapital >= fireZiel;
 
   const ziel = document.getElementById('fire-jahre');
   ziel.textContent = erreichbar ? `${jahre} Jahre` : 'Nicht erreichbar';

@@ -28,7 +28,7 @@ const guideHtml = `
 <p><strong>Beispiel:</strong> ${eur(3500)} Monatsverdienst, sieben Jahre und acht Monate. Die acht Monate zählen als volles Jahr, also ${bsp.jahre} Jahre × ${satz} × ${eur(3500)} = ${eur(bsp.abfindung)}. Bei sieben Jahren und genau sechs Monaten blieben es ${bspKnapp.jahre} Jahre und ${eur(bspKnapp.abfindung)}.</p>
 
 <h3>Steuer: die Fünftelregelung</h3>
-<p>Eine Abfindung ist steuerpflichtig. Als Entschädigung im Sinne des § 24 Nr. 1 EStG gehört sie aber zu den außerordentlichen Einkünften (§ 34 Abs. 2 Nr. 2 EStG), für die § 34 Abs. 1 die Progression mildert: Die Steuer beträgt das Fünffache des Unterschieds zwischen der Steuer auf das übrige Einkommen und der Steuer auf das übrige Einkommen zuzüglich eines Fünftels der Abfindung.</p>
+<p>Eine Abfindung ist steuerpflichtig. Als Entschädigung im Sinne des § 24 Nr. 1 EStG gehört sie aber zu den außerordentlichen Einkünften (§ 34 Abs. 2 Nr. 2 EStG), für die § 34 Abs. 1 die Progression mildert: Die Steuer beträgt das Fünffache des Unterschieds zwischen der Steuer auf das übrige Einkommen und der Steuer auf das übrige Einkommen zuzüglich eines Fünftels der Abfindung. Voraussetzung ist, dass die Abfindung in einem Kalenderjahr zufließt (Zusammenballung). Seit 2025 berücksichtigt der Arbeitgeber die Fünftelregelung nicht mehr beim Lohnsteuerabzug (§ 39b Abs. 3 EStG); die Ermäßigung gibt es erst über die Einkommensteuererklärung.</p>
 <p>Bei ${eur(40000)} zu versteuerndem Einkommen ohne die Abfindung kosten die ${eur(bsp.abfindung)} regulär ${eur(steuer.ohneFuenftelregelung)} Einkommensteuer, mit Fünftelregelung ${eur(steuer.mitFuenftelregelung)} – ${eur(steuer.ersparnis)} weniger. Wer ohnehin im Spitzensteuersatz liegt, spart dagegen kaum etwas. Solidaritätszuschlag und Kirchensteuer sind nicht eingerechnet.</p>
 `;
 
@@ -41,7 +41,7 @@ const faqs = [
 ---
 <Layout
   title={`Abfindungsrechner ${year}`}
-  description="Abfindung nach § 1a KSchG mit Aufrundung angefangener Jahre berechnen – und die Einkommensteuer mit und ohne Fünftelregelung."
+  description="Abfindung nach § 1a KSchG mit Aufrundung von mehr als sechs Monaten auf ein volles Jahr berechnen – und die Einkommensteuer mit und ohne Fünftelregelung."
   canonicalPath="/geld/abfindungsrechner/"
   categoryColor={cat.color}
   categoryLight={cat.colorLight}

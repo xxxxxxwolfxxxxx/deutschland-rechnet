@@ -7,6 +7,13 @@ import { CALCULATORS, CATEGORIES } from '../../data/calculators';
 const calc = CALCULATORS.find(c => c.slug === 'gmbh-vs-einzelunternehmen')!;
 const cat = CATEGORIES[calc.category];
 const year = new Date().getFullYear();
+// Belastungen fuer den Erklaertext aus denselben Saetzen wie der Rechner
+const HEBESATZ_BSP = 410;
+const kstSoli = 0.15 * 1.055;
+const gewStGmbH = 0.035 * HEBESATZ_BSP / 100;
+const thesaurierung = kstSoli + gewStGmbH;
+const vollausschuettung = thesaurierung + (1 - thesaurierung) * 0.25 * 1.055;
+const pct = (x: number) => (x * 100).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %';
 ---
 <Layout
   title={`GmbH vs. Einzelunternehmen ${year}`}
@@ -60,15 +67,11 @@ const year = new Date().getFullYear();
 
   <CalculatorGuide
     title="So funktioniert der Vergleich GmbH vs. Einzelunternehmen"
-    content={`<p><strong>Die Wahl der Rechtsform ist eine Steuerfrage:</strong> Ein Einzelunternehmer zahlt Einkommensteuer (bis 45%) + Sozialversicherung (ca. 19,5%) + Gewerbesteuer auf alle Gewinne. Eine GmbH zahlt Körperschaftsteuer (15%) + Solidaritätszuschlag (5,5%) + Gewerbesteuer, aber erst bei Ausschüttung wird der Gesellschafter (als Privatperson) mit Abgeltungsteuer (25%) belastet.</p>
+    content={`<p><strong>Was verglichen wird:</strong> Das Einzelunternehmen zahlt Einkommensteuer nach § 32a EStG mit Solidaritätszuschlag und Gewerbesteuer; die Gewerbesteuer wird nach § 35 EStG bis zum Vierfachen des Messbetrags auf die Einkommensteuer angerechnet. Die GmbH zahlt Körperschaftsteuer (15 %) mit Solidaritätszuschlag und Gewerbesteuer ohne Freibetrag; was sie ausschüttet, kostet beim Gesellschafter zusätzlich Abgeltungsteuer (25 %) mit Solidaritätszuschlag. Sozialversicherung, Geschäftsführergehalt, Kirchensteuer und die laufenden Kosten der GmbH rechnet der Rechner nicht mit.</p>
 
-<p><strong>Der Break-Even punkt:</strong> Bei Gewinnen unter 40.000€ ist meist das Einzelunternehmen günstiger (weniger Aufwand, keine GmbH-Kosten). Ab 50.000-80.000€ wird die GmbH interessanter, weil die GmbH-Steuerbelastung niedriger ist, wenn man Gewinne einbehält (thesauriert). Der exakte Punkt hängt vom persönlichen Grenzsteuersatz ab.</p>
+<p><strong>Einbehalten oder ausschütten:</strong> Bei einem Hebesatz von ${HEBESATZ_BSP} % kostet ein Euro Gewinn, der in der GmbH bleibt, ${pct(thesaurierung)} Steuern. Wird er ganz ausgeschüttet, sind es ${pct(vollausschuettung)}, unabhängig von der Höhe des Gewinns. Das Einzelunternehmen liegt auch bei hohen Gewinnen darunter. Ein Vorteil der GmbH entsteht nur, solange Gewinne im Unternehmen bleiben, und er ist ein Aufschub: Bei der späteren Ausschüttung fällt die Abgeltungsteuer nach.</p>
 
-<p><strong>Die Steuerstundungs-Strategie:</strong> Eine GmbH ermöglicht es, Gewinne mit nur 31,65% (15% KSt + 5,5% Soli + 11,15% Gewerbesteuer im Schnitt) zu besteuern und einzubehalten. Erst wenn Sie Geld ausschütten, zahlt der Gesellschafter zusätzlich Abgeltungsteuer (25%). Ein Einzelunternehmer zahlt sofort die volle Steuerlast (bis 45% ESt).</p>
-
-<p><strong>Versteckte Kosten der GmbH:</strong> Gründung (800-1.500€), jährliche Bilanzbuchhaltung (500-2.000€), Steuererklärungen, Geschäftsführervergütung (mind. angemessen), Gewerbesteuer auch bei Verlust (in manchen Bundesländern). Das addiert sich zu 3.000-5.000€ pro Jahr.</p>
-
-<p><strong>Praktisches Beispiel:</strong> Bei 100.000€ Gewinn zahlt ein Einzelunternehmer (Stklasse IV, Hebesatz 410%) ca. 40.000€ Gewinnesteuer + Gewerbesteuer. Eine GmbH mit gleicher Ausschüttung zahlt ca. 28.000€. Aber: Nach GmbH-Gründungs- und Betriebskosten ist der Vorteil nur noch 5.000-10.000€. Lohnt sich erst bei wiederkehrend hohen Gewinnen.</p>`}
+<p><strong>Kosten neben den Steuern:</strong> Notar und Handelsregister bei der Gründung, laufend Buchführung nach HGB, Jahresabschluss und dessen Offenlegung. Diese Kosten verringern einen Steuervorteil der GmbH zusätzlich; der Rechner zeigt nur die Steuern.</p>`}
     relatedSlugs={['gewerbesteuer-rechner', 'brutto-netto-rechner', 'gehaltserhoehung-rechner']}
   />
 </Layout>
