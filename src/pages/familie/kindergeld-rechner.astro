@@ -11,6 +11,7 @@ import {
   FREIBETRAG_JE_KIND,
   berechneKindergeld,
 } from '../../../public/scripts/kindergeld.js';
+import { tariflicheEinkommensteuer } from '../../../public/scripts/einkommensteuer.js';
 const calc = CALCULATORS.find(c => c.slug === 'kindergeld-rechner')!;
 const cat = CATEGORIES[calc.category];
 const year = new Date().getFullYear();
@@ -21,14 +22,27 @@ const year = new Date().getFullYear();
 const euro = (n: number) => n.toLocaleString('de-DE') + ' €';
 const kindergeldTabelle = [1, 2, 3, 4, 5].map((n) => berechneKindergeld({ anzahlKinder: n }));
 
+// Ab welchem zu versteuernden Einkommen schlägt der Freibetrag das Kindergeld?
+// Gesucht wird auf 1.000 € genau, ein Kind, ohne Solidaritätszuschlag und
+// Kirchensteuer. Bis Dezember 2026 standen hier 75.000 € und 40.000 €.
+function schwelleFreibetrag(freibetrag: number, kindergeldJahr: number, splitting: boolean) {
+  for (let zvE = 20_000; zvE <= 300_000; zvE += 100) {
+    const ersparnis = tariflicheEinkommensteuer(zvE, splitting) - tariflicheEinkommensteuer(zvE - freibetrag, splitting);
+    if (ersparnis > kindergeldJahr) return Math.round(zvE / 1000) * 1000;
+  }
+  throw new Error('Kindergeld: keine Schwelle für den Kinderfreibetrag gefunden');
+}
+const schwellePaar = schwelleFreibetrag(FREIBETRAG_JE_KIND, KINDERGELD_MONAT * 12, true);
+const schwelleEinzeln = schwelleFreibetrag(FREIBETRAG_JE_KIND / 2, KINDERGELD_MONAT * 6, false);
+
 const faqs = [
-  { q: 'Wer hat Anspruch auf Kindergeld?', a: 'Eltern, deren Kinder unter 18 Jahren sind, oder unter 25 Jahren wenn das Kind in Ausbildung oder Studium ist.' },
+  { q: 'Wer hat Anspruch auf Kindergeld?', a: `Eltern für Kinder unter 18 Jahren ohne weitere Bedingung. Bis 21 gilt der Anspruch, wenn das Kind arbeitsuchend gemeldet ist, bis 25 während Ausbildung, Studium oder Freiwilligendienst und in einer Übergangszeit von höchstens vier Monaten zwischen zwei Abschnitten. Ohne Altersgrenze besteht er für Kinder, die sich wegen einer vor dem 25. Geburtstag eingetretenen Behinderung nicht selbst unterhalten können (§ 32 Abs. 4 EStG).` },
   { q: 'Wie hoch ist das Kindergeld?', a: `Das Kindergeld beträgt seit Januar 2026 einheitlich ${euro(KINDERGELD_MONAT)} pro Kind und Monat (§ 66 Abs. 1 EStG) – unabhängig von der Reihenfolge der Kinder. Die frühere Staffelung (mehr ab dem dritten oder vierten Kind) wurde abgeschafft.` },
-  { q: 'Wird mein Einkommen berücksichtigt?', a: 'Nein, Kindergeld ist grundsätzlich einkommensunabhängig. Es gibt aber Grenzen beim Kinderfreibetrag.' },
-  { q: 'Wann endet der Kindergeldanspruch?', a: 'Entweder wenn das Kind 18 wird, bei Ausbildung mit 25 Jahren oder wenn das Kind eine Erwerbstätigkeit beginnt.' },
+  { q: 'Wird mein Einkommen berücksichtigt?', a: `Nein, Kindergeld gibt es unabhängig vom Einkommen der Eltern und des Kindes. Ihr Einkommen entscheidet aber darüber, ob am Jahresende statt des Kindergelds die Freibeträge günstiger sind. Das prüft das Finanzamt von sich aus.` },
+  { q: 'Wann endet der Kindergeldanspruch?', a: `Mit dem 18. Geburtstag, sofern keine Verlängerung greift, spätestens mit dem 25. Eine Erwerbstätigkeit des Kindes beendet den Anspruch nicht automatisch: Während der ersten Ausbildung spielt sie keine Rolle, danach ist sie bis 20 Wochenstunden, im Ausbildungsverhältnis oder als Minijob unschädlich (§ 32 Abs. 4 Satz 2 und 3 EStG).` },
   { q: 'Kann Kindergeld gepfändet werden?', a: 'Grundsätzlich nicht. Nach § 76 EStG kann der Anspruch auf Kindergeld nur wegen gesetzlicher Unterhaltsansprüche des Kindes gepfändet werden, für das es festgesetzt und ausgezahlt wird. Für alle anderen Forderungen ist es unpfändbar.' },
   { q: 'Kann ich Kindergeld und Kinderfreibetrag zusammen nutzen?', a: 'Nein, dies wird automatisch in der Steuererklärung verglichen. Die günstigere Variante wird angewendet.' },
-  { q: 'Wie beantrage ich Kindergeld?', a: 'Kindergeld wird nicht automatisch gezahlt, sondern muss bei der Familienkasse der Bundesagentur für Arbeit beantragt werden. Der Antrag ist seit 2024 vollständig digital über das Portal "Familienkasse Digital" möglich. Für Neugeborene wird der Antrag innerhalb der ersten sechs Monate empfohlen, da eine rückwirkende Zahlung nur für maximal sechs Monate erfolgt.' },
+  { q: 'Wie beantrage ich Kindergeld?', a: `Bei der Familienkasse der Bundesagentur für Arbeit. Das Gesetz sieht den elektronischen Antrag vor; die Familienkasse kann darauf verzichten, dann genügt ein unterschriebener Antrag auf Papier (§ 67 EStG). Warten Sie nicht zu lange: Rückwirkend ausgezahlt wird nur für die letzten sechs Monate vor dem Monat, in dem der Antrag eingeht (§ 70 Abs. 1 EStG).` },
   { q: 'Was ist der Kinderzuschlag?', a: 'Der Kinderzuschlag nach § 6a BKGG ist eine zusätzliche Leistung für Familien mit geringem Einkommen, die zwar ihren eigenen Bedarf, aber nicht den ihrer Kinder vollständig decken können. Sein Höchstbetrag ist nicht fest, sondern nach § 6a Abs. 2 BKGG an das sächliche Existenzminimum eines Kindes gekoppelt und wird jährlich neu ermittelt; hinzu kommt ein Sofortzuschlag von 25 € monatlich. Den aktuellen Betrag gibt die Familienkasse bekannt. Er kann parallel zum Kindergeld bezogen werden.' },
 ];
 ---
@@ -46,7 +60,7 @@ const faqs = [
   </div>
   <CalculatorShell
     calculator={calc}
-    intro={`Mit dem Kindergeld-Rechner berechnen Sie den monatlichen und jährlichen Kindergeldanspruch für Ihre Familie. Seit Januar 2026 beträgt das Kindergeld einheitlich ${euro(KINDERGELD_MONAT)} pro Kind und Monat (§ 66 Abs. 1 EStG). Der Rechner zeigt Ihnen außerdem, ob der Kinderfreibetrag nach § 32 Abs. 6 EStG für Sie steuerlich günstiger wäre – das lohnt sich in der Regel ab einem zu versteuernden Einkommen von ca. 75.000 € (Zusammenveranlagung).`}
+    intro={`Mit dem Kindergeld-Rechner berechnen Sie den monatlichen und jährlichen Kindergeldanspruch für Ihre Familie. Seit Januar 2026 beträgt das Kindergeld einheitlich ${euro(KINDERGELD_MONAT)} pro Kind und Monat (§ 66 Abs. 1 EStG). Der Rechner zeigt Ihnen außerdem, ob der Kinderfreibetrag nach § 32 Abs. 6 EStG für Sie steuerlich günstiger wäre – das ist bei einem Kind und Zusammenveranlagung ab einem zu versteuernden Einkommen von rund ${euro(schwellePaar)} der Fall.`}
     sourceNote={`${euro(KINDERGELD_MONAT)} je Kind und Monat nach § 66 Abs. 1 EStG. Freibeträge nach § 32 Abs. 6 Satz 1 EStG: ${euro(KINDERFREIBETRAG_JE_ELTERNTEIL)} sächliches Existenzminimum und ${euro(BEA_FREIBETRAG_JE_ELTERNTEIL)} Betreuungs- und Erziehungsbedarf, je Elternteil – zusammenveranlagt ${euro(FREIBETRAG_JE_KIND)} je Kind. Quelle: Gesetzestext, gesetze-im-internet.de.`}
     explanation={`Das Kindergeld wird nach § 66 EStG bzw. § 6 BKGG gezahlt und beträgt seit Januar 2026 einheitlich ${euro(KINDERGELD_MONAT)} pro Kind und Monat. Der Anspruch besteht bis zum 18. Lebensjahr, bei Ausbildung oder Studium bis zum 25. Lebensjahr. Das Finanzamt führt bei der Steuererklärung automatisch eine Günstigerprüfung durch: Es vergleicht das ausgezahlte Kindergeld mit der Steuerersparnis durch die Freibeträge nach § 32 Abs. 6 EStG (zusammen ${euro(FREIBETRAG_JE_KIND)} je Kind bei Zusammenveranlagung) und wendet die für Sie vorteilhaftere Variante an.`}
     faqs={faqs}
@@ -102,13 +116,13 @@ const faqs = [
 
     <p><strong>Antragstellung bei der Familienkasse:</strong> Kindergeld wird nicht automatisch ausgezahlt, sondern muss bei der Familienkasse der Bundesagentur für Arbeit beantragt werden. Der Antrag kann seit 2024 vollständig digital über das Portal <em>Familienkasse Digital</em> gestellt werden. Für Neugeborene empfiehlt sich der Antrag innerhalb der ersten sechs Monate nach Geburt – eine rückwirkende Zahlung ist nur für maximal sechs Monate möglich (§ 66 Abs. 3 EStG).</p>
 
-    <p><strong>Kindergeld vs. Kinderfreibetrag – die Günstigerprüfung:</strong> Das Finanzamt vergleicht bei der Einkommensteuererklärung automatisch, ob das ausgezahlte Kindergeld (${euro(KINDERGELD_MONAT)} × 12 = ${euro(KINDERGELD_MONAT * 12)} pro Kind und Jahr) oder die Freibeträge nach § 32 Abs. 6 EStG steuerlich vorteilhafter sind. Zusammenveranlagte Eltern setzen je Kind ${euro(KINDERFREIBETRAG_JE_ELTERNTEIL * 2)} für das sächliche Existenzminimum und ${euro(BEA_FREIBETRAG_JE_ELTERNTEIL * 2)} für den Betreuungs- und Erziehungsbedarf an, zusammen ${euro(FREIBETRAG_JE_KIND)}. Bei zusammenveranlagten Ehepaaren lohnt sich der Kinderfreibetrag in der Regel ab einem zu versteuernden Einkommen von etwa 75.000 € – bei Alleinerziehenden bereits ab ca. 40.000 €. Sie müssen sich nicht vorab entscheiden: Die günstigere Variante wird automatisch angewendet.</p>
+    <p><strong>Kindergeld vs. Kinderfreibetrag – die Günstigerprüfung:</strong> Das Finanzamt vergleicht bei der Einkommensteuererklärung automatisch, ob das ausgezahlte Kindergeld (${euro(KINDERGELD_MONAT)} × 12 = ${euro(KINDERGELD_MONAT * 12)} pro Kind und Jahr) oder die Freibeträge nach § 32 Abs. 6 EStG steuerlich vorteilhafter sind. Zusammenveranlagte Eltern setzen je Kind ${euro(KINDERFREIBETRAG_JE_ELTERNTEIL * 2)} für das sächliche Existenzminimum und ${euro(BEA_FREIBETRAG_JE_ELTERNTEIL * 2)} für den Betreuungs- und Erziehungsbedarf an, zusammen ${euro(FREIBETRAG_JE_KIND)}. Bei einem Kind ist der Freibetrag für zusammenveranlagte Paare ab einem zu versteuernden Einkommen von rund ${euro(schwellePaar)} günstiger, für einzeln veranlagte Eltern mit halbem Freibetrag und halbem Kindergeld ab rund ${euro(schwelleEinzeln)}. Sie müssen sich nicht vorab entscheiden: Die günstigere Variante wird automatisch angewendet.</p>
 
     <p><strong>Anspruchsdauer und Verlängerung:</strong> Kindergeld wird grundsätzlich bis zum 18. Geburtstag gezahlt. Bei Kindern in Ausbildung, Studium oder einem anerkannten Freiwilligendienst (FSJ, BFD) verlängert sich der Anspruch bis zum 25. Lebensjahr (§ 32 Abs. 4 EStG). Zwischen zwei Ausbildungsabschnitten besteht der Anspruch für bis zu vier Monate weiter. Bei Kindern mit Behinderung, die sich nicht selbst unterhalten können, entfällt die Altersgrenze vollständig.</p>
 
-    <p><strong>Was hat sich zum Januar 2026 geändert?</strong> Das Kindergeld ist von 255 € auf ${euro(KINDERGELD_MONAT)} gestiegen. § 66 Abs. 3 EStG koppelt es an die Freibeträge: Werden diese angehoben, erhöht sich das Kindergeld entsprechend und wird auf volle Euro kaufmännisch gerundet. Die Freibeträge nach § 32 Abs. 6 EStG wurden ebenfalls angehoben, um die kalte Progression auszugleichen. Der Sofortzuschlag von 25 € monatlich für Kinder in Familien mit geringem Einkommen bleibt bestehen (§ 6a Abs. 2 Satz 4 BKGG).</p>
+    <p><strong>Was hat sich zum Januar 2026 geändert?</strong> Das Kindergeld ist von 255 € auf ${euro(KINDERGELD_MONAT)} gestiegen. § 66 Abs. 3 EStG koppelt es an die Freibeträge: Werden diese angehoben, erhöht sich das Kindergeld entsprechend und wird auf volle Euro kaufmännisch gerundet. Die Freibeträge nach § 32 Abs. 6 EStG wurden ebenfalls angehoben. Der Sofortzuschlag von 25 € monatlich für Kinder in Familien mit geringem Einkommen bleibt bestehen (§ 6a Abs. 2 Satz 4 BKGG).</p>
 
-    <p><strong>Praktische Hinweise:</strong> Kindergeld wird in der Regel am Anfang oder Mitte des Monats ausgezahlt – der genaue Termin richtet sich nach der letzten Ziffer Ihrer Kindergeldnummer. Ein Kontoauszug mit dem Verwendungszweck „FK" + Kindergeldnummer bestätigt den Eingang. Kindergeld ist weitgehend pfändungsgeschützt: Nach § 76 EStG kann der Anspruch nur wegen gesetzlicher Unterhaltsansprüche des Kindes gepfändet werden, für das es festgesetzt und ausgezahlt wird. Bei getrennt lebenden Eltern erhält derjenige Elternteil das Kindergeld, bei dem das Kind überwiegend lebt.</p>
+    <p><strong>Praktische Hinweise:</strong> Der Auszahlungstermin richtet sich nach der letzten Ziffer Ihrer Kindergeldnummer; die Termine veröffentlicht die Familienkasse. Kindergeld ist weitgehend pfändungsgeschützt: Nach § 76 EStG kann der Anspruch nur wegen gesetzlicher Unterhaltsansprüche des Kindes gepfändet werden, für das es festgesetzt und ausgezahlt wird. Bei getrennt lebenden Eltern erhält derjenige Elternteil das Kindergeld, bei dem das Kind überwiegend lebt.</p>
     `}
     relatedSlugs={['elterngeld-rechner', 'betreuungskosten-rechner']}
   />

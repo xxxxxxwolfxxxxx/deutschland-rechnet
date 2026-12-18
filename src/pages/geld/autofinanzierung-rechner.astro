@@ -4,9 +4,18 @@ import CalculatorShell from '../../components/CalculatorShell.astro';
 import ArtikelNullProzent from '../../components/artikel/null-prozent-finanzierung-barzahlerrabatt.astro';
 import CalculatorGuide from '../../components/CalculatorGuide.astro';
 import { CALCULATORS, CATEGORIES } from '../../data/calculators';
+import { darlehenskosten } from '../../../public/scripts/annuitaet.js';
 const calc = CALCULATORS.find(c => c.slug === 'autofinanzierung-rechner')!;
 const cat = CATEGORIES[calc.category];
 const year = new Date().getFullYear();
+
+// Beispiele aus demselben Modul wie die Kreditrechner. Bis Dezember 2026 gab
+// die FAQ die Gesamtrückzahlung (22.560 €) als „Zinskosten" aus.
+const KONDITION = { sollzins: 5, monate: 60 };
+const kredit20 = darlehenskosten({ betrag: 20_000, ...KONDITION });
+const kredit15 = darlehenskosten({ betrag: 15_000, ...KONDITION });
+const eur = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' €';
+const eur2 = (n: number) => n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 ---
 <Layout
   title={`Autofinanzierung Rechner ${year}`}
@@ -23,14 +32,14 @@ const year = new Date().getFullYear();
   <CalculatorShell
     calculator={calc}
     intro="Mit dem Autofinanzierung-Rechner berechnen Sie die monatliche Kreditrate und die Gesamtkosten für Ihren Autokauf."
-    sourceNote="Berechnung basiert auf aktuellen Autofinanzierungs-Konditionen."
-    explanation="Die Autofinanzierung ist ein Ratenkredit speziell für den Autokauf. Das Fahrzeug dient als Sicherheit. Die Konditionen sind oft günstiger als ein normaler Kredit."
+    sourceNote="Annuitätendarlehen mit gleichbleibender Rate. Zinssatz, Laufzeit und Anzahlung sind Ihre Eingaben – tragen Sie die Werte aus Ihrem Angebot ein."
+    explanation="Die Autofinanzierung ist ein Ratenkredit speziell für den Autokauf. Häufig dient das Fahrzeug der Bank als Sicherheit. Für den Vergleich zählt der effektive Jahreszins, nicht die Monatsrate."
     faqs={[
-      { q: "Was ist der Unterschied zwischen Autofinanzierung und Kredit?", a: "Bei Autofinanzierung ist das Auto die Sicherheit. Die Zinsen sind dadurch meist niedriger (3-7% statt 5-10%). Allerdings: Das Auto wird beliehen." },
-      { q: "Was kostet die Autofinanzierung insgesamt?", a: "Beispiel: 25.000€ Auto, 5.000€ Eigenkapital, 5% Zinsen, 60 Monate = 376€/Monat = 22.560€ Zinskosten + Gebühren." },
-      { q: "Wie viel Eigenkapital sollte ich mitbringen?", a: "Mindestens 10-15% (2.500-3.750€ bei 25.000€ Auto). Mit 20% bekommen Sie bessere Konditionen. Ohne Eigenkapital sind die Zinsen höher." },
-      { q: "Sollte ich lieber leasen oder finanzieren?", a: "Finanzierung: Für viele KM/Jahr, wenn Sie das Auto behalten wollen. Leasing: Für wenig KM, wenn Sie regelmäßig das Auto wechseln wollen." },
-      { q: "Kann ich vorzeitig tilgen?", a: "Ja, ohne Vorfälligkeitsentschädigung (seit 2016). Das spart Zinsen und ist empfohlen, wenn Sie Liquidität haben." }
+      { q: "Was ist der Unterschied zwischen Autofinanzierung und Kredit?", a: `Ein Autokredit ist zweckgebunden: Die Bank weiß, was gekauft wird, und lässt sich das Auto häufig als Sicherheit übereignen. Deshalb kann der Zins niedriger sein als bei einem Kredit zur freien Verwendung. Dafür gehört das Fahrzeug bis zur letzten Rate rechtlich der Bank und darf nicht ohne Weiteres verkauft werden.` },
+      { q: "Was kostet die Autofinanzierung insgesamt?", a: `Beispiel: 25.000 € Kaufpreis, 5.000 € Anzahlung, also 20.000 € Kredit zu 5 % über 60 Monate. Das ergibt ${eur2(kredit20.rate)} im Monat und insgesamt ${eur(kredit20.gezahlt)}. Davon sind ${eur(kredit20.zinsen)} Zinsen, der Rest ist die Rückzahlung des Kredits.` },
+      { q: "Wie viel Eigenkapital sollte ich mitbringen?", a: `Eine feste Vorgabe gibt es nicht. Jeder Euro Anzahlung senkt Kreditbetrag und Zinsen, und die Restschuld bleibt eher unter dem Wert des Autos – wichtig, falls Sie es vor Ende der Laufzeit verkaufen müssen oder es einen Totalschaden hat. Lassen Sie trotzdem eine Rücklage für Reparaturen übrig.` },
+      { q: "Sollte ich lieber leasen oder finanzieren?", a: `Bei der Finanzierung gehört Ihnen das Auto am Ende, beim Leasing geben Sie es zurück. Leasing passt, wenn Sie die Fahrleistung gut abschätzen können und regelmäßig wechseln wollen; Mehrkilometer und Schäden über normale Gebrauchsspuren hinaus kosten extra. Wer viel fährt oder das Auto lange behält, fährt mit Kauf meist besser.` },
+      { q: "Kann ich vorzeitig tilgen?", a: `Ja, jederzeit ganz oder teilweise (§ 500 Abs. 2 BGB). Die Bank darf dafür eine Vorfälligkeitsentschädigung verlangen, aber höchstens 1 % des vorzeitig zurückgezahlten Betrags, bei höchstens einem Jahr Restlaufzeit 0,5 %, und nie mehr als die Zinsen, die noch angefallen wären (§ 502 Abs. 3 BGB).` }
     ]}
   >
     <div class="calc-form">
@@ -77,23 +86,26 @@ const year = new Date().getFullYear();
 
   <CalculatorGuide
     title="Autofinanzierung in Deutschland: Was Sie wissen müssen"
-    content="<p>Die Autofinanzierung ist für viele Deutsche der gängigste Weg zum neuen oder gebrauchten Fahrzeug. Rund zwei Drittel aller Neuwagen werden über einen Kredit oder Leasing finanziert. Doch zwischen Händlerfinanzierung, Bankkredit und Ballonfinanzierung gibt es erhebliche Unterschiede bei den Gesamtkosten.</p>
+    content={`<p>Die Autofinanzierung ist ein Weg, den Kaufpreis eines Fahrzeugs über mehrere Jahre zu verteilen. Zwischen Händlerfinanzierung, Bankkredit und Ballonfinanzierung gibt es dabei erhebliche Unterschiede bei den Gesamtkosten.</p>
 
-<p><strong>Drei Finanzierungsarten im Vergleich:</strong> Die klassische Ratenzahlung mit festen monatlichen Raten ist am transparentesten. Bei der Ballonfinanzierung (Drei-Wege-Finanzierung) zahlen Sie niedrige Raten, aber eine hohe Schlussrate - oft 30-50% des Kaufpreises. Die Händlerfinanzierung ist bequem, aber häufig teurer als ein unabhängiger Bankkredit. Vergleichen Sie immer den effektiven Jahreszins, nicht nur die monatliche Rate.</p>
+<p><strong>Drei Finanzierungsarten im Vergleich:</strong> Die klassische Ratenzahlung mit festen monatlichen Raten ist am transparentesten. Bei der Ballonfinanzierung (Drei-Wege-Finanzierung) zahlen Sie niedrige Raten, aber eine hohe Schlussrate. Weil die Restschuld lange hoch bleibt, fallen mehr Zinsen an als bei gleichmäßiger Tilgung. Ein Händlerkredit kann günstiger oder teurer sein als ein Bankkredit; besonders niedrige Zinsen ersetzen oft einen Rabatt auf den Kaufpreis. Vergleichen Sie immer den effektiven Jahreszins, nicht nur die monatliche Rate.</p>
 
-<p><strong>Eigenkapital senkt die Kosten deutlich:</strong> Je mehr Eigenkapital Sie einbringen, desto günstiger wird die Finanzierung. Bei 20.000 Euro Kaufpreis und 5% Zinsen sparen Sie mit 5.000 Euro Eigenkapital über 60 Monate rund 750 Euro an Zinskosten gegenüber einer Vollfinanzierung. Ideal sind 20-30% Eigenkapital.</p>
+<p><strong>Eigenkapital senkt die Kosten deutlich:</strong> Je mehr Eigenkapital Sie einbringen, desto günstiger wird die Finanzierung. Bei 20.000 € Kaufpreis, 5 % Zinsen und 60 Monaten kostet die Vollfinanzierung ${eur(kredit20.zinsen)} Zinsen, mit 5.000 € Anzahlung sind es ${eur(kredit15.zinsen)} – ${eur(kredit20.zinsen - kredit15.zinsen)} weniger.</p>
 
-<p><strong>Vorfällige Tilgung nutzen:</strong> Seit der EU-Verbraucherkreditrichtlinie 2010 können Verbraucher Ratenkredite jederzeit vorzeitig zurückzahlen. Die Vorfälligkeitsentschädigung ist auf maximal 1% der Restschuld begrenzt (bei Restlaufzeit unter 12 Monaten sogar nur 0,5%). Nutzen Sie Sondertilgungen, wenn Sie Liquidität haben.</p>
+<p><strong>Vorfällige Tilgung nutzen:</strong> Verbraucher können Ratenkredite jederzeit ganz oder teilweise vorzeitig zurückzahlen (§ 500 Abs. 2 BGB). Die Vorfälligkeitsentschädigung beträgt höchstens 1 % des zurückgezahlten Betrags, bei höchstens einem Jahr Restlaufzeit 0,5 % (§ 502 Abs. 3 BGB).</p>
 
-<p><strong>Praxistipp:</strong> Holen Sie sich vor dem Händlerbesuch eine Finanzierungszusage Ihrer Hausbank. So können Sie beim Händler als Barzahler auftreten und zusätzliche Rabatte von 5-15% verhandeln - das überwiegt oft den Zinsvorteil einer subventionierten Händlerfinanzierung. Rechnen Sie beide Varianten mit diesem Rechner durch.</p>"
+<p><strong>Praxistipp:</strong> Holen Sie sich vor dem Händlerbesuch eine Finanzierungszusage Ihrer Hausbank. Dann können Sie beim Händler wie ein Barzahler verhandeln. Ob der Rabatt mehr bringt als ein niedriger Händlerzins, zeigt der Vergleich beider Varianten mit diesem Rechner.</p>`}
     relatedSlugs={['kreditvergleich', 'schuldentilgungs-rechner']}
   />
 </Layout>
 
 <script type="module">
+const { zahlOder } = await import(window.__base + 'scripts/eingabe.js');
+const betrag = (n) => n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+
 function berechne() {
   const autopreis = parseFloat(document.getElementById('autopreis').value)||25000;
-  const eigenkapital = parseFloat(document.getElementById('eigenkapital').value)||5000;
+  const eigenkapital = zahlOder(document.getElementById('eigenkapital').value, 5000);
   const laufzeit = parseInt(document.getElementById('laufzeit').value)||60;
   const zinssatz = parseFloat(document.getElementById('zinssatz').value)||5.2;
 
@@ -103,14 +115,14 @@ function berechne() {
   const gesamtzinsen = rate * laufzeit - kreditsumme;
   const gesamtpreis = eigenkapital + rate * laufzeit;
 
-  document.getElementById('kreditsumme').textContent = kreditsumme.toLocaleString('de-DE', {minimumFractionDigits:2}) + ' €';
-  document.getElementById('rate').textContent = rate.toLocaleString('de-DE', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' €';
-  document.getElementById('gesamtzinsen').textContent = gesamtzinsen.toLocaleString('de-DE', {minimumFractionDigits:2}) + ' €';
-  document.getElementById('gesamtpreis').textContent = gesamtpreis.toLocaleString('de-DE', {minimumFractionDigits:2}) + ' €';
+  document.getElementById('kreditsumme').textContent = betrag(kreditsumme);
+  document.getElementById('rate').textContent = betrag(rate);
+  document.getElementById('gesamtzinsen').textContent = betrag(gesamtzinsen);
+  document.getElementById('gesamtpreis').textContent = betrag(gesamtpreis);
 
   document.getElementById('details').innerHTML = `
-    <div>Eigenkapital: <strong>${eigenkapital.toLocaleString('de-DE')} €</strong> (${(eigenkapital/autopreis*100).toFixed(1)}%)</div>
-    <div>Laufzeit: <strong>${laufzeit} Monate (${(laufzeit/12).toFixed(1)} Jahre)</strong></div>
+    <div>Eigenkapital: <strong>${eigenkapital.toLocaleString('de-DE')} €</strong> (${(eigenkapital / autopreis * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 })} %)</div>
+    <div>Laufzeit: <strong>${laufzeit} Monate (${(laufzeit / 12).toLocaleString('de-DE', { maximumFractionDigits: 1 })} Jahre)</strong></div>
   `;
 }
 

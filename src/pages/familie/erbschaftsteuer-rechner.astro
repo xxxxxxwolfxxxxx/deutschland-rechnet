@@ -34,18 +34,18 @@ const beispielDritter = berechneErbschaftsteuer({ nachlass: 500000, klasse: 'III
 const beispielHaerte = berechneErbschaftsteuer({ nachlass: 475100, klasse: 'I2' });
 
 const faqs = [
-  { q: 'Wer muss Erbschaftsteuer zahlen?', a: 'Der Erbe muss Erbschaftsteuer zahlen. Steuerpflichtig sind Erwerbe von Todes wegen wie Vermögen, Grundstücke und Schulden.' },
-  { q: 'Welche Freibeträge gibt es?', a: `Die persönlichen Freibeträge stehen in § 16 Abs. 1 ErbStG: Ehegatte und Lebenspartner ${euro(FREIBETRAEGE.I1)}, Kinder und Stiefkinder ${euro(FREIBETRAEGE.I2)}, Enkelkinder ${euro(FREIBETRAEGE.I3)}, Eltern und Großeltern beim Erbfall ${euro(FREIBETRAEGE.I4)}, Steuerklasse II ${euro(FREIBETRAEGE.II)} und alle übrigen Erwerber ebenfalls ${euro(FREIBETRAEGE.III)}. Auch entfernte Erben und nicht verwandte Personen haben also einen Freibetrag – null ist es nie.` },
+  { q: 'Wer muss Erbschaftsteuer zahlen?', a: `Jeder, der etwas aus einem Todesfall erhält – als Erbe, durch ein Vermächtnis oder als Pflichtteil – und dessen Erwerb über dem persönlichen Freibetrag liegt. Besteuert wird nicht der Nachlass als Ganzes, sondern der Anteil jedes Einzelnen, nach Abzug von Schulden und Beerdigungskosten (§ 10 ErbStG).` },
+  { q: 'Welche Freibeträge gibt es?', a: `Die persönlichen Freibeträge stehen in § 16 Abs. 1 ErbStG: Ehegatte und Lebenspartner ${euro(FREIBETRAEGE.I1)}, Kinder und Stiefkinder ${euro(FREIBETRAEGE.I2)}, Enkelkinder ${euro(FREIBETRAEGE.I3)} – ist der Elternteil, über den sie verwandt sind, bereits verstorben, ebenfalls ${euro(FREIBETRAEGE.I2)}. Eltern und Großeltern haben beim Erbfall ${euro(FREIBETRAEGE.I4)}, bei einer Schenkung nur ${euro(FREIBETRAEGE.II)}. In den Steuerklassen II und III, also etwa für Geschwister, Neffen und nicht verwandte Personen, sind es ${euro(FREIBETRAEGE.III)}.` },
   { q: 'Wie sind die Steuersätze?', a: `Nach § 19 Abs. 1 ErbStG zwischen 7 % und 50 %. In der Steuerklasse I reichen sie von 7 bis 30 %, in der Klasse II von 15 bis 43 % und in der Klasse III von 30 bis 50 %. Anders als bei der Einkommensteuer wird nicht stufenweise gerechnet: Der Satz der erreichten Wertstufe gilt für den gesamten steuerpflichtigen Erwerb.` },
   { q: 'Warum wird der ganze Betrag mit einem Satz besteuert?', a: `Weil § 19 Abs. 1 ErbStG dem Erwerb eine Wertstufe zuordnet und deren Satz auf die volle Summe anwendet. Ein Euro über einer Wertgrenze hebt deshalb den Satz für alles an. Damit daraus kein Sprung wird, begrenzt der Härteausgleich nach § 19 Abs. 3 den Mehrbetrag: Er wird nur erhoben, soweit er aus dem übersteigenden Betrag gedeckt werden kann – aus der Hälfte bei einem Satz bis 30 %, aus drei Vierteln darüber. Beispiel: Ein Kind erbt ${euro(475100)}, also ${euro(beispielHaerte.zuVersteuern)} über dem Freibetrag und damit 100 € über der Grenze von 75.000 €. Ohne Härteausgleich wären ${euro(beispielHaerte.steuerOhneAusgleich)} fällig, tatsächlich sind es ${euro(beispielHaerte.steuer)}.` },
-  { q: 'Was ist Schenkungssteuer?', a: 'Schenkungssteuer fällt an, wenn Vermögen zu Lebzeiten übertragen wird. Die Sätze sind wie bei Erbschaftsteuer, Freibeträge alle 10 Jahre neu verfügbar.' },
+  { q: 'Was ist Schenkungssteuer?', a: `Sie fällt auf Vermögen an, das zu Lebzeiten übertragen wird, und steht im selben Gesetz wie die Erbschaftsteuer. Steuersätze und die meisten Freibeträge sind gleich. Erwerbe von derselben Person innerhalb von zehn Jahren werden zusammengerechnet (§ 14 ErbStG); danach steht der Freibetrag erneut zur Verfügung.` },
   { q: 'Kann ich Schulden von der Steuer absetzen?', a: 'Ja, Schulden des Erblassers mindern die Erbmasse und damit die Steuerlast.' },
-  { q: 'Gibt es Ausnahmen oder Vergünstigungen?', a: 'Ja: Ehewohnung ist unter Bedingungen steuerfrei, Betriebsvermögen, Kunstsammlungen und Grundstücke haben Vergünstigungen.' },
+  { q: 'Gibt es Ausnahmen oder Vergünstigungen?', a: `Ja. Das Familienheim bleibt für den Ehegatten steuerfrei, wenn er es zehn Jahre selbst bewohnt (§ 13 Abs. 1 Nr. 4b ErbStG), für Kinder ebenso, aber nur bis 200 m² Wohnfläche (Nr. 4c). Vermietete Wohngrundstücke werden mit 90 % ihres Werts angesetzt (§ 13d). Für Betriebsvermögen gelten eigene Verschonungsregeln (§§ 13a, 13b). Der Rechner berücksichtigt diese Vergünstigungen nicht.` },
 ];
 ---
 <Layout
   title={`Erbschaftsteuer-Rechner ${year}`}
-  description="Erbschaftsteuer nach Verwandtschaftsgrad berechnen."
+  description="Erbschaftsteuer berechnen: persönlicher Freibetrag, Steuerklasse und Steuersatz nach Verwandtschaftsgrad, mit Härteausgleich nach § 19 Abs. 3 ErbStG."
   canonicalPath="/familie/erbschaftsteuer-rechner/"
   categoryColor={cat.color}
   categoryLight={cat.colorLight}
@@ -59,7 +59,7 @@ const faqs = [
     calculator={calc}
     intro="Mit dem Erbschaftsteuer-Rechner berechnen Sie die Erbschaftsteuer basierend auf dem Nachlasswert. Ermitteln Sie Freibeträge, Steuerklasse und die zu erwartende Steuerlast je nach Verwandtschaftsgrad."
     sourceNote="Steuerklassen nach § 15 Abs. 1 ErbStG, Freibeträge nach § 16 Abs. 1, Steuersätze nach § 19 Abs. 1 und Härteausgleich nach § 19 Abs. 3 (abgerufen am 13.08.2026). Nicht berücksichtigt: der Versorgungsfreibetrag nach § 17 und die Verschonung von Betriebs- und Wohnimmobilienvermögen nach §§ 13a, 13d."
-    explanation={`Maßgeblich ist nicht der gesamte Nachlass, sondern der Erwerb des einzelnen Erben (§ 10 ErbStG). Davon geht der persönliche Freibetrag nach § 16 Abs. 1 ab – für Ehegatten ${euro(FREIBETRAEGE.I1)}, für Kinder ${euro(FREIBETRAEGE.I2)}, für alle übrigen Erwerber ${euro(FREIBETRAEGE.III)}. Auf den Rest wird ein einziger Satz zwischen 7 % und 50 % angewendet, der sich nach der erreichten Wertstufe richtet.`}
+    explanation={`Maßgeblich ist nicht der gesamte Nachlass, sondern der Erwerb des einzelnen Erben (§ 10 ErbStG). Davon geht der persönliche Freibetrag nach § 16 Abs. 1 ab – für Ehegatten ${euro(FREIBETRAEGE.I1)}, für Kinder ${euro(FREIBETRAEGE.I2)}, für Enkel ${euro(FREIBETRAEGE.I3)}, für Geschwister und nicht verwandte Personen ${euro(FREIBETRAEGE.III)}. Auf den Rest wird ein einziger Satz zwischen 7 % und 50 % angewendet, der sich nach der erreichten Wertstufe richtet.`}
     faqs={faqs}
   >
     <div class="calc-form">
@@ -125,10 +125,11 @@ ${satzZeilen}
 </Layout>
 
 <script type="module">
+const { zahlOder } = await import(window.__base + 'scripts/eingabe.js');
 const { berechneErbschaftsteuer } = await import(window.__base + 'scripts/erbschaftsteuer.js');
 function fmt(n) { return n.toLocaleString('de-DE', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' €'; }
 function berechne() {
-  const nachlass = parseFloat(document.getElementById('nachlass').value)||500000;
+  const nachlass = zahlOder(document.getElementById('nachlass').value, 500000);
   const klasse = document.getElementById('klasse').value;
   const r = berechneErbschaftsteuer({ nachlass, klasse });
   document.getElementById('steuer').textContent = fmt(r.steuer);
@@ -137,7 +138,7 @@ function berechne() {
     `<span>Freibetrag: <strong>${fmt(r.freibetrag)}</strong></span>` +
     `<span>Zu versteuern: <strong>${fmt(r.zuVersteuern)}</strong></span>` +
     `<span>Steuersatz: <strong>${r.satz} %</strong></span>` +
-    `<span>Effektiver Steuersatz: <strong>${r.effektiv} %</strong></span>` +
+    `<span>Effektiver Steuersatz: <strong>${r.effektiv.replace('.', ',')} %</strong></span>` +
     // Der Härteausgleich greift nur knapp oberhalb einer Wertgrenze. Wenn er
     // greift, ist er der Grund für einen Betrag, der sonst unerklärlich wäre.
     (r.haerteausgleich
@@ -150,7 +151,7 @@ document.getElementById('klasse').addEventListener('change', berechne);
 const D = await import(window.__base + 'scripts/diagramm.js');
 const { PERSONENGRUPPEN } = await import(window.__base + 'scripts/erbschaftsteuer.js');
 function zeigeGruppenVergleich() {
-  const nachlass = parseFloat(document.getElementById('nachlass').value) || 500000;
+  const nachlass = zahlOder(document.getElementById('nachlass').value, 500000);
   const gewaehlt = document.getElementById('klasse').value;
   const eur0 = (n) => n.toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' \u20ac';
   const zeilen = Object.entries(PERSONENGRUPPEN).map(([schluessel, g]) => {

@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import CalculatorShell from '../../components/CalculatorShell.astro';
 import CalculatorGuide from '../../components/CalculatorGuide.astro';
 import { CALCULATORS, CATEGORIES } from '../../data/calculators';
+import { berechneGehaltserhoehung } from '../../../public/scripts/gehaltserhoehung.js';
 import ArtikelGrenzsteuersatz from '../../components/artikel/grenzsteuersatz-schlaegt-durchschnittssatz.astro';
 import {
   BBG_KV_PV_MONAT,
@@ -15,6 +16,7 @@ import {
   GRUNDFREIBETRAG,
   ZONE_3_OBERGRENZE,
   ZONE_4_OBERGRENZE,
+  einkommensteuer,
 } from '../../../public/scripts/einkommensteuer.js';
 
 const calc = CALCULATORS.find(c => c.slug === 'gehaltserhoehung-rechner')!;
@@ -25,7 +27,28 @@ const year = new Date().getFullYear();
 // waren durchweg auf dem Stand von 2024: 7.550 Euro Beitragsbemessungsgrenze,
 // 5.512,50 Euro in der Krankenversicherung, 1,7 Prozent Pflegeversicherung.
 const euro = (n: number) => n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Euro';
-const euroGlatt = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' Euro';
+// Beispiele aus dem Rechenmodul: kinderlos, ohne Kirchensteuer. Die früher
+// festen Werte und Faustregeln („60-70 % netto") lagen teils deutlich daneben.
+const beispiel = (brutto: number, erhoehung: number, stklasse: string) => ({
+  brutto, erhoehung, stklasse,
+  ...berechneGehaltserhoehung({ brutto, erhoehung, typ: 'euro', stklasse, bundesland: 'NW' }),
+});
+const quote = (b: { nettoGewinn: number; bruttoGewinn: number }) => Math.round((b.nettoGewinn / b.bruttoGewinn) * 100);
+const beispielZeilen = [
+  beispiel(3000, 200, 'I'), beispiel(3500, 300, 'I'), beispiel(4000, 500, 'IV'),
+  beispiel(5000, 500, 'IV'), beispiel(6000, 500, 'I'), beispiel(7500, 1000, 'III'), beispiel(9000, 500, 'I'),
+].map((b) => `<tr><td>${euroGlatt(b.brutto)}</td><td>+${euroGlatt(b.erhoehung)}</td><td>${b.stklasse}</td><td>${euroGlatt(b.nettoGewinn)}</td><td>${quote(b)} %</td></tr>`).join('');
+const plus200 = beispiel(3500, 200, 'I');
+const plus500 = beispiel(5000, 500, 'IV');
+const unterBbg = beispiel(6000, 500, 'I');
+const ueberBbg = beispiel(9000, 500, 'I');
+const GRENZSATZ_ZVE = 50_000;
+const grenzsatz = einkommensteuer(GRENZSATZ_ZVE + 100) - einkommensteuer(GRENZSATZ_ZVE);
+// 2026: Sachbezugswert Mittagessen 137 € im Monat (§ 2 Abs. 1 SvEV) ÷ 30 plus
+// 3,10 € steuerfreier Zuschuss je Arbeitstag (R 8.1 Abs. 7 Nr. 4 LStR).
+const essenSachbezug = Math.round((137 / 30) * 100) / 100;
+const essenHoechst = essenSachbezug + 3.1;
+function euroGlatt(n: number) { return n.toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' Euro'; }
 const satz = (n: number) => (n * 100).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + ' %';
 
 const kvHalb = BEITRAGSSAETZE.krankenversicherungAllgemein / 2;
@@ -55,15 +78,15 @@ const abgabenGesamt = krankenkasseArbeitnehmerSatz()
     sourceNote="Grenzsteuersatz berücksichtigt."
     explanation={`Die Netto-Erhöhung wird durch den Grenzsteuersatz bestimmt, der bei 42 % (ab einem zu versteuernden Einkommen von ${euroGlatt(ZONE_3_OBERGRENZE + 1)}) bzw. 45 % (ab ${euroGlatt(ZONE_4_OBERGRENZE + 1)}) liegen kann. Sozialabgaben fallen oberhalb der Beitragsbemessungsgrenze von ${euro(BBG_RV_AV_MONAT)} im Monat nicht mehr an, was den Nettoeffekt bei hohen Gehältern verbessert.`}
     faqs={[
-      { q: "Warum ist die Netto-Erhöhung viel kleiner als die Brutto-Erhöhung?", a: "Das ist der Grenzsteuersatz! Auf Ihre Gehaltserhöhung zahlen Sie die höchsten Steuern und Sozialabgaben, die Sie insgesamt zahlen – nicht den Durchschnitt. Mit Einkommen über 60.000€ sind das leicht 40-50% Abgaben. Bei 500€ Brutto-Plus bleiben also nur 250-300€ netto übrig." },
-      { q: "Was ist der Grenzsteuersatz?", a: "Der Grenzsteuersatz ist die Steuer auf den letzten verdientem Euro. Nicht auf das ganze Gehalt. Beispiel: Mit 50.000€ Einkommen (Steuerklasse IV) zahlen Sie ca. 42% Grenzsteuersatz. Das bedeutet: Jeder zusätzlich verdiente Euro kostet Sie 42 Cent Steuern." },
-      { q: "Wie viel Netto ist realistisch?", a: "Faustregel: Bei moderaten Einkommen (30-60k€) sind ca. 60-70% Netto üblich. Bei höheren Einkommen (60-100k€) sinkt das auf 50-60% Netto. Über 100k€ können es nur noch 40-50% sein. Oberhalb der Beitragsbemessungsgrenze der Renten- und Arbeitslosenversicherung (2026: 101.400€ im Jahr) entfallen diese beiden Sozialabgaben auf die Erhöhung vollständig, was den Nettoeffekt dort wieder verbessert." },
+      { q: "Warum ist die Netto-Erhöhung viel kleiner als die Brutto-Erhöhung?", a: `Weil jeder zusätzliche Euro mit dem Grenzsteuersatz belastet wird und nicht mit dem niedrigeren Durchschnittssatz, dazu kommen die Sozialabgaben. Beispiel: Wer 5.000 € brutto im Monat verdient (Steuerklasse IV, kinderlos) und 500 € mehr bekommt, behält davon ${euroGlatt(plus500.nettoGewinn)}.` },
+      { q: "Was ist der Grenzsteuersatz?", a: `Der Steuersatz auf den nächsten verdienten Euro, nicht auf das ganze Gehalt. Bei einem zu versteuernden Einkommen von ${euroGlatt(GRENZSATZ_ZVE)} liegt er im Grundtarif ${year} bei rund ${grenzsatz} %, die 42 % beginnen erst ab ${euroGlatt(ZONE_3_OBERGRENZE + 1)}. Von 100 € mehr zu versteuerndem Einkommen gehen dort also rund ${grenzsatz} € an Einkommensteuer ab.` },
+      { q: "Wie viel Netto ist realistisch?", a: `In den Steuerklassen I und IV bleibt bei mittleren Gehältern grob die Hälfte bis knapp 60 % der Erhöhung. Der Anteil sinkt nicht gleichmäßig: Bei 6.000 € Monatsgehalt bleiben von 500 € mehr ${quote(unterBbg)} %, weil oberhalb von ${euro(BBG_KV_PV_MONAT)} keine Kranken- und Pflegebeiträge mehr anfallen. Bei 9.000 € sind es ${quote(ueberBbg)} %: Dort entfallen auch Renten- und Arbeitslosenversicherung, dafür gilt der Spitzensteuersatz.` },
       { q: "Kann ich mit Werbungskosten die Netto-Erhöhung erhöhen?", a: "Indirekt ja. Höhere Werbungskosten (Homeoffice, Fahrtkosten) senken das zu versteuernde Einkommen. Aber das beeinflusst weniger die aktuelle Gehaltserhöhung, sondern eher Ihre gesamte Steuerlast." },
-      { q: "Macht eine Steuerklassenwahl einen Unterschied?", a: "Ja! Steuerklasse III hat niedrigere Steuersätze als Klasse V. Alleinerziehende sollten Klasse II wählen (Entlastungsbetrag). Verheiratete können mit III/V mehr Netto aus einer Gehaltserhöhung herausholen, wenn einer deutlich mehr verdient." },
-      { q: "Kann ich mit einer Gehaltserhöhung in eine höhere Steuerklasse rutschen?", a: "Nein. Die Steuerklasse richtet sich nach Familienstand und Kinderfreibeträgen, nicht nach Einkommen. Aber: Das zu versteuernde Einkommen steigt, und damit der Grenzsteuersatz." },
-      { q: "Lohnt sich eine Gehaltserhöhung von 200 Euro brutto?", a: "Bei einem Gehalt von 3.500 Euro brutto (Steuerklasse I) bleiben von 200 Euro Erhöhung ca. 110-120 Euro netto. Das sind rund 1.320-1.440 Euro mehr pro Jahr. Lohnt sich also definitiv, auch wenn der Nettoanteil nur bei 55-60% liegt." },
-      { q: "Wie verhandle ich eine Gehaltserhöhung richtig?", a: "Bereiten Sie konkrete Argumente vor: Marktvergleich (Gehalt.de, StepStone Gehaltsreport), eigene Leistungen der letzten 12 Monate, zusätzliche Verantwortungen. Fordern Sie 10-15% mehr als Ihr aktuelles Gehalt. Typische Erhöhungen liegen bei 3-7% jahrlich, bei Beförderung 10-15%." },
-      { q: "Was sind Alternativen zur klassischen Gehaltserhöhung?", a: "Steuerfreie oder begünstigte Alternativen: Jobticket (bis 2.394 Euro/Jahr steuerfrei), Sachbezug (50 Euro/Monat steuerfrei), betriebliche Altersvorsorge, Dienstfahrrad-Leasing, Essenszuschuss (bis 7,23 Euro/Tag). Diese Extras können netto mehr bringen als eine Brutto-Erhöhung." }
+      { q: "Macht eine Steuerklassenwahl einen Unterschied?", a: `Beim monatlichen Netto ja, bei der Jahressteuer nein. In Klasse III bleibt von einer Erhöhung mehr übrig als in Klasse V, weil dort das Splitting beider Partner schon beim Lohnsteuerabzug berücksichtigt wird. Die Steuererklärung, bei III/V ohnehin Pflicht, gleicht das wieder aus. Alleinerziehenden, die die Voraussetzungen erfüllen, steht Klasse II mit dem Entlastungsbetrag zu.` },
+      { q: "Kann ich mit einer Gehaltserhöhung in eine höhere Steuerklasse rutschen?", a: `Nein. Die Steuerklasse richtet sich nach dem Familienstand und bei Alleinerziehenden danach, ob ihnen der Entlastungsbetrag zusteht (§ 38b EStG), nicht nach der Höhe des Einkommens. Was steigt, ist der Grenzsteuersatz. Auch dann gilt: Mehr Brutto bedeutet immer mehr Netto, denn der höhere Satz trifft nur den zusätzlichen Teil.` },
+      { q: "Lohnt sich eine Gehaltserhöhung von 200 Euro brutto?", a: `Ja. Bei 3.500 Euro brutto in Steuerklasse I (kinderlos) bleiben von 200 Euro ${euroGlatt(plus200.nettoGewinn)} netto im Monat, das sind ${quote(plus200)} % oder ${euroGlatt(plus200.nettoGewinn * 12)} im Jahr. Dazu steigen die Rentenansprüche, weil auch die Beiträge steigen.` },
+      { q: "Wie verhandle ich eine Gehaltserhöhung richtig?", a: `Bereiten Sie konkrete Argumente vor: Ergebnisse der letzten zwölf Monate, zusätzliche Verantwortung und einen Marktvergleich, etwa aus dem Entgeltatlas der Bundesagentur für Arbeit. Nennen Sie eine begründete Zahl statt eines allgemeinen Wunsches und überlegen Sie vorher, welche Alternativen für Sie infrage kommen, falls das Budget fehlt. Gilt ein Tarifvertrag, führt der Weg oft über die Eingruppierung.` },
+      { q: "Was sind Alternativen zur klassischen Gehaltserhöhung?", a: `Zuschüsse zu Bus und Bahn (§ 3 Nr. 15 EStG, ohne Höchstbetrag, zusätzlich zum Lohn), Sachbezüge bis 50 Euro im Monat (§ 8 Abs. 2 Satz 11 EStG), betriebliche Altersvorsorge, Dienstrad und Essenszuschüsse: 2026 bis ${euro(essenHoechst)} je Arbeitstag, davon 3,10 Euro steuerfrei und der Sachbezugswert von ${euro(essenSachbezug)} in der Regel pauschal versteuert. Solche Extras können netto mehr bringen als dieselbe Summe als Bruttolohn.` }
     ]}
   >
     <div class="calc-form">
@@ -105,20 +128,15 @@ const abgabenGesamt = krankenkasseArbeitnehmerSatz()
 
   <CalculatorGuide
     title="So funktioniert die Netto-Berechnung bei Gehaltserhöhung"
-    content={`<p><strong>Der Grenzsteuersatz ist der Schlüssel:</strong> Wenn Sie eine Gehaltserhöhung erhalten, zahlen Sie nicht Ihre durchschnittliche Steuerlast, sondern den <strong>Grenzsteuersatz</strong> – die Steuer auf den letzten Euro Einkommen. Bei einem zu versteuernden Einkommen über ${euroGlatt(ZONE_3_OBERGRENZE + 1)} kann dieser 42% oder sogar 45% (ab ${euroGlatt(ZONE_4_OBERGRENZE + 1)}) betragen. Deshalb bringt eine Brutto-Erhöhung von 500 Euro oft nur 250-300 Euro netto.</p>
+    content={`<p><strong>Der Grenzsteuersatz ist der Schlüssel:</strong> Wenn Sie eine Gehaltserhöhung erhalten, zahlen Sie nicht Ihre durchschnittliche Steuerlast, sondern den <strong>Grenzsteuersatz</strong> – die Steuer auf den letzten Euro Einkommen. Ab einem zu versteuernden Einkommen von ${euroGlatt(ZONE_3_OBERGRENZE + 1)} beträgt er 42 %, ab ${euroGlatt(ZONE_4_OBERGRENZE + 1)} 45 %. Dazu kommen die Sozialabgaben. Bei 5.000 Euro Bruttogehalt in Steuerklasse IV bleiben von 500 Euro mehr deshalb nur ${euroGlatt(plus500.nettoGewinn)} netto.</p>
 
 <h4>Beispielrechnungen: Was bleibt netto von einer Gehaltserhöhung?</h4>
 <table>
   <thead>
-    <tr><th>Aktuelles Brutto</th><th>Erhöhung brutto</th><th>Steuerklasse</th><th>Netto-Gewinn ca.</th><th>Netto-Quote</th></tr>
+    <tr><th>Aktuelles Brutto</th><th>Erhöhung brutto</th><th>Steuerklasse</th><th>Netto-Gewinn</th><th>Netto-Quote</th></tr>
   </thead>
   <tbody>
-    <tr><td>3.000 Euro</td><td>+200 Euro</td><td>I</td><td>~120 Euro</td><td>60%</td></tr>
-    <tr><td>3.500 Euro</td><td>+300 Euro</td><td>I</td><td>~170 Euro</td><td>57%</td></tr>
-    <tr><td>4.000 Euro</td><td>+500 Euro</td><td>IV</td><td>~265 Euro</td><td>53%</td></tr>
-    <tr><td>5.000 Euro</td><td>+500 Euro</td><td>IV</td><td>~255 Euro</td><td>51%</td></tr>
-    <tr><td>6.000 Euro</td><td>+500 Euro</td><td>I</td><td>~245 Euro</td><td>49%</td></tr>
-    <tr><td>7.500 Euro</td><td>+1.000 Euro</td><td>III</td><td>~580 Euro</td><td>58%</td></tr>
+    ${beispielZeilen}
   </tbody>
 </table>
 
@@ -136,14 +154,14 @@ const abgabenGesamt = krankenkasseArbeitnehmerSatz()
 </table>
 <p>Gesamtbelastung Arbeitnehmer: rund ${satz(abgabenGesamt)} Sozialabgaben plus Einkommensteuer. Die Beitragsbemessungsgrenzen gelten seit 2025 bundeseinheitlich; die frühere Unterscheidung zwischen West und Ost ist entfallen.</p>
 
-<p><strong>Wie der Grenzsteuersatz funktioniert:</strong> Deutschland hat ein progressives Steuersystem. Der Grundfreibetrag liegt ${year} bei ${euroGlatt(GRUNDFREIBETRAG)} (steuerfrei). Danach steigt der Steuersatz von 14% linear auf 42%, der ab einem zu versteuernden Einkommen von ${euroGlatt(ZONE_3_OBERGRENZE + 1)} greift. Der Spitzensteuersatz von 45% beginnt bei ${euroGlatt(ZONE_4_OBERGRENZE + 1)} (§ 32a Abs. 1 EStG). Wenn Sie bereits 50.000 Euro verdienen und 500 Euro mehr bekommen, zahlen Sie auf diese 500 Euro Ihren persönlichen Grenzsteuersatz.</p>
+<p><strong>Wie der Grenzsteuersatz funktioniert:</strong> Deutschland hat ein progressives Steuersystem. Der Grundfreibetrag liegt ${year} bei ${euroGlatt(GRUNDFREIBETRAG)} (steuerfrei). Danach steigt der Grenzsteuersatz von 14 % in zwei Stufen stetig auf 42 %, der ab einem zu versteuernden Einkommen von ${euroGlatt(ZONE_3_OBERGRENZE + 1)} greift. Der höchste Satz von 45 % beginnt bei ${euroGlatt(ZONE_4_OBERGRENZE + 1)} (§ 32a Abs. 1 EStG). Bei einem zu versteuernden Einkommen von ${euroGlatt(GRENZSATZ_ZVE)} liegt er bei rund ${grenzsatz} %.</p>
 
-<p><strong>Beitragsbemessungsgrenzen beachten:</strong> Die Renten- und Arbeitslosenversicherung sind ab ${euro(BBG_RV_AV_MONAT)}/Monat gedeckelt. Wer darüber verdient, zahlt auf eine Gehaltserhöhung keine zusätzlichen RV/AV-Beiträge mehr. Das verbessert die Netto-Quote bei hohen Gehältern spürbar.</p>
+<p><strong>Beitragsbemessungsgrenzen beachten:</strong> Die Renten- und Arbeitslosenversicherung sind ab ${euro(BBG_RV_AV_MONAT)}/Monat gedeckelt. Wer darüber verdient, zahlt auf eine Gehaltserhöhung keine zusätzlichen RV/AV-Beiträge mehr. Schon ab ${euro(BBG_KV_PV_MONAT)}/Monat entfallen die Beiträge zur Kranken- und Pflegeversicherung auf die Erhöhung. Darum steigt die Netto-Quote dort wieder.</p>
 
 <h4>Tipps zur Gehaltsverhandlung</h4>
-<p><strong>Durchschnittliche Gehaltserhöhungen in Deutschland 2025:</strong> Laut Vergütungsstudien liegen reguläre Gehaltsanpassungen bei 3,5-5% pro Jahr. Bei einem Jobwechsel sind 10-20% realistisch. Die Inflationsrate lag 2024 bei 2,2%, das heisst alles unter 3% ist real ein Gehaltsverlust.</p>
+<p><strong>Was Sie mindestens brauchen:</strong> Liegt die Erhöhung unter der Inflationsrate, sinkt die Kaufkraft Ihres Gehalts, obwohl die Zahl auf der Abrechnung steigt. Die aktuelle Inflationsrate veröffentlicht das Statistische Bundesamt monatlich. Belastbarer als allgemeine Prozentzahlen sind Vergleichsgehälter für Ihren Beruf, Ihre Region und Ihre Erfahrung, etwa aus dem Entgeltatlas der Bundesagentur für Arbeit.</p>
 
-<p><strong>Steuerfreie Alternativen zur Gehaltserhöhung:</strong> Sachbezug (50 Euro/Monat steuerfrei), Jobticket (Deutschlandticket als Firmenticket), Essenszuschuss (bis 7,23 Euro/Arbeitstag), Erholungsbeihilfe (156 Euro/Jahr steuerfrei), Dienstfahrrad-Leasing und betriebliche Altersvorsorge. Diese Extras bringen netto oft mehr als eine vergleichbare Brutto-Erhöhung.</p>`}
+<p><strong>Begünstigte Alternativen zur Gehaltserhöhung:</strong> Sachbezüge wie Gutscheine bis 50 Euro im Monat (Freigrenze, § 8 Abs. 2 Satz 11 EStG), Zuschüsse zu Bus und Bahn zusätzlich zum Lohn (§ 3 Nr. 15 EStG), Essenszuschüsse, Erholungsbeihilfen bis 156 Euro im Jahr, die der Arbeitgeber pauschal mit 25 % versteuert (§ 40 Abs. 2 Satz 1 Nr. 3 EStG), Dienstrad und betriebliche Altersvorsorge. Viele dieser Vergünstigungen gelten nur, wenn sie zusätzlich zum ohnehin geschuldeten Arbeitslohn gezahlt werden.</p>`}
     relatedSlugs={['brutto-netto-rechner']}
   />
 </Layout>

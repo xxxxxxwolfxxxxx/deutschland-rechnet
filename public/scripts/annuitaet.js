@@ -57,6 +57,48 @@ export function tilgungsplan({ betrag, sollzins, monate, rate }) {
   return plan;
 }
 
+/** Obergrenze, damit eine winzige Tilgung keine Endlosschleife erzeugt. */
+const MAX_JAHRE = 200;
+
+/**
+ * Darlehen mit vorgegebener Anfangstilgung bis zur vollständigen Rückzahlung,
+ * bei gleichbleibendem Zins und wahlweise mit Sondertilgung am Jahresende.
+ *
+ * @param {object} e
+ * @param {number} e.betrag            Darlehensbetrag in Euro
+ * @param {number} e.sollzins          Sollzins in Prozent
+ * @param {number} e.anfangstilgung    anfängliche Tilgung in Prozent pro Jahr
+ * @param {number} [e.sondertilgungJahr] zusätzliche Zahlung am Ende jedes Jahres
+ */
+export function volltilgung({ betrag, sollzins, anfangstilgung, sondertilgungJahr = 0 }) {
+  if (!(anfangstilgung > 0)) {
+    throw new Error('Die Anfangstilgung muss größer als null sein.');
+  }
+  const rate = aufCent((betrag * (sollzins + anfangstilgung)) / 100 / 12);
+  const jahresenden = [];
+  let rest = betrag;
+  let monate = 0;
+  let zinsen = 0;
+  while (rest > 0 && jahresenden.length < MAX_JAHRE) {
+    const jahr = tilgungsplan({ betrag: rest, sollzins, monate: MAX_JAHRE * 12, rate }).slice(0, 12);
+    monate += jahr.length;
+    zinsen += jahr.reduce((summe, zeile) => summe + zeile.zins, 0);
+    rest = aufCent(Math.max(0, jahr[jahr.length - 1].restschuld - sondertilgungJahr));
+    jahresenden.push({
+      zinsen: aufCent(jahr.reduce((summe, zeile) => summe + zeile.zins, 0)),
+      tilgung: aufCent(jahr.reduce((summe, zeile) => summe + zeile.tilgung, 0)),
+      restschuld: rest,
+    });
+  }
+  return {
+    rate,
+    monate,
+    zinsen: aufCent(zinsen),
+    jahresenden,
+    restschuldNach: (jahre) => jahresenden[jahre - 1]?.restschuld ?? 0,
+  };
+}
+
 /** Summen aus einem Tilgungsplan. */
 export function darlehenskosten({ betrag, sollzins, monate }) {
   const rate = annuitaetenrate({ betrag, sollzins, monate });

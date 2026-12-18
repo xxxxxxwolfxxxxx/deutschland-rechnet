@@ -3,9 +3,16 @@ import Layout from '../../layouts/Layout.astro';
 import CalculatorShell from '../../components/CalculatorShell.astro';
 import CalculatorGuide from '../../components/CalculatorGuide.astro';
 import { CALCULATORS, CATEGORIES } from '../../data/calculators';
+import { ADAC_STAND, ADAC_KM_PRO_JAHR, ADAC_HALTEDAUER_MONATE, corsaBenzin } from '../../../public/scripts/adac-autokosten.js';
 const calc = CALCULATORS.find(c => c.slug === 'unterhaltskosten-auto')!;
 const cat = CATEGORIES[calc.category];
 const year = new Date().getFullYear();
+
+// Beleg statt Faustwert: ADAC-Autokostenübersicht, Werte je Monat.
+const adacCentProKm = ((corsaBenzin.gesamt * 12 * 100) / ADAC_KM_PRO_JAHR).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const adacWertverlustAnteil = Math.round((corsaBenzin.wertverlust / corsaBenzin.gesamt) * 100);
+const adacJahre = ADAC_HALTEDAUER_MONATE / 12;
+const ganz = (n: number) => n.toLocaleString('de-DE');
 ---
 <Layout
   title={`Unterhaltskosten Auto ${year} – was kostet mein Auto im Jahr?`}
@@ -27,23 +34,23 @@ const year = new Date().getFullYear();
     faqs={[
       {
         q: "Was kostet ein Auto durchschnittlich im Monat?",
-        a: "Für einen Kompaktwagen mit 15.000 Kilometern Jahresfahrleistung liegen die Gesamtkosten meist zwischen 400 und 550 Euro im Monat, inklusive Wertverlust. Ohne Wertverlust – also bei einem älteren, abgeschriebenen Fahrzeug – bleiben typischerweise 200 bis 300 Euro. Die Spanne ist groß, weil Versicherungsbeitrag und Wertverlust stark vom Fahrzeug und der Person abhängen."
+        a: `Der ADAC kommt für einen neuen ${corsaBenzin.name} auf ${corsaBenzin.gesamt} Euro im Monat, gerechnet mit ${ganz(ADAC_KM_PRO_JAHR)} Kilometern im Jahr und ${adacJahre} Jahren Haltedauer (${ADAC_STAND}). Davon sind ${corsaBenzin.wertverlust} Euro Wertverlust. Ein älteres Auto verliert weniger an Wert, braucht dafür meist mehr Reparaturen. Ihr eigener Wert hängt vor allem von Fahrzeug, Versicherungsbeitrag und Fahrleistung ab.`
       },
       {
         q: "Warum ist der Wertverlust so wichtig?",
-        a: "Weil er der größte Einzelposten ist und nie als Rechnung ankommt. Ein Neuwagen verliert im ersten Jahr etwa 20 bis 25 Prozent seines Wertes, in den Folgejahren jeweils rund 5 bis 10 Prozent. Bei 25.000 Euro Kaufpreis sind das im ersten Jahr über 5.000 Euro – mehr als Sprit, Versicherung und Steuer zusammen."
+        a: `Weil er bei neueren Autos der größte Einzelposten ist und nie als Rechnung ankommt. Beim ${corsaBenzin.name} macht er laut ADAC ${adacWertverlustAnteil} Prozent der Gesamtkosten aus, ${ganz(corsaBenzin.wertverlust * 12)} Euro im Jahr. Am steilsten fällt der Wert am Anfang, später flacht die Kurve ab.`
       },
       {
         q: "Wie ermittle ich den Restwert meines Autos?",
-        a: "Kostenlose Schätzungen liefern die Bewertungsportale von DAT und Schwacke sowie die Preisabfragen großer Gebrauchtwagenbörsen. Für eine grobe Rechnung genügt oft: Neuwagen verlieren in fünf Jahren etwa die Hälfte ihres Wertes, in acht Jahren rund zwei Drittel."
+        a: "Kostenlose Schätzungen liefern die Bewertungsportale von DAT und Schwacke sowie die Preisabfragen großer Gebrauchtwagenbörsen. Suchen Sie nach Inseraten mit gleichem Modell, Alter und Kilometerstand: Die verlangten Preise liegen meist etwas über dem, was tatsächlich gezahlt wird."
       },
       {
         q: "Was gehört unter Sonstiges?",
-        a: "Typischerweise Stellplatz oder Garagenmiete, Automobilclub-Mitgliedschaft, Parkgebühren, Wagenwäsche, Schutzbrief und gegebenenfalls die Umweltplakette. Bei einem Stellplatz in der Stadt kommen hier schnell 1.200 Euro im Jahr zusammen."
+        a: "Typischerweise Stellplatz oder Garagenmiete, Automobilclub-Mitgliedschaft, Parkgebühren, Wagenwäsche, Schutzbrief und gegebenenfalls die Umweltplakette. Ein gemieteter Stellplatz ist davon oft der größte Posten: 100 Euro im Monat sind 1.200 Euro im Jahr."
       },
       {
         q: "Ab wann lohnt sich ein eigenes Auto gegenüber Carsharing?",
-        a: "Unterhalb von etwa 5.000 Kilometern im Jahr sind Carsharing, Mietwagen und Taxi in aller Regel günstiger, weil die Fixkosten auf sehr wenige Kilometer entfallen. Zwischen 5.000 und 10.000 Kilometern hängt es stark vom Fahrzeug und den örtlichen Angeboten ab. Ab etwa 10.000 Kilometern im Jahr ist das eigene Auto meist wirtschaftlicher."
+        a: "Eine feste Kilometergrenze gibt es nicht. Je weniger Sie fahren, desto eher lohnt sich Carsharing, weil die Fixkosten des eigenen Autos auf wenige Kilometer entfallen. Rechnen Sie so: Nehmen Sie die Fixkosten aus dem Rechner und prüfen Sie, wie viele Fahrten Sie dafür bei Ihrem örtlichen Anbieter bekämen. Reicht das für Ihren Bedarf, ist das Teilen günstiger."
       },
       {
         q: "Sind die Unterhaltskosten steuerlich absetzbar?",
@@ -125,17 +132,17 @@ const year = new Date().getFullYear();
 
   <CalculatorGuide
     title="Autokosten im Jahr – die vollständige Rechnung"
-    content={`<p>Die meisten Autofahrer unterschätzen ihre <strong>Unterhaltskosten</strong> erheblich. Der Grund ist einfach: Nur ein Teil der Kosten kommt als Rechnung an. Tankquittung, Versicherungsbeitrag und Steuerbescheid sind sichtbar. Der Wertverlust dagegen passiert lautlos – und ist bei jungen Fahrzeugen der mit Abstand größte Posten.</p>
+    content={`<p>Die meisten Autofahrer unterschätzen ihre <strong>Unterhaltskosten</strong> erheblich. Der Grund ist einfach: Nur ein Teil der Kosten kommt als Rechnung an. Tankquittung, Versicherungsbeitrag und Steuerbescheid sind sichtbar. Der Wertverlust dagegen passiert lautlos – und ist bei jungen Fahrzeugen meist der größte Posten.</p>
 
 <p><strong>Fixkosten und variable Kosten – warum die Trennung zählt:</strong> Fixkosten laufen weiter, auch wenn das Auto drei Wochen in der Garage steht: Wertverlust, Versicherung, Kfz-Steuer, Stellplatz, Automobilclub. Variable Kosten entstehen erst durch das Fahren: Sprit, Verschleiß, Reifen. Wer wenig fährt, zahlt jeden Kilometer teuer, weil sich die Fixkosten auf wenige Kilometer verteilen. Genau deshalb ist die Frage »lohnt sich mein Auto?« für Wenigfahrer eine andere als für Pendler.</p>
 
-<p><strong>Der Wertverlust im Detail:</strong> Ein Neuwagen verliert im ersten Jahr typischerweise 20 bis 25 Prozent seines Wertes, danach jährlich etwa 5 bis 10 Prozent. Nach fünf Jahren ist ein Fahrzeug im Schnitt noch rund die Hälfte des Neupreises wert, nach acht Jahren etwa ein Drittel. Bei einem Kaufpreis von 25.000 Euro und fünf Jahren Haltedauer bedeutet das rund 2.600 Euro Wertverlust pro Jahr – mehr als Versicherung und Steuer zusammen. Wer einen drei Jahre alten Gebrauchtwagen kauft, umgeht den steilsten Teil dieser Kurve.</p>
+<p><strong>Der Wertverlust im Detail:</strong> Ein Auto verliert am Anfang am schnellsten an Wert, mit den Jahren flacht die Kurve ab. Für einen ${corsaBenzin.name} mit ${ganz(corsaBenzin.grundpreis)} Euro Grundpreis setzt der ADAC über ${adacJahre} Jahre durchschnittlich ${corsaBenzin.wertverlust} Euro im Monat an, zusammen ${ganz(corsaBenzin.wertverlust * ADAC_HALTEDAUER_MONATE)} Euro. Wer einen einige Jahre alten Gebrauchtwagen kauft, umgeht den steilsten Teil dieser Kurve.</p>
 
-<p><strong>Die Versicherung ist verhandelbar:</strong> Anders als der Wertverlust lässt sich der Versicherungsbeitrag aktiv senken. Ein Wechsel zum Jahresende, eine höhere Selbstbeteiligung, die Beschränkung des Fahrerkreises, eine Werkstattbindung oder eine ehrlich angegebene niedrigere Jahresfahrleistung wirken oft zusammen mit mehreren hundert Euro. Bei der Kfz-Steuer geht das nicht – sie ergibt sich aus Hubraum und CO₂-Ausstoß.</p>
+<p><strong>Die Versicherung ist verhandelbar:</strong> Anders als der Wertverlust lässt sich der Versicherungsbeitrag aktiv senken. Ein Wechsel zum Jahresende, eine höhere Selbstbeteiligung, die Beschränkung des Fahrerkreises, eine Werkstattbindung oder eine ehrlich angegebene niedrigere Jahresfahrleistung senken den Beitrag – wie stark, zeigt nur ein Vergleich mit Ihren Daten. Bei der Kfz-Steuer geht das nicht – sie ergibt sich aus Hubraum und CO₂-Ausstoß.</p>
 
-<p><strong>Rechnen Sie ehrlich mit Sonstigem:</strong> Stellplatz oder Garage, Automobilclub, Parkgebühren, Wagenwäsche, Schutzbrief – einzeln wirken diese Posten klein, in Summe kommen leicht 500 bis 1.500 Euro im Jahr zusammen. In Großstädten ist der Stellplatz allein oft der zweitgrößte Fixkostenblock nach dem Wertverlust.</p>
+<p><strong>Rechnen Sie ehrlich mit Sonstigem:</strong> Stellplatz oder Garage, Automobilclub, Parkgebühren, Wagenwäsche, Schutzbrief – einzeln wirken diese Posten klein, zusammen fallen sie ins Gewicht. Wer einen Stellplatz mietet, sollte ihn unbedingt mitrechnen.</p>
 
-<p><strong>Die Entscheidungsfrage:</strong> Wenn Sie unter 5.000 Kilometer im Jahr fahren, rechnen Sie einmal gegen: Mietwagen für die Urlaubsfahrten, Carsharing für die Wocheneinkäufe, gelegentlich ein Taxi. In vielen Fällen liegt diese Kombination unter den Fixkosten eines eigenen Fahrzeugs. Ab etwa 10.000 Kilometern im Jahr kippt die Rechnung fast immer zugunsten des eigenen Autos.</p>
+<p><strong>Die Entscheidungsfrage:</strong> Wenn Sie wenig fahren, rechnen Sie einmal gegen: Mietwagen für die Urlaubsfahrten, Carsharing für die Wocheneinkäufe, gelegentlich ein Taxi. Liegt diese Kombination unter den Fixkosten Ihres Autos, ist sie günstiger – die variablen Kosten kämen beim eigenen Wagen noch hinzu. Mit jedem Kilometer mehr verschiebt sich die Rechnung zugunsten des eigenen Autos.</p>
 
 <p><strong>Was dieser Rechner nicht leistet:</strong> Er arbeitet mit Ihren Eingaben und rechnet sie sauber zusammen – er schätzt nicht selbst, was Ihr Fahrzeug an Wartung kosten wird. Für eine Schätzung der Werkstattkosten nach Alter und Laufleistung nutzen Sie den Wartungskosten-Rechner und übertragen das Ergebnis in das Feld »Wartung/Reparatur«.</p>`}
     relatedSlugs={['km-kostenrechner', 'wartungskosten-auto', 'kfz-steuer-rechner']}

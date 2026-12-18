@@ -101,14 +101,15 @@ const year = new Date().getFullYear();
 </Layout>
 
 <script type="module">
+const { zahlOder } = await import(window.__base + 'scripts/eingabe.js');
 const { berechneLeasing } = await import(window.__base + 'scripts/leasing.js');
 function fmt(n) { return n.toLocaleString('de-DE', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' €'; }
 function berechne() {
   const neupreis = parseFloat(document.getElementById('neupreis').value)||35000;
-  const anzahlung = parseFloat(document.getElementById('anzahlung').value)||5000;
+  const anzahlung = zahlOder(document.getElementById('anzahlung').value, 5000);
   const laufzeit = parseInt(document.getElementById('laufzeit').value)||24;
-  const restwert = parseFloat(document.getElementById('restwert').value)||18000;
-  const zins = parseFloat(document.getElementById('zins').value)||3.5;
+  const restwert = zahlOder(document.getElementById('restwert').value, 18000);
+  const zins = zahlOder(document.getElementById('zins').value, 3.5);
   const km = parseInt(document.getElementById('km').value)||15000;
   const r = berechneLeasing({ neupreis, anzahlung, laufzeit, restwert, zins, km });
   document.getElementById('rate').textContent = fmt(r.rate);
