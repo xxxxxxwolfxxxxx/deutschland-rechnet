@@ -76,6 +76,11 @@ const pct = (x: number) => (x * 100).toLocaleString('de-DE', { minimumFractionDi
   />
 </Layout>
 
+<style>
+/* „Einzelunternehmen“ passt in der üblichen Ergebnisgröße nicht auf schmale Handys. */
+#ergebnis { font-size: clamp(1.2rem, 6.5vw, 2.25rem); }
+</style>
+
 <script type="module">
 const { zahlOder } = await import(window.__base + 'scripts/eingabe.js');
 // Bis zum 11.08.2026 stand der Tarif hier als eigene Kopie – mit dem
