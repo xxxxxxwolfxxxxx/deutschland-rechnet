@@ -20,12 +20,25 @@ Astro 6 (statische Ausgabe) · JavaScript/TypeScript · Vitest · GitHub Actions
 ```bash
 npm install
 npm run dev        # Entwicklungsserver
-npm test           # Vitest
-npm run build      # statischer Build nach dist/
+npm run build      # statischer Build nach dist/, dazu llms.txt und netlify/generiert/
+npm test           # Vitest; die Tests der Ergebnis-Links brauchen einen vorherigen Build
 npm run preview
 ```
 
-Die CI (`.github/workflows/deploy.yml`) führt bei jedem Push auf `main` `npm ci`, `npm test` und `npm run build` mit Node 22 aus.
+Die CI (`.github/workflows/deploy.yml`) führt bei jedem Push auf `main` `npm ci`, `npm run build` und `npm test` mit Node 22 aus.
+
+## Ergebnis-Links (Rechner per Link bedienen)
+
+Ein Link mit Werten liefert das Ergebnis direkt im HTML, auch ohne JavaScript beim Abrufer:
+
+```
+https://deutschland-rechnet.de/auto/km-kostenrechner/?annualKm=20000&consumption=6,5&fuelPrice=1,79
+```
+
+- `netlify/edge-functions/ergebnis-weiche.js` leitet nur Aufrufe mit bekannten Rechenwerten an `netlify/functions/ergebnis.mjs`. Alles andere bleibt statisch, auch mit `utm_source`.
+- Die Function führt das vorhandene Seitenskript in einem DOM-Emulator (linkedom) aus. Es gibt keine zweite Rechenlogik.
+- Pflichtangaben und Beispiele stehen in `src/data/rechner-links.mjs`. Daraus entstehen beim Build die Anleitung je Rechner und `/llms.txt`; fehlt ein Rechner, bricht der Build ab. Im Entwicklungsserver erscheint die Anleitung nicht.
+- `node werkzeuge/ki-links/browser-vergleich.mjs <Chrome-Pfad> [Basisadresse]` vergleicht alle Rechner in echtem Chrome mit der Bedienung von Hand.
 
 ## Fachdaten und Quellen
 

@@ -70,7 +70,7 @@ const steuerZeilen = [...new Set(laender.map(([, l]) => l.satz))]
         </div>
         <div class="calc-group">
           <label for="zins">Zinssatz (% p.a.)</label>
-          <input type="number" id="zins" min="0.5" max="10" value="3.5" step="0.1" />
+          <input type="number" id="zins" min="0" max="10" value="3.5" step="0.1" />
         </div>
         <div class="calc-group">
           <label for="laufzeit">Vergleichszeitraum (Jahre)</label>

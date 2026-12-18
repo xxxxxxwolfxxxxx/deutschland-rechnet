@@ -33,7 +33,10 @@ describe.each(Object.entries(RECHNER_LINKS))('%s', (pfad, angaben) => {
     expect(seite.antwort.status).toBe(200);
     expect(kasten(seite.document)).toContain('Ergebnis zu diesem Link');
     expect(kasten(seite.document)).not.toContain('Hier ohne Einfluss');
-    expect(seite.document.querySelector('main').textContent).not.toMatch(/\bNaN\b|undefined|Infinity/);
+    // outerHTML statt Text: Auch Diagramm-Koordinaten dürfen nicht NaN sein.
+    const main = seite.document.querySelector('main');
+    main.querySelectorAll('script').forEach((e) => e.remove());
+    expect(main.outerHTML).not.toMatch(/\bNaN\b|undefined|Infinity/);
   });
 
   test('Canonical zeigt auf die Hauptadresse, AdSense fehlt', () => {
@@ -97,6 +100,11 @@ describe('Eine 0 wird gerechnet, nicht durch die Vorgabe ersetzt', () => {
   test('Gehaltserhöhung um 0 € bringt 0 €', async () => {
     const { document } = await rufe('/geld/gehaltserhoehung-rechner/?brutto=3500&erhoehung=0&typ=euro&stklasse=I');
     expect(text(document, 'gewinn')).toBe('0,00 €');
+  });
+
+  test('Tilgungsplan mit 0 % Zins: 240.000 € bei 2 % Tilgung', async () => {
+    const { document } = await rufe('/wohnen/tilgungsplan/?darlehen=240000&zins=0&tilgung=2');
+    expect(text(document, 'rate')).toBe('400,00 €');
   });
 
   test('Kaufpreis 0 zeigt kein ∞', async () => {

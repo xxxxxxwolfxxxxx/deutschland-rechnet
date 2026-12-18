@@ -28,7 +28,11 @@ Object.defineProperty(eingabe, 'valueAsDate', {
   set(datum) { this.value = datum ? datum.toISOString().slice(0, 10) : ''; },
 });
 
-// Ohne Bildschirm gibt es nichts zu scrollen.
-[eingabe, prototypVon('div')].forEach((prototyp) => { prototyp.scrollIntoView = () => {}; });
+// Ohne Bildschirm gibt es nichts zu scrollen und keine gemessene Breite. Die
+// Diagramme bekommen ihre Höchstbreite; im Browser zeichnen sie sich neu.
+const DIAGRAMMBREITE = 640;
+const element = parseHTML('<p></p>').HTMLElement.prototype;
+element.scrollIntoView = () => {};
+Object.defineProperty(element, 'clientWidth', { configurable: true, get: () => DIAGRAMMBREITE });
 
 export { parseHTML };
