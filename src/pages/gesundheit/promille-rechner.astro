@@ -2,9 +2,13 @@
 import Layout from '../../layouts/Layout.astro';
 import CalculatorShell from '../../components/CalculatorShell.astro';
 import ArtikelPromille from '../../components/artikel/promille-abbau-und-grenzwerte.astro';
+import { VERTEILUNGSFAKTOR } from '../../../public/scripts/promille.js';
 import { CALCULATORS, CATEGORIES } from '../../data/calculators';
 const calc = CALCULATORS.find(c => c.slug === 'promille-rechner')!;
 const cat = CATEGORIES[calc.category];
+// Faktoren aus dem Modul: Bis 18.12.2026 nannte der Text 0,68 und 0,55, gerechnet
+// wurde mit 0,7 und 0,6.
+const faktor = (g: 'm' | 'w') => VERTEILUNGSFAKTOR[g].toLocaleString('de-DE');
 const year = new Date().getFullYear();
 ---
 <Layout
@@ -23,11 +27,11 @@ const year = new Date().getFullYear();
     calculator={calc}
     intro="Der Promille-Rechner schätzt den Blutalkoholgehalt nach der Widmark-Formel – als nachträgliche Orientierung darüber, wie viel Alkohol getrunken wurde und wie lange der Körper für den Abbau braucht. Das Ergebnis ist eine grobe Schätzung mit erheblicher Streuung und darf nicht als Entscheidungsgrundlage dafür dienen, ob jemand ein Fahrzeug führen kann. Wer Alkohol getrunken hat, fährt nicht."
     sourceNote="Widmark-Formel. Schätzwert ohne Gewähr, nicht zur Beurteilung der Fahrtüchtigkeit geeignet."
-    explanation="Die Widmark-Formel ist die Standardmethode zur Schätzung der Blutalkoholkonzentration und wird auch in der Rechtsmedizin eingesetzt. Der geschlechtsspezifische Körperwasserfaktor (0,68 für Männer, 0,55 für Frauen) berücksichtigt den unterschiedlichen Wasseranteil im Körper. Der berechnete Wert weicht individuell stark ab: Trinkgeschwindigkeit, Mageninhalt, Medikamente und die persönliche Abbaurate beeinflussen ihn. Eine gemessene Blutalkoholkonzentration lässt sich damit nicht vorhersagen."
+    explanation={`Die Widmark-Formel ist die Standardmethode zur Schätzung der Blutalkoholkonzentration und wird auch in der Rechtsmedizin eingesetzt. Der geschlechtsspezifische Körperwasserfaktor (${faktor('m')} für Männer, ${faktor('w')} für Frauen) berücksichtigt den unterschiedlichen Wasseranteil im Körper. Der berechnete Wert weicht individuell stark ab: Trinkgeschwindigkeit, Mageninhalt, Medikamente und die persönliche Abbaurate beeinflussen ihn. Eine gemessene Blutalkoholkonzentration lässt sich damit nicht vorhersagen.`}
     faqs={[
       {
         q: "Warum unterscheidet sich die Blutalkoholkonzentration nach Geschlecht?",
-        a: "Alkohol verteilt sich im Körperwasser, und dessen Anteil am Gewicht ist bei Frauen im Durchschnitt geringer. Dieselbe Menge verteilt sich also auf weniger Wasser, der Promillewert wird höher – auch bei gleichem Körpergewicht. Der Rechner bildet das mit dem Faktor 0,55 für Frauen und 0,68 für Männer ab."
+        a: `Alkohol verteilt sich im Körperwasser, und dessen Anteil am Gewicht ist bei Frauen im Durchschnitt geringer. Dieselbe Menge verteilt sich also auf weniger Wasser, der Promillewert wird höher – auch bei gleichem Körpergewicht. Der Rechner bildet das mit dem Faktor ${faktor('w')} für Frauen und ${faktor('m')} für Männer ab.`
       },
       {
         q: "Wie genau ist die Widmark-Formel?",

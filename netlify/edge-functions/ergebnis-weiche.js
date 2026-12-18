@@ -8,6 +8,8 @@ import { normalisiere } from '../../public/scripts/link-werte.js';
 import { PARAMETER } from '../generiert/parameter.js';
 
 export default (request) => {
+  // Als config.method nicht möglich: Netlify lässt HEAD dort nicht zu.
+  if (!['GET', 'HEAD'].includes(request.method)) return undefined;
   const url = new URL(request.url);
   const pfad = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`;
   if (url.search === '' || !Object.hasOwn(PARAMETER, pfad)) return undefined;
@@ -17,5 +19,4 @@ export default (request) => {
 
 export const config = {
   path: ['/geld/*', '/wohnen/*', '/energie/*', '/auto/*', '/familie/*', '/gesundheit/*', '/versicherungen/*', '/boot/*'],
-  method: ['GET', 'HEAD'],
 };

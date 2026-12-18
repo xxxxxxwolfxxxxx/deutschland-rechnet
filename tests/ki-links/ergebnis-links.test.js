@@ -86,6 +86,25 @@ describe('km-Kostenrechner', () => {
   });
 });
 
+describe('Eine 0 wird gerechnet, nicht durch die Vorgabe ersetzt', () => {
+  const text = (document, id) => document.getElementById(id).textContent.replace(/\s/g, ' ');
+
+  test('Autofinanzierung mit 0 % Zins: 20.000 € auf 60 Monate', async () => {
+    const { document } = await rufe('/geld/autofinanzierung-rechner/?autopreis=25000&eigenkapital=5000&laufzeit=60&zinssatz=0');
+    expect(text(document, 'rate')).toBe('333,33 €');
+  });
+
+  test('Gehaltserhöhung um 0 € bringt 0 €', async () => {
+    const { document } = await rufe('/geld/gehaltserhoehung-rechner/?brutto=3500&erhoehung=0&typ=euro&stklasse=I');
+    expect(text(document, 'gewinn')).toBe('0,00 €');
+  });
+
+  test('Kaufpreis 0 zeigt kein ∞', async () => {
+    const { document } = await rufe('/wohnen/immobilienkauf-nebenkosten/?kaufpreis=0&bundesland=by');
+    expect(document.querySelector('main').textContent).not.toContain('∞');
+  });
+});
+
 describe('Weiche', () => {
   test.each(['', '?utm_source=x', '?gclid=1&fbclid=2', '?annual=5'])('lässt %s statisch', (query) => {
     expect(weiche(new Request(SITE + KM + query))).toBeUndefined();
@@ -98,6 +117,10 @@ describe('Weiche', () => {
 
   test('utm neben Rechenwerten stört nicht', async () => {
     expect(kasten((await rufe(`${KM}?utm_source=x&${KM_WERTE}`)).document)).toContain('Ergebnis zu diesem Link');
+  });
+
+  test('Formulardaten (POST) bleiben unberührt', () => {
+    expect(weiche(new Request(`${SITE}${KM}?${KM_WERTE}`, { method: 'POST' }))).toBeUndefined();
   });
 
   test('die Function kennt nur eigene Seiten', async () => {

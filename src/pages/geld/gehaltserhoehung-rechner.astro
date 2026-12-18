@@ -167,11 +167,12 @@ const abgabenGesamt = krankenkasseArbeitnehmerSatz()
 </Layout>
 
 <script type="module">
+const { zahlOder } = await import(window.__base + 'scripts/eingabe.js');
 const { berechneGehaltserhoehung } = await import(window.__base + 'scripts/gehaltserhoehung.js');
 function fmt(n) { return n.toLocaleString('de-DE', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' €'; }
 function berechne() {
   const brutto = parseFloat(document.getElementById('brutto').value)||3500;
-  const erhoehung = parseFloat(document.getElementById('erhoehung').value)||200;
+  const erhoehung = zahlOder(document.getElementById('erhoehung').value, 200);
   const typ = document.getElementById('typ').value;
   const stklasse = document.getElementById('stklasse').value;
   const r = berechneGehaltserhoehung({ brutto, erhoehung, typ, stklasse });
