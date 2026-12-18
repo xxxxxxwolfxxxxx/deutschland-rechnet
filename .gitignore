@@ -25,3 +25,7 @@ pnpm-debug.log*
 
 # Von Claude Code angelegte Worktrees – eigene Repos, gehoeren nicht hier hinein
 .claude/worktrees/
+
+# Vom Build erzeugt (werkzeuge/ki-links), Grundlage der Netlify Function
+netlify/generiert/
+.netlify/

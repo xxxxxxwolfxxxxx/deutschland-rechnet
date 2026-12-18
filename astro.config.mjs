@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { buildLastModifiedMap, lookupLastModified } from './src/utils/lastModified.mjs';
+import { kiLinks } from './werkzeuge/ki-links/integration.mjs';
 import { NOINDEX_PFADE } from './src/data/noindex.mjs';
 
 const lastModified = buildLastModifiedMap();
@@ -21,5 +22,6 @@ export default defineConfig({
         return lastmod ? { ...item, lastmod } : item;
       },
     }),
+    kiLinks(),
   ],
 });
