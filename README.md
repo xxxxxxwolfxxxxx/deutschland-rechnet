@@ -1,13 +1,13 @@
 # Deutschland rechnet
 
-Rechnerportal mit 146 Seiten in 15 Themenbereichen: Geld und Steuern, Auto, Wohnen, Familie, Energie, Gesundheit, Versicherungen u. a.
+Rechnerportal mit 75 Rechnern in 8 Themenbereichen: Geld und Steuern, Wohnen, Energie, Auto, Familie, Gesundheit, Versicherungen und Boot.
 
 **Live:** <https://deutschland-rechnet.de>
 
 ## Was drin ist
 
 - Rechner als Astro-Seiten unter `src/pages/<Themenbereich>/`, zum Beispiel Brutto-Netto, Einkommensteuer, Elterngeld, Grunderwerbsteuer, Kfz-Steuer, ETF-Sparplan, BMI
-- Die Rechenlogik der Rechner wird mit Vitest getestet (rund 90 Testdateien unter `tests/`)
+- Die Rechenlogik der Rechner wird mit Vitest getestet (rund 80 Testdateien unter `tests/`)
 - Ratgeber-Artikel und Kategorien in `src/content/` und `src/data/`
 - Sitemap mit dem echten Commit-Datum je Seite als `lastmod`; Seiten mit `noindex` bleiben draußen (`src/data/noindex.mjs`)
 
