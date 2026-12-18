@@ -83,14 +83,14 @@ description="Bußgeld, Punkte und Fahrverbot berechnen – Geschwindigkeit, Rotl
             <div>
               <h4>Innerorts</h4>
               <table id="staffel-innerorts">
-                <thead><tr><th scope="col">Überschreitung</th><th scope="col">Bußgeld</th><th scope="col">Punkte</th><th scope="col">Fahrverbot</th></tr></thead>
+                <thead><tr><th scope="col">Überschrei&shy;tung</th><th scope="col">Bußgeld</th><th scope="col">Punkte</th><th scope="col">Fahrverbot</th></tr></thead>
                 <tbody></tbody>
               </table>
             </div>
             <div>
               <h4>Außerorts</h4>
               <table id="staffel-ausserorts">
-                <thead><tr><th scope="col">Überschreitung</th><th scope="col">Bußgeld</th><th scope="col">Punkte</th><th scope="col">Fahrverbot</th></tr></thead>
+                <thead><tr><th scope="col">Überschrei&shy;tung</th><th scope="col">Bußgeld</th><th scope="col">Punkte</th><th scope="col">Fahrverbot</th></tr></thead>
                 <tbody></tbody>
               </table>
             </div>
@@ -292,7 +292,14 @@ description="Bußgeld, Punkte und Fahrverbot berechnen – Geschwindigkeit, Rotl
   color: var(--text);
 }
 @media (max-width: 760px) {
-  .staffel-paar { grid-template-columns: 1fr; }
+  /* minmax(0, …): Sonst zieht die Tabelle die Spalte über den Bildschirmrand. */
+  .staffel-paar { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 360px) {
+  .staffel table { font-size: 0.78rem; }
+  .staffel th { font-size: 0.68rem; }
+  .staffel th,
+  .staffel :global(td) { padding-inline: 0.2rem; }
 }
 .hint-text {
   font-size: 0.82rem;

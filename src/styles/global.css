@@ -151,6 +151,8 @@ p  { margin-bottom: 1rem; }
 .print-footer {
   display: none;
 }
+/* Lange Namen aus dem Rechenmodul umbrechen statt die Seite zu dehnen. */
+code { overflow-wrap: anywhere; }
 /* Tabellen auf schmalen Viewports: lieber in sich scrollen als die Seite dehnen.
    Gemessen am 12.09.2026: 26 der 111 Rechnerseiten liefen bei 375 px horizontal
    über, bis zu 252 px weit (solarspeicher-dimensionierung). Ursache war in allen

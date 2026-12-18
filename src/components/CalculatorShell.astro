@@ -270,6 +270,9 @@ const faqSchema = faqs && faqs.length > 0 ? {
   font-size: 0.95rem;
 }
 .faq-answer {
+  /* Lange Wörter wie „Kurzarbeitergeldbezugsdauerverordnung“ trennen statt überlaufen. */
+  hyphens: auto;
+  overflow-wrap: anywhere;
   color: var(--text-light);
   line-height: 1.5;
   font-size: 0.9rem;
