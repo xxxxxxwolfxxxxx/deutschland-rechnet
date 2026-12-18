@@ -57,6 +57,6 @@ export function berechneImmokaufNebenkosten({
   const maklerKaeufer = mitMakler ? aufCent(kaufpreis * maklerProvisionProzentJeSeite / 100) : 0;
 
   const gesamt = aufCent(grunderwerbsteuer + notar + grundbuch + maklerKaeufer);
-  const gesamtProzent = Math.round(gesamt / kaufpreis * 1000) / 10;
+  const gesamtProzent = kaufpreis > 0 ? Math.round(gesamt / kaufpreis * 1000) / 10 : 0;
   return { grunderwerbsteuer, notar, grundbuch, maklerKaeufer, gesamt, gesamtProzent, gewSatz };
 }

@@ -112,6 +112,8 @@ const faqSchema = faqs && faqs.length > 0 ? {
     )}
     <p class="source-note">{sourceNote}</p>
     <PageByline path={pagePath} />
+    {/* Anleitung für Ergebnis-Links, gefüllt von werkzeuge/ki-links nach dem Build */}
+    <div data-link-anleitung></div>
   </div>
 
   <AffiliateBox slug={calculator.slug} color={cat.color} />

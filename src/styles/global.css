@@ -199,3 +199,40 @@ p  { margin-bottom: 1rem; }
     margin: 15mm 15mm 20mm 15mm;
   }
 }
+
+/* Ergebnis-Links: Anleitung auf jeder Rechnerseite (werkzeuge/ki-links) und
+   Kasten über dem Ergebnis (netlify/lib/ergebnis-rendern.mjs). Beide entstehen
+   außerhalb von Astro, deshalb stehen die Stile hier und nicht in der Komponente. */
+.link-anleitung {
+  margin-top: 0.9rem;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--text);
+}
+.link-anleitung summary { cursor: pointer; font-weight: 600; padding: 0.35rem 0; }
+.link-anleitung summary:hover { text-decoration: underline; }
+.link-anleitung p { margin: 0.5rem 0 0; }
+.link-anleitung code, .link-ergebnis code {
+  font-size: 0.92em;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.05rem 0.3rem;
+}
+.link-anleitung p, .link-ergebnis li { overflow-wrap: anywhere; }
+.link-ergebnis {
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-left: 4px solid #1e7e34;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.link-ergebnis.ist-fehler { border-left-color: var(--red); }
+.link-ergebnis h2 { font-family: var(--font-ui); font-size: 1rem; margin-bottom: 0.4rem; }
+.link-ergebnis h3 { font-family: var(--font-ui); font-size: 0.88rem; margin: 0.7rem 0 0.2rem; }
+.link-ergebnis ul { margin: 0; padding-left: 1.2rem; }
+.link-ergebnis p { margin: 0.5rem 0 0; }
+@media print { .link-anleitung { display: none; } }

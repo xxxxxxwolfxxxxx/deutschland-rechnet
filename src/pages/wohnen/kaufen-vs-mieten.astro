@@ -70,7 +70,7 @@ const steuerZeilen = [...new Set(laender.map(([, l]) => l.satz))]
         </div>
         <div class="calc-group">
           <label for="zins">Zinssatz (% p.a.)</label>
-          <input type="number" id="zins" min="0.5" max="10" value="3.5" step="0.1" />
+          <input type="number" id="zins" min="0" max="10" value="3.5" step="0.1" />
         </div>
         <div class="calc-group">
           <label for="laufzeit">Vergleichszeitraum (Jahre)</label>
@@ -179,7 +179,7 @@ function berechne() {
   const kaufpreis = parseFloat(document.getElementById('kaufpreis').value) || 350000;
   const miete = parseFloat(document.getElementById('miete').value) || 1200;
   const eigenkapital = zahlOder(document.getElementById('eigenkapital').value, 70000);
-  const zins = parseFloat(document.getElementById('zins').value) || 3.5;
+  const zins = zahlOder(document.getElementById('zins').value, 3.5);
   const laufzeit = parseInt(document.getElementById('laufzeit').value) || 20;
   const mietsteigerung = zahlOder(document.getElementById('mietsteigerung').value, 2);
   const wertsteigerung = zahlOder(document.getElementById('wertsteigerung').value, 2);
@@ -217,7 +217,7 @@ function zeigeBreakEven() {
     kaufpreis: parseFloat(document.getElementById('kaufpreis').value) || 350000,
     miete: parseFloat(document.getElementById('miete').value) || 1200,
     eigenkapital: zahlOder(document.getElementById('eigenkapital').value, 70000),
-    zins: parseFloat(document.getElementById('zins').value) || 3.5,
+    zins: zahlOder(document.getElementById('zins').value, 3.5),
     mietsteigerung: zahlOder(document.getElementById('mietsteigerung').value, 2),
     wertsteigerung: zahlOder(document.getElementById('wertsteigerung').value, 2),
     bundesland: document.getElementById('bundesland').value,
