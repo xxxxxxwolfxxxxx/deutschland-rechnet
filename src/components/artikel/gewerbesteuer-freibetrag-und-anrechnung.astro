@@ -6,6 +6,7 @@ import {
   MESSZAHL,
   ANRECHNUNGSFAKTOR,
   MINDESTHEBESATZ,
+  MINDESTHEBESATZ_AB_2027,
 } from '../../../public/scripts/gewerbesteuer.js';
 
 // Die Konstanten kommen aus demselben Modul, das der Rechner oben laedt. Die
@@ -175,7 +176,7 @@ if (tiefNetto !== 0 || Math.abs(hochNetto - hochBrutto) > 0.005)
   datum="2026-09-23"
   quellen={[
     { titel: '§ 11 GewStG – Steuermesszahl und Steuermessbetrag (Freibetrag 24.500 €, Messzahl 3,5 %)', url: 'https://www.gesetze-im-internet.de/gewstg/__11.html' },
-    { titel: '§ 16 GewStG – Hebesatz (Mindesthebesatz 200 %)', url: 'https://www.gesetze-im-internet.de/gewstg/__16.html' },
+    { titel: '§ 16 GewStG – Hebesatz (Mindesthebesatz 200 %, ab 2027 280 %)', url: 'https://www.gesetze-im-internet.de/gewstg/__16.html' },
     { titel: '§ 35 EStG – Steuerermäßigung bei Einkünften aus Gewerbebetrieb', url: 'https://www.gesetze-im-internet.de/estg/__35.html' },
     { titel: '§ 4 EStG – Gewinnbegriff im Allgemeinen (Abs. 5b: Gewerbesteuer keine Betriebsausgabe)', url: 'https://www.gesetze-im-internet.de/estg/__4.html' },
   ]}
@@ -193,7 +194,8 @@ if (tiefNetto !== 0 || Math.abs(hochNetto - hochBrutto) > 0.005)
     Zwei Größen werden hier gern verwechselt. Die Steuermesszahl ist ein Anteil des
     Ertrags – {proz(MESSZAHL * 100, 1)}, bundesweit gleich nach § 11 Abs. 2 GewStG. Der
     Hebesatz ist ein Prozentsatz des Messbetrags, den jede Gemeinde selbst beschließt; er
-    liegt nach § 16 Abs. 4 Satz 2 GewStG bei mindestens {proz(MINDESTHEBESATZ, 0)} und reicht
+    liegt nach § 16 Abs. 4 Satz 2 GewStG bei mindestens {proz(MINDESTHEBESATZ, 0)}, ab dem Erhebungszeitraum 2027 bei
+    mindestens {proz(MINDESTHEBESATZ_AB_2027, 0)} (§ 36 Abs. 5b GewStG), und reicht
     nach oben weit über {proz(500, 0)} hinaus. {proz(HEBESATZ, 0)} bedeuten das
     {' '}{zahl(HEBESATZ / 100, 1)}-Fache des Messbetrags, nicht {proz(HEBESATZ / 100, 1)} vom Gewinn.
   </p>

@@ -55,8 +55,16 @@ const wpStromKwh = Math.round(abgerechneteKwh({ waermebedarfKwh: REFERENZ_KWH, n
 const beispielKgProQm = (gasKwh * emissionsfaktor('gas')) / 100;
 const beispielAufteilung = mieteranteilCo2Kosten(beispielKgProQm);
 
+// Rangfolge zur Buildzeit: Nach dem Wärmepreis liegt die Wärmepumpe vorn, mit
+// Grundpreis die Pellets. Kippt das beim nächsten Datenupdate, bricht der Build.
+const kostenVon = (b: { arbeitspreisCent: number; nutzungsgrad: number; grundpreisJahr: number }) =>
+  (waermepreisCent(b) * REFERENZ_KWH) / 100 + b.grundpreisJahr;
+if (waermepreisCent(wp) >= waermepreisCent(BRENNSTOFFE.pellets) || kostenVon(wp) <= kostenVon(BRENNSTOFFE.pellets)) {
+  throw new Error('Heizkosten: Rangfolge Wärmepumpe/Pellets hat sich geändert – FAQ prüfen');
+}
+
 const faqs = [
-  { q: 'Welcher Energieträger ist derzeit am günstigsten?', a: `Bei den hier hinterlegten Annahmen Holzpellets mit ${ct(waermepreisCent(BRENNSTOFFE.pellets))} ct je Kilowattstunde Wärme, dahinter die Wärmepumpe mit ${ct(waermepreisCent(wp))} ct. Wichtig ist der Preis je Kilowattstunde <em>Wärme</em>, nicht je Kilowattstunde Brennstoff: Der Wärmepumpenstrom kostet ${ct(wp.arbeitspreisCent)} ct, aus einer Kilowattstunde Strom macht die Anlage bei einer Jahresarbeitszahl von ${ct(wp.jaz)} aber ${ct(wp.jaz)} Kilowattstunden Wärme. Gas und Heizöl liegen bei ${ct(waermepreisCent(BRENNSTOFFE.heizoel))} bis ${ct(waermepreisCent(BRENNSTOFFE.gas))} ct je Kilowattstunde Wärme, Fernwärme darüber.` },
+  { q: 'Welcher Energieträger ist derzeit am günstigsten?', a: `Bei den hier hinterlegten Annahmen liegen Wärmepumpe und Holzpellets fast gleichauf. Nach dem Preis je Kilowattstunde Wärme ist die Wärmepumpe mit ${ct(waermepreisCent(wp))} ct etwas günstiger als Pellets mit ${ct(waermepreisCent(BRENNSTOFFE.pellets))} ct. Rechnet man den Grundpreis mit, liegen bei ${REFERENZ_KWH.toLocaleString('de-DE')} kWh Wärmebedarf die Pellets mit ${euro(kostenVon(BRENNSTOFFE.pellets))} im Jahr knapp vor der Wärmepumpe mit ${euro(kostenVon(wp))}. Gas und Heizöl kosten ${ct(waermepreisCent(BRENNSTOFFE.heizoel))} bis ${ct(waermepreisCent(BRENNSTOFFE.gas))} ct je Kilowattstunde Wärme, Fernwärme liegt darüber. Anschaffung und Wartung sind nicht enthalten.` },
   { q: 'Warum zählt der Grundpreis mit?', a: `Weil er unabhängig vom Verbrauch anfällt und bei manchen Energieträgern einen erheblichen Teil der Rechnung ausmacht. Bei Fernwärme sind Grundpreise von mehreren hundert Euro im Jahr üblich, bei Heizöl und Pellets gibt es keinen. Ein Vergleich allein über den Arbeitspreis führt deshalb in die Irre – der Rechner addiert den Grundpreis deshalb ausdrücklich.` },
   { q: 'Wie berechne ich meinen Jahresverbrauch, wenn ich ihn nicht kenne?', a: 'Am zuverlässigsten aus der letzten Heizkostenabrechnung oder dem Zählerstand. Als grober Anhalt dient der spezifische Verbrauch je Quadratmeter: unsanierter Altbau 150 bis 250 kWh, teilsaniert 100 bis 160 kWh, Effizienzhaus 50 bis 80 kWh je Quadratmeter und Jahr. Die Voreinstellungen des Rechners setzen 150 kWh je Quadratmeter an und liegen damit am oberen Ende.' },
   { q: 'Wie hoch ist der CO₂-Preis 2026?', a: `Die Emissionszertifikate werden nach § 10 Abs. 1 Satz 2 BEHG ab 2026 versteigert. Für 2026 gilt dabei ein Preiskorridor von ${CO2_PREISKORRIDOR_2026.min} bis ${CO2_PREISKORRIDOR_2026.max} Euro je Tonne (§ 10 Abs. 2 Satz 5 BEHG); der Rechner arbeitet mit dem Mindestpreis. Bis 2025 galten Festpreise, zuletzt ${CO2_FESTPREIS_EURO_JE_TONNE[2025]} Euro. Für 2027 sieht das Gesetz keinen Korridor mehr vor.` },

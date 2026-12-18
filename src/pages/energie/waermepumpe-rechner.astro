@@ -22,7 +22,7 @@ const waermepreisWp = STROMPREIS_CENT_PRO_KWH / BEISPIEL.wpJahrescope;
 ---
 <Layout
   title={`Wärmepumpe-Rechner ${year}`}
-  description="Heizkosten-Vergleich: Wärmepumpe vs. Gas/Öl. Sofortige Amortisationszeit-Berechnung."
+  description="Wärmepumpe oder Gas? Heizkosten vergleichen, Ersparnis pro Jahr und Amortisationszeit berechnen – mit Strompreis, Jahresarbeitszahl und Förderung."
   canonicalPath="/energie/waermepumpe-rechner/"
   categoryColor={cat.color}
   categoryLight={cat.colorLight}
@@ -41,9 +41,9 @@ const waermepreisWp = STROMPREIS_CENT_PRO_KWH / BEISPIEL.wpJahrescope;
       { q: "Wann rechnet sich ein Wärmepumpentausch wirtschaftlich?", a: `Entscheidend ist das Verhältnis von Strompreis zu Jahresarbeitszahl. Beim Haushaltsstrompreis von ${ct(STROMPREIS_CENT_PRO_KWH)} ct/kWh und JAZ 3,5 kostet die Kilowattstunde Wärme ${ct(waermepreisWp)} ct – gegen Gas zu 10 ct/kWh entsteht dann keine Ersparnis, sondern ein Minus von ${euro(Math.abs(mitHaushaltsstrom.ersparnis))} im Jahr. Mit einem Wärmepumpentarif von etwa 26 ct/kWh sind es dagegen ${euro(mitWaermepumpentarif.ersparnis)} Ersparnis. Rechnen Sie also mit Ihrem tatsächlichen Tarif, nicht mit dem Haushaltsdurchschnitt, und prüfen Sie einen separaten Wärmepumpenzähler.` },
       { q: "Warum zeigt der Rechner mit dem Standardwert keine Ersparnis?", a: `Weil die Voreinstellung bewusst den belegten Haushaltsstrompreis nimmt und nicht einen geschönten Wert. Bei ${ct(STROMPREIS_CENT_PRO_KWH)} ct/kWh und JAZ 3,5 liegt der Wärmepreis mit ${ct(waermepreisWp)} ct/kWh knapp über dem eines Gaspreises von 10 ct/kWh. Die Wärmepumpe wird wirtschaftlich, sobald mindestens eines davon zutrifft: ein Wärmepumpentarif, eine bessere Jahresarbeitszahl (gute Dämmung, niedrige Vorlauftemperatur), ein steigender Gaspreis durch den CO₂-Preis oder eigener PV-Strom. Die Förderung verkürzt die Amortisation, ersetzt aber keine laufende Ersparnis.` },
       { q: "Was ist der Unterschied zwischen COP, JAZ und SCOP?", a: "COP = Kennzahl im Labor, optimale Bedingungen. JAZ = reale Jahresarbeitszahl mit echtem Wetter und Betrieb (15-30% niedriger als COP). SCOP = standardisierter Europawert. Rechnen Sie mit JAZ 3.0-4.0, nicht mit Hersteller-COP 4-5!" },
-      { q: "Brauche ich ein neues Heizsystem für eine Wärmepumpe?", a: "Nicht zwingend! Moderne Hochtemperatur-Wärmepumpen (55-60°C) können auch alte Heizkörper versorgen. Effektiver (und günstiger): Alte Heizung + Wärmepumpe kombiniert = Hybrid-Lösung. Ideal: neue Heizkörper oder Flächenheizung = noch bessere Effizienz." },
-      { q: "Funktioniert eine Wärmepumpe auch im Winter bei -20°C?", a: "Ja! Moderne Geräte arbeiten bis -25°C zuverlässig (JAZ bleibt 2.5-3.0 auch bei Frost). Ein Gasbrennwert-Speicher hilft dann im Hintergrund nach. Ungünstig: sehr alte, ungedämmte Häuser brauchen extra viel Heizstrom bei Kälte (können teuer werden)." },
-      { q: "Brauche ich einen Heizstab oder Gasbrennwert-Hybrid?", a: "Hybrid mit Gas ist praktisch für Übergangsfälle und Spitzenlast (spart ~20€/a Stromkosten). Ein Heizstab allein ist ineffizient. Besser: gute Dämmung + Speicher → Wärmepumpe läuft effizient auch bei Kälte. Hybrid ist eine Sicherheit, keine Notwendigkeit." },
+      { q: "Brauche ich ein neues Heizsystem für eine Wärmepumpe?", a: `Nicht zwingend. Entscheidend ist, mit welcher Vorlauftemperatur Ihr Haus auch an kalten Tagen warm wird. Reichen bis etwa 55 °C, können die vorhandenen Heizkörper oft bleiben; einzelne größere Heizkörper senken die Temperatur weiter und verbessern die Jahresarbeitszahl. Flächenheizungen sind ideal, aber keine Voraussetzung.` },
+      { q: "Funktioniert eine Wärmepumpe auch im Winter bei -20°C?", a: `Ja, viele Geräte sind für Außentemperaturen bis etwa −20 oder −25 °C ausgelegt. Die Effizienz sinkt dann aber deutlich, und oft hilft ein eingebauter Heizstab. Fürs Geld zählt die Jahresarbeitszahl: Sie ist der Durchschnitt über das ganze Jahr, in dem solche Tage selten sind.` },
+      { q: "Brauche ich einen Heizstab oder Gasbrennwert-Hybrid?", a: `Ein Heizstab ist meist eingebaut und springt nur an sehr kalten Tagen oder bei Störungen ein; er macht aus einer Kilowattstunde Strom nur eine Kilowattstunde Wärme, sollte also selten laufen. Ein Gas-Hybrid deckt die kältesten Tage mit Gas ab, kostet aber zwei Geräte, zwei Wartungen und den Gas-Grundpreis. Sinnvoll ist er vor allem, wenn das Haus sehr hohe Vorlauftemperaturen braucht.` },
       { q: "Kann ich eine Wärmepumpe mit PV-Anlage kombinieren?", a: `Ideal – und wirtschaftlich oft der entscheidende Punkt. Jede selbst erzeugte Kilowattstunde, die in die Wärmepumpe geht, ersetzt Netzstrom zu ${ct(STROMPREIS_CENT_PRO_KWH)} ct/kWh, statt für 7,70 ct/kWh eingespeist zu werden. Mit einem Warmwasserspeicher (300-500 l) lässt sich der Mittagsertrag in den Abend verschieben. Im Winter, wenn der Wärmebedarf am größten ist, liefert die PV-Anlage allerdings am wenigsten – der Deckungsgrad übers Jahr bleibt deshalb begrenzt.` }
     ]}
   >
@@ -95,6 +95,7 @@ const waermepreisWp = STROMPREIS_CENT_PRO_KWH / BEISPIEL.wpJahrescope;
   </CalculatorShell>
 
 <script type="module">
+const { zahlOder } = await import(window.__base + 'scripts/eingabe.js');
 const { berechneWärmepumpe } = await import(window.__base + 'scripts/waermepumpe.js');
 const { STROMPREIS_CENT_PRO_KWH } = await import(window.__base + 'scripts/strompreis.js');
 function fmt(n) { return n.toLocaleString('de-DE', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' €'; }
@@ -105,13 +106,13 @@ function berechne() {
   const stromkosten = parseFloat(document.getElementById('stromkosten').value)||STROMPREIS_CENT_PRO_KWH;
   const wpJahrescope = parseFloat(document.getElementById('wp_jahrescope').value)||3.5;
   const investition = parseFloat(document.getElementById('investition').value)||15000;
-  const förderung = parseFloat(document.getElementById('förderung').value)||30;
+  const förderung = zahlOder(document.getElementById('förderung').value, 30);
   const r = berechneWärmepumpe({ flaeche, verbrauch, gaskosten, stromkosten, wpJahrescope, investition, förderung });
   document.getElementById('ersparnis').textContent = fmt(r.ersparnis);
   document.getElementById('details').innerHTML =
     `<span>Gaskosten/Jahr: <strong>${fmt(r.gasKosten)}</strong></span>` +
     `<span>WP-Stromkosten/Jahr: <strong>${fmt(r.wpKosten)}</strong></span>` +
-    `<span>Amortisation: <strong>${r.amortisation} Jahre</strong></span>` +
+    `<span>Amortisation: <strong>${r.amortisation === 'N/A' ? 'keine, da keine Ersparnis' : r.amortisation.toLocaleString('de-DE') + ' Jahre'}</strong></span>` +
     `<span>Invest. nach Förderung: <strong>${fmt(r.investitionNetto)}</strong></span>` +
     `<span>CO₂-Einsparung: <strong>${r.co2EinsparungKg.toLocaleString('de-DE')} kg/Jahr</strong></span>`;
 }
@@ -163,7 +164,7 @@ berechne();
 
 <p><strong>Was die Rechnung kippt:</strong> Vier Stellschrauben entscheiden, und keine davon ist der Anschaffungspreis. Erstens der Stromtarif: Ein separater Wärmepumpenzähler mit eigenem Tarif ist meist die größte einzelne Verbesserung. Zweitens die Jahresarbeitszahl – jeder Zehntelpunkt zählt, und sie hängt an Dämmung und Vorlauftemperatur, nicht am Gerät allein. Drittens der Gaspreis: Der CO₂-Preis nach dem BEHG steigt weiter und verteuert Gas Jahr für Jahr, während dieser Rechner bewusst mit konstanten Preisen arbeitet. Viertens eigener PV-Strom, der Netzstrom ersetzt.</p>
 
-<p><strong>Schlüsselbedingungen für Erfolg:</strong> Die Gebäudedämmung ist entscheidend – ungedämmte Altbauten brauchen 30-50 % mehr Strom und amortisieren sich nicht. Moderne Wärmepumpen funktionieren auch mit alten Heizkörpern, sind dabei aber weniger effizient. Ideal ist eine Flächenheizung oder ein Niedertemperatur-Heizkörper mit 35-45 °C Vorlauftemperatur. Ein Warmwasserspeicher erlaubt es zusätzlich, den Betrieb in die Stunden mit PV-Ertrag zu verschieben.</p>
+<p><strong>Schlüsselbedingungen für Erfolg:</strong> Die Gebäudedämmung ist entscheidend – in ungedämmten Altbauten steigen Wärmebedarf und Vorlauftemperatur, die Jahresarbeitszahl sinkt, und die Rechnung geht seltener auf. Moderne Wärmepumpen funktionieren auch mit alten Heizkörpern, sind dabei aber weniger effizient. Ideal ist eine Flächenheizung oder ein Niedertemperatur-Heizkörper mit 35-45 °C Vorlauftemperatur. Ein Warmwasserspeicher erlaubt es zusätzlich, den Betrieb in die Stunden mit PV-Ertrag zu verschieben.</p>
 
 <p><strong>Kombination mit einer PV-Anlage:</strong> Jede selbst erzeugte Kilowattstunde, die in die Wärmepumpe geht, ersetzt Netzstrom zu ${ct(STROMPREIS_CENT_PRO_KWH)} ct/kWh, statt für 7,70 ct/kWh eingespeist zu werden – das ist der eigentliche Hebel. Mit Steuerung und Warmwasserspeicher lässt sich der Eigenverbrauch deutlich steigern. Die Einschränkung bleibt jahreszeitlich: Wenn der Wärmebedarf am größten ist, liefert die Anlage am wenigsten.</p>
 

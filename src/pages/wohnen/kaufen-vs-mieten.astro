@@ -3,10 +3,27 @@ import Layout from '../../layouts/Layout.astro';
 import CalculatorShell from '../../components/CalculatorShell.astro';
 import CalculatorGuide from '../../components/CalculatorGuide.astro';
 import { CALCULATORS, CATEGORIES } from '../../data/calculators';
+import { BUNDESLAENDER, berechneGrunderwerbsteuer } from '../../../public/scripts/grunderwerbsteuer.js';
 import ArtikelKapitalrendite from '../../components/artikel/kapitalrendite-entscheidet-ueber-kaufen-oder-mieten.astro';
 const calc = CALCULATORS.find(c => c.slug === 'kaufen-vs-mieten')!;
 const cat = CATEGORIES[calc.category];
 const year = new Date().getFullYear();
+
+// Sätze aus dem einzigen gepflegten Datensatz: Die handgeschriebene Tabelle
+// führte Bremen bis Dezember 2026 noch mit 5,0 statt 5,5 %.
+const BEISPIEL_KAUFPREIS = 400_000;
+const satzText = (n: number) => n.toLocaleString('de-DE', { minimumFractionDigits: 1 }) + ' %';
+const euro0 = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' €';
+const laender = Object.entries(BUNDESLAENDER);
+const steuerZeilen = [...new Set(laender.map(([, l]) => l.satz))]
+  .sort((a, b) => a - b)
+  .map((satz) => {
+    const gruppe = laender.filter(([, l]) => l.satz === satz);
+    const { steuer } = berechneGrunderwerbsteuer({ kaufpreis: BEISPIEL_KAUFPREIS, bundesland: gruppe[0][0] });
+    const namen = gruppe.map(([, l]) => l.name).sort((a, b) => a.localeCompare(b, 'de')).join(', ');
+    return `<tr><td>${namen}</td><td>${satzText(satz)}</td><td>${euro0(steuer)}</td></tr>`;
+  })
+  .join('');
 ---
 <Layout
   title={`Kaufen vs. Mieten ${year}`}
@@ -24,15 +41,15 @@ const year = new Date().getFullYear();
     calculator={calc}
     intro="Mit dem Kaufen-vs-Mieten-Rechner vergleichen Sie die Gesamtkosten von Immobilienkauf und Miete über einen frei wählbaren Zeitraum. So finden Sie heraus, ab welchem Zeitpunkt sich der Kauf gegenüber der Miete finanziell lohnt. Der Rechner berücksichtigt Wertsteigerung, Zinsen, Instandhaltung und Mietpreissteigerungen."
     sourceNote="Kostenvergleich 10-30 Jahre."
-    explanation="Beim Kauf fallen einmalige Erwerbsnebenkosten (GrEStG, GNotKG) sowie laufende Kosten für Instandhaltung und Finanzierung an. Mieter profitieren von der Flexibilität einer dreimonatigen Kündigungsfrist nach § 573c BGB, tragen aber das Risiko steigender Mieten. Die Kappungsgrenze nach § 558 BGB begrenzt Mieterhöhungen auf maximal 20 % in drei Jahren."
+    explanation="Beim Kauf fallen einmalige Erwerbsnebenkosten (GrEStG, GNotKG) sowie laufende Kosten für Instandhaltung und Finanzierung an. Mieter profitieren von der Flexibilität einer dreimonatigen Kündigungsfrist nach § 573c BGB, tragen aber das Risiko steigender Mieten. Die Kappungsgrenze nach § 558 BGB begrenzt Erhöhungen bis zur ortsüblichen Vergleichsmiete auf 20 % in drei Jahren, in Gebieten mit angespanntem Wohnungsmarkt auf 15 %."
     faqs={[
-      { q: "Ab wann lohnt sich der Kauf gegenüber Miete?", a: "Grobe Faustregel: Bei Kaufpreisen unter 20x der Jahresmiete (Mietrendite >5%) oder wenn man >10 Jahre bleibt. In teuren Städten (München, Berlin) dauert es länger. Bei billigen Gegenden schneller. Auch Lebenspläne zählen." },
-      { q: "Wie wirken sich Zinsen auf die Wirtschaftlichkeit aus?", a: "Niedrige Zinsen (2-3%) machen Kaufen günstiger als Miete. Höhere Zinsen (4-6%) können Miete attraktiver machen. Ein 1% Zinssprung erhöht die Kosten um 10.000€ pro 1 Mio. Kaufpreis über 20 Jahre." },
-      { q: "Sollte ich den Kaufpreis oder die Miete als Basis nehmen?", a: "Miete: 100€/m² = Kaufpreis knapp 30.000-40.000€/m². Das ist aber nur Faustregel. Besser: Vergleich über 20 Jahre inkl. Zinsen, Instandhaltung, Steuern, Wertsteigerung." },
-      { q: "Wie wichtig ist die Wertsteigerung beim Vergleich?", a: "Sehr wichtig auf lange Sicht. Im Schnitt steigen Immobilienpreise 2-3% p.a. (regional unterschiedlich). Das ist der Erfolgsfaktor für lange Haltefristen. Kurzfristig (5 Jahre) ist Wertsteigerung unsicher." },
+      { q: "Ab wann lohnt sich der Kauf gegenüber Miete?", a: `Eine feste Grenze gibt es nicht. Als grobe Orientierung dient der Kaufpreisfaktor: Liegt der Preis unter dem etwa 20- bis 25-Fachen der Jahresnettokaltmiete, spricht das eher für den Kauf, deutlich darüber eher für die Miete. Dazu kommt die Haltedauer: Die Kaufnebenkosten sind weg, sobald Sie wieder verkaufen, und verteilen sich nur über viele Jahre. Der Rechner oben zeigt den Punkt für Ihre Zahlen.` },
+      { q: "Wie wirken sich Zinsen auf die Wirtschaftlichkeit aus?", a: `Stark, weil sie auf die gesamte Restschuld anfallen: Ein Prozentpunkt mehr Zins kostet je 100.000 € Restschuld 1.000 € im Jahr, bei 400.000 € Darlehen also anfangs 4.000 €. Mit der Tilgung sinkt dieser Betrag. Niedrige Zinsen begünstigen den Kauf, hohe die Miete.` },
+      { q: "Sollte ich den Kaufpreis oder die Miete als Basis nehmen?", a: `Beides, und zwar für vergleichbare Objekte: den Kaufpreis einer Wohnung und die Nettokaltmiete, die Sie für eine ebensolche zahlen würden. Wer eine kleine Mietwohnung mit einem großen Haus vergleicht, vergleicht zwei Lebensstandards und nicht zwei Finanzierungen. Über den Zeitraum gehören Zinsen, Instandhaltung, Mietsteigerung und Wertentwicklung mit in die Rechnung.` },
+      { q: "Wie wichtig ist die Wertsteigerung beim Vergleich?", a: `Sehr wichtig, und zugleich die unsicherste Größe. Sie wirkt auf den gesamten Kaufpreis, nicht nur auf Ihr Eigenkapital; schon ein Prozentpunkt verändert das Ergebnis über 20 Jahre deutlich. Niemand kennt sie im Voraus, und Preise können auch fallen. Rechnen Sie deshalb mehrere Werte durch, auch 0 %.` },
       { q: "Was ist mit Reparaturen und Instandhaltung beim Kauf?", a: "Faustregel: 0,5-1% des Wertes pro Jahr für Instandhaltung + Reserve für größere Arbeiten. Ein 400.000€-Haus = 2.000-4.000€/Jahr Budget. Mieter hat diesen Vorteil – alles trägt der Vermieter." },
-      { q: "Kann ich die Immobilie noch verlassen, wenn ich kaufe?", a: "Ja, aber teuer: Beim Verkauf fallen erneut Gebühren an (Makler, Notar) und bei einem Verkauf innerhalb von zehn Jahren kann Spekulationssteuer anfallen. Miete bietet mit dreimonatiger Kündigungsfrist nach § 573c BGB deutlich mehr Flexibilität. Kaufen bindet Kapital langfristig und lohnt sich meist erst ab einer Haltedauer von zehn Jahren." },
-      { q: "Wie hoch sind die Kaufnebenkosten insgesamt?", a: "Rechnen Sie mit 9 bis 15 % des Kaufpreises: Grunderwerbsteuer (3,5–6,5 % je Bundesland), Notar (ca. 1,0–1,5 %), Grundbucheintrag (ca. 0,5 %) und gegebenenfalls Maklerprovision (bis 3,57 %). Diese Kosten müssen in der Regel aus Eigenkapital bezahlt werden und sind bei einem späteren Verkauf zunächst verloren." },
+      { q: "Kann ich die Immobilie noch verlassen, wenn ich kaufe?", a: `Ja, aber es kostet: Die Kaufnebenkosten sind verloren, beim Verkauf kann Maklerprovision anfallen und bei vorzeitiger Ablösung des Darlehens eine Vorfälligkeitsentschädigung. Ein Gewinn beim Verkauf innerhalb von zehn Jahren ist grundsätzlich steuerpflichtig (§ 23 EStG) – nicht aber, wenn Sie die Immobilie durchgehend oder im Verkaufsjahr und den beiden Jahren davor selbst bewohnt haben. Mieter kündigen dagegen mit drei Monaten Frist (§ 573c BGB).` },
+      { q: "Wie hoch sind die Kaufnebenkosten insgesamt?", a: `Rund 4,5 bis 11 % des Kaufpreises: Grunderwerbsteuer (3,5–6,5 % je Bundesland), Notar (ca. 0,6–0,8 %), Grundbuch (ca. 0,25–0,35 %) und gegebenenfalls Maklerprovision (üblich bis 3,57 % je Seite). Diese Kosten müssen in der Regel aus Eigenkapital bezahlt werden und sind bei einem späteren Verkauf verloren.` },
       { q: "Was sind Opportunitätskosten des Eigenkapitals?", a: "Das eingesetzte Eigenkapital – etwa 70.000 € – steckt nach dem Kauf in der Immobilie und kann keine anderweitige Rendite mehr erwirtschaften. Diese entgangene Verzinsung am Kapitalmarkt ist ein realer, oft übersehener Kostenfaktor des Kaufens und gehört in jeden ehrlichen Vergleich mit der Mietvariante." },
       { q: "Welche Rolle spielt die Grunderwerbsteuer bei der Standortwahl?", a: "Sie kann mehrere tausend Euro ausmachen: Bei 400.000 € Kaufpreis zahlen Sie in Bayern 14.000 €, in Nordrhein-Westfalen oder Brandenburg dagegen 26.000 €. Der Satz ist Ländersache und bewegt sich 2026 zwischen 3,5 % und 6,5 %. Bei grenznaher Lage kann sich der Blick über die Landesgrenze also finanziell lohnen." }
     ]}
@@ -117,16 +134,16 @@ const year = new Date().getFullYear();
       <p>Die Entscheidung zwischen <strong>Kaufen und Mieten</strong> gehört zu den folgenreichsten finanziellen Weichenstellungen im Leben. Sie ist einerseits eine reine Rechenaufgabe – Zinsen, Nebenkosten, Wertsteigerung und entgangene Rendite des Eigenkapitals lassen sich beziffern. Andererseits ist sie eine Lebensfrage: Flexibilität und Ungebundenheit sprechen für die Miete, Sicherheit und Vermögensaufbau für das Eigentum. Der Rechner vergleicht beide Wege über einen langen Zeitraum; dieser Ratgeber ordnet die wichtigsten Kostenblöcke ein.</p>
 
       <h4>Kaufnebenkosten: der unterschätzte Brocken</h4>
-      <p>Wer kauft, zahlt weit mehr als den Kaufpreis. Die einmaligen <strong>Erwerbsnebenkosten</strong> betragen je nach Bundesland und Maklereinsatz zwischen rund 9 % und 15 % des Kaufpreises und müssen in der Regel aus Eigenkapital bezahlt werden – Banken finanzieren sie ungern mit:</p>
+      <p>Wer kauft, zahlt weit mehr als den Kaufpreis. Die einmaligen <strong>Erwerbsnebenkosten</strong> betragen je nach Bundesland und Maklereinsatz rund 4,5 % (Bayern, ohne Makler) bis 11 % (6,5 % Grunderwerbsteuer, mit Makler) des Kaufpreises und müssen in der Regel aus Eigenkapital bezahlt werden – Banken finanzieren sie ungern mit:</p>
       <table>
         <thead>
           <tr><th>Kostenart</th><th>Höhe (typisch)</th><th>Rechtsgrundlage / Hinweis</th></tr>
         </thead>
         <tbody>
           <tr><td>Grunderwerbsteuer</td><td>3,5 – 6,5 %</td><td>je Bundesland (siehe Tabelle)</td></tr>
-          <tr><td>Notar</td><td>ca. 1,0 – 1,5 %</td><td>gesetzlich nach GNotKG</td></tr>
-          <tr><td>Grundbucheintrag</td><td>ca. 0,5 %</td><td>gesetzlich nach GNotKG</td></tr>
-          <tr><td>Maklerprovision</td><td>0 – 3,57 %</td><td>seit 12/2020 meist hälftig geteilt</td></tr>
+          <tr><td>Notar</td><td>ca. 0,6 – 0,8 %</td><td>gesetzlich nach GNotKG</td></tr>
+          <tr><td>Grundbucheintrag</td><td>ca. 0,25 – 0,35 %</td><td>gesetzlich nach GNotKG</td></tr>
+          <tr><td>Maklerprovision</td><td>0 – 3,57 %</td><td>üblicher Höchstsatz je Seite; Verteilung nach §§ 656c, 656d BGB</td></tr>
         </tbody>
       </table>
 
@@ -137,21 +154,15 @@ const year = new Date().getFullYear();
           <tr><th>Bundesland</th><th>Steuersatz</th><th>Bei 400.000 € Kaufpreis</th></tr>
         </thead>
         <tbody>
-          <tr><td>Bayern</td><td>3,5 %</td><td>14.000 €</td></tr>
-          <tr><td>Baden-Württemberg</td><td>5,0 %</td><td>20.000 €</td></tr>
-          <tr><td>Bremen, Niedersachsen, Rheinland-Pfalz</td><td>5,0 %</td><td>20.000 €</td></tr>
-          <tr><td>Sachsen-Anhalt, Thüringen</td><td>5,0 %</td><td>20.000 €</td></tr>
-          <tr><td>Hamburg, Sachsen</td><td>5,5 %</td><td>22.000 €</td></tr>
-          <tr><td>Berlin, Hessen, Mecklenburg-Vorpommern</td><td>6,0 %</td><td>24.000 €</td></tr>
-          <tr><td>Brandenburg, NRW, Saarland, Schleswig-Holstein</td><td>6,5 %</td><td>26.000 €</td></tr>
+          ${steuerZeilen}
         </tbody>
       </table>
 
       <h4>Die laufenden Kosten und die entgangene Rendite</h4>
-      <p>Neben Zins und Tilgung tragen Eigentümer laufende Kosten, die Mieter nicht kennen: <strong>Instandhaltung</strong> von rund 1 % des Immobilienwerts pro Jahr (ein 400.000-€-Objekt also etwa 4.000 € jährlich), dazu Grundsteuer, Wohngebäudeversicherung und größere Sanierungen. Häufig übersehen wird die <strong>Opportunitätskosten des Eigenkapitals</strong>: Die 60.000 bis 100.000 €, die als Eigenkapital in Steine fließen, könnten alternativ am Kapitalmarkt Rendite erwirtschaften. Diese entgangene Rendite gehört auf die Kostenseite des Kaufens.</p>
+      <p>Neben Zins und Tilgung tragen Eigentümer laufende Kosten, die Mieter nicht kennen: <strong>Instandhaltung</strong> von rund 1 % des Immobilienwerts pro Jahr (ein 400.000-€-Objekt also etwa 4.000 € jährlich), dazu Grundsteuer, Wohngebäudeversicherung und größere Sanierungen. Häufig übersehen werden die <strong>Opportunitätskosten des Eigenkapitals</strong>: Die 60.000 bis 100.000 €, die als Eigenkapital in Steine fließen, könnten alternativ am Kapitalmarkt Rendite erwirtschaften. Diese entgangene Rendite gehört auf die Kostenseite des Kaufens.</p>
 
       <h4>Wertsteigerung, Zinsen und die Faustregel</h4>
-      <p>Der entscheidende Ausgleichsposten ist die <strong>Wertentwicklung</strong> der Immobilie. Historisch stiegen deutsche Immobilienpreise langfristig um etwa 2 bis 3 % pro Jahr – regional aber sehr unterschiedlich und keineswegs garantiert. Gleichzeitig gilt: Niedrige Zinsen (2–3 %) begünstigen den Kauf, hohe Zinsen (5–6 %) machen die Miete attraktiver. Eine grobe erste Orientierung liefert der <strong>Kaufpreisfaktor</strong>: Kostet die Immobilie weniger als das 25-Fache der Jahresnettokaltmiete (Mietrendite über 4 %), spricht das eher für den Kauf; liegt der Faktor deutlich höher – in München oder Berlin oft über 30 –, ist Mieten und die Differenz anzulegen häufig wirtschaftlicher.</p>
+      <p>Der entscheidende Ausgleichsposten ist die <strong>Wertentwicklung</strong> der Immobilie. Sie ist regional sehr unterschiedlich, kann auch negativ sein und lässt sich nicht vorhersagen – im Rechner ist sie deshalb Ihre Annahme. Gleichzeitig gilt: Niedrige Zinsen begünstigen den Kauf, hohe Zinsen machen die Miete attraktiver. Eine grobe erste Orientierung liefert der <strong>Kaufpreisfaktor</strong>: Kostet die Immobilie weniger als das 25-Fache der Jahresnettokaltmiete (Mietrendite über 4 %), spricht das eher für den Kauf; liegt der Faktor deutlich höher, ist Mieten und die Differenz anzulegen häufig wirtschaftlicher.</p>
 
       <h4>Wann sich Kaufen lohnt – und wann Mieten</h4>
       <p><strong>Für den Kauf</strong> sprechen eine geplante Haltedauer von mehr als zehn Jahren, ein stabiles Einkommen, ausreichend Eigenkapital für die Nebenkosten und der Wunsch nach Gestaltungsfreiheit. <strong>Für die Miete</strong> sprechen berufliche oder private Mobilität, ein kurzer Planungshorizont und der Wert der Flexibilität: Nach § 573c BGB können Mieter mit dreimonatiger Frist kündigen, während ein Immobilienverkauf Monate dauert und erneut Nebenkosten verursacht. Gegen unkontrollierte Mietsprünge schützt zudem die Kappungsgrenze des § 558 BGB, die Erhöhungen im Bestand auf 20 % (in angespannten Märkten 15 %) in drei Jahren begrenzt.</p>
@@ -161,16 +172,17 @@ const year = new Date().getFullYear();
 </Layout>
 
 <script type="module">
+const { zahlOder } = await import(window.__base + 'scripts/eingabe.js');
 const { vergleicheKaufenMieten } = await import(window.__base + 'scripts/kaufen-vs-mieten.js');
 function fmt(n) { return n.toLocaleString('de-DE', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' €'; }
 function berechne() {
   const kaufpreis = parseFloat(document.getElementById('kaufpreis').value) || 350000;
   const miete = parseFloat(document.getElementById('miete').value) || 1200;
-  const eigenkapital = parseFloat(document.getElementById('eigenkapital').value) || 70000;
+  const eigenkapital = zahlOder(document.getElementById('eigenkapital').value, 70000);
   const zins = parseFloat(document.getElementById('zins').value) || 3.5;
   const laufzeit = parseInt(document.getElementById('laufzeit').value) || 20;
-  const mietsteigerung = parseFloat(document.getElementById('mietsteigerung').value) || 2;
-  const wertsteigerung = parseFloat(document.getElementById('wertsteigerung').value) || 2;
+  const mietsteigerung = zahlOder(document.getElementById('mietsteigerung').value, 2);
+  const wertsteigerung = zahlOder(document.getElementById('wertsteigerung').value, 2);
   const bundesland = document.getElementById('bundesland').value;
   const mitMakler = document.getElementById('makler').value === 'ja';
   const r = vergleicheKaufenMieten({ kaufpreis, miete, eigenkapital, zins, laufzeit, mietsteigerung, wertsteigerung, bundesland, mitMakler });
@@ -204,10 +216,10 @@ function zeigeBreakEven() {
   const eingabe = {
     kaufpreis: parseFloat(document.getElementById('kaufpreis').value) || 350000,
     miete: parseFloat(document.getElementById('miete').value) || 1200,
-    eigenkapital: parseFloat(document.getElementById('eigenkapital').value) || 70000,
+    eigenkapital: zahlOder(document.getElementById('eigenkapital').value, 70000),
     zins: parseFloat(document.getElementById('zins').value) || 3.5,
-    mietsteigerung: parseFloat(document.getElementById('mietsteigerung').value) || 2,
-    wertsteigerung: parseFloat(document.getElementById('wertsteigerung').value) || 2,
+    mietsteigerung: zahlOder(document.getElementById('mietsteigerung').value, 2),
+    wertsteigerung: zahlOder(document.getElementById('wertsteigerung').value, 2),
     bundesland: document.getElementById('bundesland').value,
     mitMakler: document.getElementById('makler').value === 'ja',
   };

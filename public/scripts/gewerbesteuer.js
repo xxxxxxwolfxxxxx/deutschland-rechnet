@@ -23,8 +23,10 @@ export const FREIBETRAG = 24500;
 export const MESSZAHL = 0.035;
 /** § 35 Abs. 1 Satz 1 Nr. 1 EStG: das Vierfache des Messbetrags. */
 export const ANRECHNUNGSFAKTOR = 4;
-/** § 16 Abs. 4 Satz 2 GewStG. */
+/** § 16 Abs. 4 Satz 2 GewStG, Fassung bis einschließlich Erhebungszeitraum 2026. */
 export const MINDESTHEBESATZ = 200;
+/** Ab Erhebungszeitraum 2027: § 16 Abs. 4 Satz 2 i. V. m. § 36 Abs. 5b GewStG (BGBl. 2026 I Nr. 197). */
+export const MINDESTHEBESATZ_AB_2027 = 280;
 /** § 11 Abs. 1 Satz 3 GewStG: Abrundung auf volle 100 Euro nach unten. */
 export const ABRUNDUNG = 100;
 

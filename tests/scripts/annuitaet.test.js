@@ -5,6 +5,7 @@ import {
   darlehenskosten,
   effektivzins,
   sollzinsAusRate,
+  volltilgung,
 } from '../../public/scripts/annuitaet.js';
 
 // Annuitaetendarlehen fuer Kreditvergleich und Tilgungsrechner: Rate,
@@ -85,5 +86,37 @@ describe('sollzinsAusRate', () => {
 
   it('eine Rate unter Betrag durch Laufzeit ergibt 0', () => {
     expect(sollzinsAusRate({ betrag: 20000, rate: 100, monate: 36 })).toBe(0);
+  });
+});
+
+// Anker unabhängig nachgerechnet (Python, ohne Centrundung): 300.000 € zu 3,5 %.
+describe('volltilgung – Laufzeit aus der Anfangstilgung', () => {
+  const basis = { betrag: 300000, sollzins: 3.5, anfangstilgung: 2 };
+
+  it('300.000 €, 3,5 %, 2 %: Rate 1.375 €, 29 Jahre, rund 177.600 € Zinsen', () => {
+    const k = volltilgung(basis);
+    expect(k.rate).toBe(1375);
+    expect(k.monate).toBe(348);
+    expect(k.zinsen).toBeGreaterThan(177500);
+    expect(k.zinsen).toBeLessThan(177700);
+    expect(k.restschuldNach(10)).toBeCloseTo(228284, -1);
+    expect(k.restschuldNach(40)).toBe(0);
+  });
+
+  it('5.000 € Sondertilgung im Jahr sparen rund 63.000 € und 9,6 Jahre', () => {
+    const ohne = volltilgung(basis);
+    const mit = volltilgung({ ...basis, sondertilgungJahr: 5000 });
+    expect(mit.monate).toBe(233);
+    expect(Math.round((ohne.zinsen - mit.zinsen) / 1000)).toBe(63);
+  });
+
+  it('1 % Tilgung: Zinsen bleiben unter dem Darlehensbetrag', () => {
+    const k = volltilgung({ ...basis, anfangstilgung: 1 });
+    expect(k.monate).toBe(517);
+    expect(k.zinsen).toBeLessThan(300000);
+  });
+
+  it('lehnt eine Anfangstilgung von null ab – das Darlehen würde nie getilgt', () => {
+    expect(() => volltilgung({ ...basis, anfangstilgung: 0 })).toThrow();
   });
 });

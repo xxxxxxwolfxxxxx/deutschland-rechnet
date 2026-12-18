@@ -3,9 +3,17 @@ import Layout from '../../layouts/Layout.astro';
 import CalculatorShell from '../../components/CalculatorShell.astro';
 import ArtikelAnfangstilgung from '../../components/artikel/anfangstilgung-laufzeit-restschuld.astro';
 import { CALCULATORS, CATEGORIES } from '../../data/calculators';
+import { volltilgung } from '../../../public/scripts/annuitaet.js';
 const calc = CALCULATORS.find(c => c.slug === 'tilgungs-kreditrechner')!;
 const cat = CATEGORIES[calc.category];
 const year = new Date().getFullYear();
+
+const BEISPIEL = { betrag: 200_000, sollzins: 4 };
+const niedrig = volltilgung({ ...BEISPIEL, anfangstilgung: 1 });
+const hoch = volltilgung({ ...BEISPIEL, anfangstilgung: 3 });
+const eurRund = (n: number) => (Math.round(n / 1000) * 1000).toLocaleString('de-DE') + ' €';
+const eur = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' €';
+const jahre = (monate: number) => (monate / 12).toLocaleString('de-DE', { maximumFractionDigits: 1 });
 ---
 <Layout
   title={`Kreditrechner ${year}`}
@@ -23,16 +31,16 @@ const year = new Date().getFullYear();
     calculator={calc}
     intro="Mit dem Kreditrechner berechnen Sie die monatliche Rate für Ihren Kredit inklusive Zinsen, Tilgung und Gesamtkosten. So können Sie verschiedene Laufzeiten und Zinssätze durchspielen und die optimale Finanzierung finden. Der Rechner eignet sich für Hypotheken, Autokredite und Ratenkredite gleichermaßen."
     sourceNote="Annuitätendarlehen."
-    explanation="Bei einem Annuitätendarlehen bleibt die monatliche Rate über die gesamte Laufzeit konstant, während sich das Verhältnis von Zins- und Tilgungsanteil verschiebt. Der effektive Jahreszins muss nach Art. 247 § 3 Abs. 1 Nr. 3 EGBGB vom Kreditgeber angegeben werden, berechnet nach § 16 der Preisangabenverordnung, und ermöglicht den Vergleich verschiedener Angebote. Bei Immobiliendarlehen besteht nach § 489 BGB ein Sonderkündigungsrecht nach 10 Jahren Zinsbindung."
+    explanation="Bei einem Annuitätendarlehen bleibt die monatliche Rate über die gesamte Laufzeit konstant, während sich das Verhältnis von Zins- und Tilgungsanteil verschiebt. Der effektive Jahreszins muss nach Art. 247 § 3 Abs. 1 Nr. 3 EGBGB vom Kreditgeber angegeben werden, berechnet nach § 16 der Preisangabenverordnung, und ermöglicht den Vergleich verschiedener Angebote. Bei gebundenem Sollzins besteht nach § 489 Abs. 1 Nr. 2 BGB ein Kündigungsrecht zehn Jahre nach dem vollständigen Empfang des Darlehens."
     faqs={[
       { q: "Was ist ein Annuitätendarlehen?", a: "Ein Darlehen, bei dem die monatliche Rate (Annuität) über die gesamte Zinsbindung gleich bleibt. Die Rate setzt sich aus Zins- und Tilgungsanteil zusammen. Am Anfang ist der Zinsanteil höher, im Zeitverlauf verschiebt sich das Verhältnis zugunsten der Tilgung, sodass die Restschuld immer schneller sinkt." },
       { q: "Was bedeutet 'Tilgung' und 'Anfangstilgung'?", a: "Die Tilgung ist die eigentliche Rückzahlung des Darlehensbetrags. Bei jeder Rate wird zuerst der fällige Zins auf die Restschuld beglichen, der Rest fließt in die Tilgung. Die Anfangstilgung ist der Tilgungssatz im ersten Jahr, meist 2 bis 3 Prozent. Sie bestimmt Höhe der Rate und Laufzeit maßgeblich." },
       { q: "Wie berechne ich die monatliche Rate?", a: "Die Formel lautet: Rate = Darlehen × (Monatszins × (1+Monatszins)^Monate) / ((1+Monatszins)^Monate − 1). Einfacher ist der Weg über Zins plus Tilgung: Bei 200.000 € mit 4 % Zins und 2 % Anfangstilgung sind das 6 % pro Jahr = 12.000 €, also 1.000 € im Monat." },
       { q: "Warum ändert sich der Zinssatz im Rechner nicht?", a: "Der Rechner geht von einem gleichbleibenden Sollzins aus. In der Praxis gilt der vereinbarte Zins nur für die Dauer der Zinsbindung (typisch 10, 15 oder 20 Jahre). Danach wird für die verbleibende Restschuld eine Anschlussfinanzierung zu den dann gültigen Konditionen abgeschlossen." },
-      { q: "Wie viel spare ich mit einer höheren Anfangstilgung?", a: "Sehr viel. Bei 200.000 € und 4 % Zins läuft das Darlehen mit 1 % Tilgung rund 41 Jahre, mit 3 % nur etwa 22 Jahre. Die höhere Tilgung bedeutet zwar eine höhere Monatsrate, spart aber über die Laufzeit einen fünfstelligen Betrag an Zinsen, weil die Restschuld schneller schrumpft." },
-      { q: "Was ist der Unterschied zwischen Sollzins und Effektivzins?", a: "Der Sollzins ist der reine Zins auf die Darlehenssumme. Der effektive Jahreszins enthält zusätzlich weitere Kosten wie Bereitstellungszinsen und muss nach § 16 PAngV angegeben werden. Nur der Effektivzins macht verschiedene Angebote wirklich vergleichbar – achten Sie beim Vergleich immer darauf." },
-      { q: "Was ist eine Sondertilgung und lohnt sie sich?", a: "Eine Sondertilgung ist eine zusätzliche außerplanmäßige Rückzahlung. Die meisten Verträge erlauben 5 % der Darlehenssumme pro Jahr kostenfrei. Sie reduziert die Restschuld sofort und spart überproportional Zinsen, weil sie in der frühen Phase mit hohem Zinsanteil wirkt. Für viele Kreditnehmer ist sie die renditestärkste risikofreie Geldanlage." },
-      { q: "Kann ich meinen Kredit vorzeitig kündigen?", a: "Bei einer laufenden Zinsbindung verlangt die Bank sonst eine Vorfälligkeitsentschädigung. Nach § 489 BGB dürfen Sie jedes Darlehen jedoch zehn Jahre nach Vollauszahlung mit sechs Monaten Frist kündigen – kostenfrei und unabhängig davon, ob eine längere Zinsbindung vereinbart wurde. Das lohnt sich, wenn die Zinsen zwischenzeitlich gefallen sind." }
+      { q: "Wie viel spare ich mit einer höheren Anfangstilgung?", a: `Sehr viel. Bei 200.000 € und 4 % Zins läuft das Darlehen mit 1 % Anfangstilgung ${jahre(niedrig.monate)} Jahre, mit 3 % nur ${jahre(hoch.monate)} Jahre. Die Monatsrate steigt dafür von ${eur(niedrig.rate)} auf ${eur(hoch.rate)}, die Zinsen sinken um rund ${eurRund(niedrig.zinsen - hoch.zinsen)} – gerechnet mit gleichbleibendem Zins bis zur vollständigen Tilgung.` },
+      { q: "Was ist der Unterschied zwischen Sollzins und Effektivzins?", a: `Der Sollzins ist der reine Zins auf die Darlehenssumme. Der effektive Jahreszins rechnet die sonstigen Kosten ein, die Sie für den Kredit zahlen müssen und die die Bank kennt (§ 16 Abs. 3 PAngV). Notarkosten und freiwillige Versicherungen gehören nicht dazu (§ 16 Abs. 4 PAngV). Bei gleicher Laufzeit und gleichem Betrag ist er der bessere Vergleichswert.` },
+      { q: "Was ist eine Sondertilgung und lohnt sie sich?", a: `Eine zusätzliche, außerplanmäßige Rückzahlung. Wie viel davon kostenfrei ist, regelt bei Baudarlehen der Vertrag, häufig sind es 5 % der Darlehenssumme im Jahr. Sie senkt die Restschuld sofort und spart bis zum Laufzeitende die Zinsen darauf – eine sichere Ersparnis in Höhe Ihres Sollzinses. Behalten Sie vorher eine Rücklage: Getilgtes Geld bekommen Sie nicht zurück.` },
+      { q: "Kann ich meinen Kredit vorzeitig kündigen?", a: `Das hängt von der Kreditart ab. Einen Raten- oder Autokredit dürfen Verbraucher jederzeit ganz oder teilweise zurückzahlen (§ 500 Abs. 2 BGB); die Bank darf dafür höchstens 1 % des zurückgezahlten Betrags verlangen, bei höchstens einem Jahr Restlaufzeit 0,5 % (§ 502 Abs. 3 BGB). Bei einem Immobiliendarlehen mit Zinsbindung brauchen Sie ein berechtigtes Interesse, etwa den Verkauf, und zahlen in der Regel eine Vorfälligkeitsentschädigung. Zehn Jahre nach Vollauszahlung können Sie mit sechs Monaten Frist ohne Entschädigung kündigen (§ 489 Abs. 1 Nr. 2 BGB).` }
     ]}
   >
     <div class="calc-form">

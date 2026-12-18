@@ -77,6 +77,7 @@ const pct = (x: number) => (x * 100).toLocaleString('de-DE', { minimumFractionDi
 </Layout>
 
 <script type="module">
+const { zahlOder } = await import(window.__base + 'scripts/eingabe.js');
 // Bis zum 11.08.2026 stand der Tarif hier als eigene Kopie – mit dem
 // Grundfreibetrag von 2025 und Faktoren aus 2023. Er kommt jetzt aus
 // einkommensteuer.js, dem einzigen Ort im Projekt, an dem § 32a EStG steht.
@@ -84,10 +85,12 @@ const { einkommensteuer } = await import(window.__base + 'scripts/einkommensteue
 const { solidaritaetszuschlag } = await import(window.__base + 'scripts/lohnsteuer.js');
 
 function berechne() {
-  const gewinn = parseFloat(document.getElementById('gewinn').value) || 150000;
-  const ausschuettung = parseFloat(document.getElementById('ausschuettung').value) || 80000;
+  const gewinn = zahlOder(document.getElementById('gewinn').value, 150000);
+  const ausschuettung = zahlOder(document.getElementById('ausschuettung').value, 80000);
   const hebesatz = parseFloat(document.getElementById('hebesatz').value) || 410;
   
+  const anteil = (steuer) => (gewinn > 0 ? steuer / gewinn * 100 : 0).toLocaleString('de-DE', { maximumFractionDigits: 2 });
+
   // Einzelunternehmen
   // § 11 GewStG: Gewerbeertrag auf volle 100 € abrunden, Freibetrag 24.500 €
   // für natürliche Personen, Steuermesszahl 3,5 %.
@@ -124,7 +127,7 @@ function berechne() {
   const gesamtGmbH = kSt + soliKSt + gewStGmbH + abgeltungsteuer + soliAbgeltung;
   const thesaurierung = verfuegbar - ausschuettungEff;
 
-  const guenstiger = gesamtEU < gesamtGmbH ? 'Einzelunternehmen' : 'GmbH';
+  const guenstiger = gesamtEU === gesamtGmbH ? 'Kein Unterschied' : gesamtEU < gesamtGmbH ? 'Einzelunternehmen' : 'GmbH';
   const diff = Math.abs(gesamtEU - gesamtGmbH);
   const eur = (n, stellen = 2) =>
     n.toLocaleString('de-DE', { minimumFractionDigits: stellen, maximumFractionDigits: stellen }) + ' €';
@@ -136,8 +139,8 @@ function berechne() {
   const nettoGmbH = ausschuettungEff - abgeltungsteuer - soliAbgeltung;
 
   const teile = [
-    `<span>Steuern Einzelunternehmen: <strong>${eur(gesamtEU)}</strong> (${(gesamtEU / gewinn * 100).toLocaleString('de-DE', {maximumFractionDigits:2})} %)</span>`,
-    `<span>Steuern GmbH: <strong>${eur(gesamtGmbH)}</strong> (${(gesamtGmbH / gewinn * 100).toLocaleString('de-DE', {maximumFractionDigits:2})} %)</span>`,
+    `<span>Steuern Einzelunternehmen: <strong>${eur(gesamtEU)}</strong> (${anteil(gesamtEU)} %)</span>`,
+    `<span>Steuern GmbH: <strong>${eur(gesamtGmbH)}</strong> (${anteil(gesamtGmbH)} %)</span>`,
     `<span>Differenz: <strong>${eur(diff)}</strong></span>`,
     `<span>Beim Einzelunternehmer bleiben: <strong>${eur(nettoEU, 0)}</strong></span>`,
     `<span>Beim Gesellschafter kommen an: <strong>${eur(nettoGmbH, 0)}</strong></span>`,

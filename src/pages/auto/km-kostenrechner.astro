@@ -8,7 +8,13 @@ import {
   LADESTROM_DC_CENT_PRO_KWH,
 } from '../../../public/scripts/strompreis.js';
 
+import { ADAC_STAND, ADAC_KM_PRO_JAHR, ADAC_HALTEDAUER_MONATE, corsaBenzin } from '../../../public/scripts/adac-autokosten.js';
+
 const base = import.meta.env.BASE_URL;
+// Beleg statt Faustwert: ADAC-Autokostenübersicht, Werte je Monat.
+const adacCentProKm = ((corsaBenzin.gesamt * 12 * 100) / ADAC_KM_PRO_JAHR).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const adacJahre = ADAC_HALTEDAUER_MONATE / 12;
+const ganz = (n: number) => n.toLocaleString('de-DE');
 ---
 
 <CalculatorLayout
@@ -18,13 +24,13 @@ const base = import.meta.env.BASE_URL;
   categoryColor="#1565c0"
   categoryLight="#e3f2fd"
   faqs={[
-    { q: "Wie hoch ist die Abnutzung pro Kilometer?", a: "Als Abnutzung oder Verschleiß gelten Reifen, Bremsen, Kupplung, Auspuff und Stoßdämpfer - also Teile, die sich durch das Fahren abnutzen und unabhängig von der planmäßigen Wartung ersetzt werden müssen. Rechnerisch liegt dieser Posten bei den meisten Fahrzeugen im niedrigen einstelligen Cent-Bereich pro Kilometer. Wer ihn genau kennen will, summiert die Rechnungen für Verschleißteile der letzten Jahre und teilt sie durch die in dieser Zeit gefahrenen Kilometer. Rechenbeispiel: Kostet ein Satz Reifen 600 € und hält er 40.000 km, macht das 600 € ÷ 40.000 km = 1,5 Cent pro Kilometer - Bremsen, Kupplung und Co. rechnest du genauso und zählst die Beträge zusammen. Der Wertverlust zählt nicht zum Verschleiß, sondern wird getrennt gerechnet - er ist meist der deutlich größere Posten." },
-    { q: "Warum unterscheiden sich meine Kosten von der ADAC-Kilometerkostentabelle?", a: "Der ADAC rechnet mit Neuwagenpreisen, pauschalen Haltedauern und einer angenommenen Jahresfahrleistung. Wer einen bezahlten Gebrauchtwagen länger fährt, hat kaum noch Wertverlust und liegt deutlich darunter; wer wenig fährt, liegt darüber, weil sich die Fixkosten auf weniger Kilometer verteilen. Dieser Rechner nutzt deine eigenen Zahlen statt Durchschnittswerte - das Ergebnis weicht deshalb bewusst von Tabellenwerten ab." },
+    { q: "Wie hoch ist die Abnutzung pro Kilometer?", a: "Als Abnutzung oder Verschleiß gelten Reifen, Bremsen, Kupplung, Auspuff und Stoßdämpfer - also Teile, die sich durch das Fahren abnutzen und unabhängig von der planmäßigen Wartung ersetzt werden müssen. Rechnerisch liegt dieser Posten bei den meisten Fahrzeugen im niedrigen einstelligen Cent-Bereich pro Kilometer. Wer ihn genau kennen will, summiert die Rechnungen für Verschleißteile der letzten Jahre und teilt sie durch die in dieser Zeit gefahrenen Kilometer. Rechenbeispiel: Kostet ein Satz Reifen 600 € und hält er 40.000 km, macht das 600 € ÷ 40.000 km = 1,5 Cent pro Kilometer - Bremsen, Kupplung und Co. rechnen Sie genauso und zählen die Beträge zusammen. Der Wertverlust zählt nicht zum Verschleiß, sondern wird getrennt gerechnet - er ist meist der deutlich größere Posten." },
+    { q: "Warum unterscheiden sich meine Kosten von der ADAC-Kilometerkostentabelle?", a: "Der ADAC rechnet mit Neuwagenpreisen, pauschalen Haltedauern und einer angenommenen Jahresfahrleistung. Wer einen bezahlten Gebrauchtwagen länger fährt, hat kaum noch Wertverlust und liegt deutlich darunter; wer wenig fährt, liegt darüber, weil sich die Fixkosten auf weniger Kilometer verteilen. Dieser Rechner nutzt Ihre eigenen Zahlen statt Durchschnittswerte - das Ergebnis weicht deshalb bewusst von Tabellenwerten ab." },
     { q: "Was zählt alles zu den Fixkosten beim Auto?", a: "Zu den Fixkosten gehören Kfz-Versicherung, Kfz-Steuer, Hauptuntersuchung (TÜV), Stellplatz bzw. Garagenmiete sowie der Wertverlust des Fahrzeugs. Diese Kosten fallen unabhängig davon an, wie viel Sie fahren." },
-    { q: "Wie berechne ich den Wertverlust meines Autos?", a: "Ziehen Sie den aktuellen Marktwert (z. B. über DAT oder Schwacke) vom Kaufpreis ab und teilen Sie durch die bisherige Haltedauer in Monaten. Neuwagen verlieren im ersten Jahr ca. 20-25 % an Wert, danach sinkt der jährliche Wertverlust auf ca. 5-10 %." },
-    { q: "Wie hoch sind die durchschnittlichen Autokosten laut ADAC?", a: "Laut ADAC liegen die Gesamtkosten pro Kilometer bei Kleinwagen bei ca. 30-40 Cent, in der Kompaktklasse bei 40-55 Cent und in der Mittelklasse bei 55-75 Cent. Diese Werte beinhalten alle Kosten inklusive Wertverlust." },
-    { q: "Ist ein E-Auto pro Kilometer günstiger als ein Verbrenner?", a: "Die reinen Energiekosten sind beim E-Auto meist niedriger (ca. 5-7 Euro pro 100 km vs. 8-14 Euro beim Verbrenner). Hinzu kommen niedrigere Wartungskosten. Allerdings ist der höhere Anschaffungspreis zu berücksichtigen, der sich erst ab ca. 15.000 km/Jahr amortisiert." },
-    { q: "Ab welcher Kilometerleistung lohnt sich ein eigenes Auto?", a: "Unter ca. 5.000 km pro Jahr sind Carsharing oder Mietwagen oft günstiger, da die Fixkosten pro Kilometer dann sehr hoch ausfallen. Ab ca. 10.000 km/Jahr sinken die Kosten pro Kilometer deutlich, und ein eigenes Auto wird wirtschaftlicher." }
+    { q: "Wie berechne ich den Wertverlust meines Autos?", a: "Ziehen Sie den aktuellen Marktwert (z. B. über DAT oder Schwacke) vom Kaufpreis ab und teilen Sie durch die bisherige Haltedauer in Jahren – das ergibt den Jahreswert für das Eingabefeld. Am Anfang verliert ein Auto schneller an Wert als später; bei einem älteren Wagen liegt der künftige Verlust deshalb unter diesem Durchschnitt." },
+    { q: "Wie hoch sind die durchschnittlichen Autokosten laut ADAC?", a: `Das hängt vom Modell ab. Ein neuer ${corsaBenzin.name} kostet laut ADAC ${adacCentProKm} Cent pro Kilometer einschließlich Wertverlust (${ADAC_STAND}, ${ganz(ADAC_KM_PRO_JAHR)} km im Jahr, ${adacJahre} Jahre Haltedauer). Fünf Modelle vom Kleinwagen bis zur Mittelklasse stehen in der Tabelle im Artikel auf dieser Seite.` },
+    { q: "Ist ein E-Auto pro Kilometer günstiger als ein Verbrenner?", a: "Die reinen Energiekosten sind beim E-Auto meist niedriger (ca. 5-7 Euro pro 100 km vs. 8-14 Euro beim Verbrenner). Dem stehen oft ein höherer Kaufpreis und damit ein höherer Wertverlust gegenüber. Ab welcher Fahrleistung sich das ausgleicht, hängt von Modell und Ladepreis ab; der Elektroauto-TCO-Rechner rechnet beides gegeneinander." },
+    { q: "Ab welcher Kilometerleistung lohnt sich ein eigenes Auto?", a: "Eine feste Grenze gibt es nicht. Bei wenigen Kilometern verteilen sich die Fixkosten auf kurze Strecken, dann sind Carsharing oder Mietwagen oft günstiger. Die Tabelle unter dem Ergebnis zeigt, wie Ihr Kilometerpreis mit der Fahrleistung sinkt – vergleichen Sie ihn mit dem Preis Ihres örtlichen Anbieters." }
   ]}
 >
   <!-- Diese Seite hatte als einzige Rechnerseite gar keine h1: CalculatorLayout

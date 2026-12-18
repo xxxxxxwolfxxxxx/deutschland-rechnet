@@ -35,8 +35,8 @@ export const EINTRAGUNGSGRENZE_EURO = 60;
  *
  * Wird die Tat mit einem Fahrverbot geahndet, sind es zwei Punkte; sonst ein
  * Punkt, sobald die Geldbuße die Eintragungsgrenze erreicht. Gilt nur für die
- * in Anlage 13 FeV aufgeführten Tatbestände – Halten und Parken gehören nicht
- * dazu und tragen ihre Punktzahl deshalb in den Daten selbst.
+ * in Anlage 13 FeV aufgeführten Tatbestände – bei Halten und Parken
+ * gilt das nur für einzelne Nummern, sie tragen ihre Punktzahl in den Daten.
  *
  * ACHTUNG: Diese Ableitung aus Betrag und Fahrverbot ist eine Näherung, die
  * nur trägt, solange der Tatbestand überhaupt in Anlage 13 steht und dort
@@ -182,9 +182,9 @@ const ALKOHOL_STUFEN = [
   { bussgeld: 1500, fahrverbot: 3, nummer: '241.2', label: 'Mehrere Voreintragungen' },
 ];
 
-// Halten, Parken und Rettungsgasse. Halte- und Parkverstöße sind nicht in
-// Anlage 13 FeV aufgeführt und bleiben deshalb punktfrei, auch wenn der
-// Regelsatz die Eintragungsgrenze von 60 Euro überschreitet.
+// Halten, Parken und Rettungsgasse. Anlage 13 FeV führt nur bestimmte Halte-
+// und Parkverstöße auf (Nr. 3.2.7 bis 3.2.7d, etwa 52a.1 oder 53.1) – meist die
+// mit Behinderung oder Gefährdung. Alle übrigen bleiben punktfrei.
 const PARKEN = {
   halten_unzulaessig: { bussgeld: 20, punkte: 0, fahrverbot: 0, nummer: '51', label: 'Unzulässig gehalten' },
   halten_behinderung: { bussgeld: 35, punkte: 0, fahrverbot: 0, nummer: '51.1', label: 'Unzulässig gehalten, mit Behinderung' },

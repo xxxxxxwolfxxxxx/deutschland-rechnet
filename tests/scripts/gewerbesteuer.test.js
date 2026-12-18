@@ -5,6 +5,7 @@ import {
   MESSZAHL,
   ANRECHNUNGSFAKTOR,
   MINDESTHEBESATZ,
+  MINDESTHEBESATZ_AB_2027,
   NEUTRALER_HEBESATZ,
 } from '../../public/scripts/gewerbesteuer.js';
 
@@ -19,6 +20,8 @@ describe('Konstanten', () => {
     expect(MESSZAHL).toBe(0.035);
     expect(ANRECHNUNGSFAKTOR).toBe(4);
     expect(MINDESTHEBESATZ).toBe(200);
+    // BGBl. 2026 I Nr. 197, anwendbar ab Erhebungszeitraum 2027 (§ 36 Abs. 5b GewStG)
+    expect(MINDESTHEBESATZ_AB_2027).toBe(280);
   });
 
   it('der neutrale Hebesatz folgt aus Faktor und Messzahl', () => {

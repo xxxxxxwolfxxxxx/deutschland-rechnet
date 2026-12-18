@@ -69,7 +69,7 @@ const faqs = [
   { q: 'Welches Einkommen der Eltern zählt?', a: 'Das des vorletzten Kalenderjahres vor dem Bewilligungszeitraum (§ 24 Abs. 1): die Summe der positiven Einkünfte laut Steuerbescheid, abzüglich Einkommen- und Kirchensteuer und einer Sozialpauschale nach § 21 Abs. 2.' },
   { q: 'Welcher Freibetrag gilt für das Elterneinkommen?', a: `${eur(FREIBETRAG_ELTERN_VERHEIRATET)} im Monat bei verheirateten Eltern, sonst ${eur(FREIBETRAG_ELTERNTEIL)} je Elternteil, jeweils plus ${eur(FREIBETRAG_JE_KIND)} je Kind ohne förderungsfähige Ausbildung. Vom Rest bleiben 50 % und 5 % je solchem Kind frei (§ 25 BAföG).` },
   { q: 'Wie viel Vermögen darf ich haben?', a: `${eur(VERMOEGENSFREIBETRAG_UNTER_30)} bis zum 30. Geburtstag, danach ${eur(VERMOEGENSFREIBETRAG_AB_30)} (§ 29 Abs. 1 BAföG). Der Teil darüber wird auf den Bewilligungszeitraum verteilt angerechnet.` },
-  { q: 'Muss ich BAföG zurückzahlen?', a: 'An Hochschulen wird der Förderungsbetrag zur Hälfte als Darlehen geleistet (§ 17 Abs. 2 BAföG); diese Hälfte ist zurückzuzahlen.' },
+  { q: 'Muss ich BAföG zurückzahlen?', a: `An Hochschulen zur Hälfte: Dieser Teil ist ein zinsloses Darlehen (§ 17 Abs. 2 BAföG). Zurückgezahlt wird in Raten von mindestens 130 € im Monat, und wer 77 Raten gezahlt hat, dem wird der Rest erlassen – bei der Mindestrate sind das höchstens 10.010 € (§ 18 BAföG). Schüler-BAföG ist ein Zuschuss und muss nicht zurückgezahlt werden.` },
 ];
 ---
 <Layout
