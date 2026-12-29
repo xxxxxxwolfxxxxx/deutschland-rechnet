@@ -231,7 +231,9 @@ const quellen = [
     Diese Tabelle zeigt den Effekt für sich genommen. Im konkreten Fall kommt in den unteren
     Gruppen ein zweiter hinzu: Gegenüber einem volljährigen Kind gilt nicht mehr der notwendige
     Selbstbehalt von {eurGlatt(SELBSTBEHALT.notwendigErwerbstaetig)}, sondern der angemessene
-    von {eurGlatt(SELBSTBEHALT.angemessen)}. Bei {eurGlatt(UNTERE_GRUPPE_NETTO)} bereinigtem
+    von {eurGlatt(SELBSTBEHALT.angemessen)} – es sei denn, das Kind ist unter 21, lebt im
+    Haushalt eines Elternteils und besucht noch die allgemeinbildende Schule; dann bleibt es beim
+    notwendigen Selbstbehalt (§ 1603 Abs. 2 Satz 2 BGB). Bei {eurGlatt(UNTERE_GRUPPE_NETTO)} bereinigtem
     Netto und zwei Kindern fällt der Zahlbetrag deshalb nicht um
     {' '}{eur(Math.abs(groessterVerlust.differenz))}, sondern von {eur(untenMit17.zahlbetrag)}
     {' '}auf {eur(untenMit18.zahlbetrag)} – ein Rückgang von {eur(Math.abs(untenDifferenz))}.
@@ -333,9 +335,11 @@ const quellen = [
   <h3>Der Student mit eigener Wohnung bekommt weniger als der zu Hause</h3>
   <p>
     Ein volljähriges Kind außerhalb des Elternhaushalts hat einen von der Tabelle unabhängigen
-    Festbedarf von {eurGlatt(BEDARF_EIGENER_HAUSSTAND)}, darin {eurGlatt(440)} Warmmiete. Nach
-    Abzug des vollen Kindergelds bleiben {eur(hausstandZahlbetrag)} – unabhängig davon, was der
-    unterhaltspflichtige Elternteil verdient.
+    Regelbedarf von {eurGlatt(BEDARF_EIGENER_HAUSSTAND)}, darin bis {eurGlatt(440)} Warmmiete. Nach
+    Abzug des vollen Kindergelds bleiben {eur(hausstandZahlbetrag)} – im Regelfall unabhängig
+    davon, was der unterhaltspflichtige Elternteil verdient. Die Tabelle erlaubt allerdings,
+    bei erhöhtem Bedarf oder mit Rücksicht auf die Lebensstellung der Eltern nach oben
+    abzuweichen; der Rechner setzt den Regelsatz an.
   </p>
   <p>
     Ein gleichaltriges Kind, das bei einem Elternteil wohnt, wird dagegen nach der Tabelle
@@ -344,14 +348,15 @@ const quellen = [
     {' '}{eurGlatt(DT_2026[DT_2026.length - 1].bis)}, sind es {eur(hausstandOben)} gegenüber
     {' '}{eur(hausstandZahlbetrag)} – ein Unterschied von
     {' '}{eur(hausstandOben - hausstandZahlbetrag)} zugunsten des Kindes, das nicht ausgezogen
-    ist. Der Festbedarf ist ein Bedarfssatz, keine Beteiligung am Lebensstandard des Zahlenden.
+    ist, solange niemand eine Abweichung vom Regelsatz geltend macht.
   </p>
 
   <h3>Geschwister verschieben die Gruppe, nicht das Einkommen</h3>
   <p>
     Die Tabelle unterstellt zwei Unterhaltsberechtigte. Bei einer anderen Zahl wird nicht das
-    Einkommen gekürzt, sondern die Einstufung verschoben: bei einem Berechtigten eine Gruppe
-    hinauf, bei dreien eine hinab. Zusätzlich greift der Bedarfskontrollbetrag – bleibt er dem
+    Einkommen gekürzt, sondern die Einstufung verschoben, in der Praxis meist so: bei einem
+    Berechtigten eine Gruppe hinauf, bei dreien eine hinab. Die Tabelle selbst schreibt keine
+    feste Zahl von Gruppen vor. Zusätzlich greift der Bedarfskontrollbetrag – bleibt er dem
     Pflichtigen nach Abzug aller Zahlbeträge nicht, wird weiter zurückgestuft.
   </p>
   <table>

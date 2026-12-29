@@ -344,8 +344,8 @@ const datum = (iso: string) => new Date(iso).toLocaleDateString('de-DE', { day: 
   </div>
   <p class="tabellenhinweis">
     Alle Werte aus Sicht des Elektroautos: Plus bedeutet Vorteil gegenüber dem
-    Benziner. Versicherung ist nicht enthalten, sie unterscheidet sich zwischen den
-    Varianten nur geringfügig und hängt stärker vom Fahrer ab als vom Antrieb.
+    Benziner. Versicherung ist nicht enthalten; sie hängt stark vom Fahrer, vom Tarif und von
+    der Typklasse ab und sollte für beide Varianten einzeln verglichen werden.
   </p>
 
   <p>
@@ -399,7 +399,7 @@ const datum = (iso: string) => new Date(iso).toLocaleDateString('de-DE', { day: 
     <li>
       <strong>Die Wallbox selbst.</strong> Anschaffung und Installation sind hier nicht
       enthalten. Sie verschieben den Break-even um die Investitionssumme geteilt durch
-      den jährlichen Vorteil – bei Heimladen also um deutlich weniger als zwei Jahre.
+      den jährlichen Vorteil, der beim Heimladen {eur(bilanzHeim.vorteil)} beträgt.
     </li>
   </ul>
 

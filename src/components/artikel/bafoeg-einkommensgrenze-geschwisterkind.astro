@@ -7,6 +7,7 @@ import {
   ZUSCHLAG_KRANKENVERSICHERUNG,
   ZUSCHLAG_PFLEGEVERSICHERUNG,
   FREIBETRAG_ELTERN_VERHEIRATET,
+  FREIBETRAG_ELTERNTEIL,
   FREIBETRAG_JE_KIND,
   ANRECHNUNGSFREI_GRUND,
   ANRECHNUNGSFREI_JE_KIND,
@@ -212,7 +213,7 @@ if (bruttoSelbststaendig <= bruttoAngestellt) {
     {' '}{eur(g0)} – eine Differenz von {eur(schub1, 2)}, nicht {eur(FREIBETRAG_JE_KIND)}.
   </p>
   <p>
-    Der Grund ist § 25 Abs. 4 Satz 2 BAföG: Dasselbe Kind, das den Freibetrag
+    Der Grund ist § 25 Abs. 4 Nr. 2 BAföG: Dasselbe Kind, das den Freibetrag
     erhöht, senkt zugleich die Anrechnungsquote um 5 Prozentpunkte – von 50 %
     auf 45 %. Beide Effekte wirken auf verschiedene Teile derselben Formel.
     Der Freibetrag verschiebt den Startpunkt der Anrechnung nach oben, das ist
@@ -234,7 +235,7 @@ if (bruttoSelbststaendig <= bruttoAngestellt) {
     schlägt jeder weitere Prozentpunkt Abzug auf den übersteigenden Betrag
     durch, der nötig ist, um denselben Bedarf zu erreichen. Jedes weitere Kind
     ist für die Einkommensgrenze also wertvoller als das vorherige – eine
-    Eigenschaft der Formel, die sich aus keiner der beiden Zahlen allein (770 €
+    Eigenschaft der Formel, die sich aus keiner der beiden Zahlen allein ({eur(FREIBETRAG_JE_KIND)}
     Freibetrag, 5 Prozentpunkte) ablesen lässt, sondern erst aus ihrem
     Zusammenspiel.
   </p>
@@ -245,14 +246,14 @@ if (bruttoSelbststaendig <= bruttoAngestellt) {
     nutzt: verheiratete, zusammenlebende Eltern, ein Kind, das auswärts wohnt
     und sich selbst versichert, kein Vermögen, kein weiteres Kind mit eigenem
     BAföG-Anspruch. Getrennt lebende oder nicht miteinander verheiratete Eltern
-    haben getrennte, niedrigere Freibeträge ({eur(1690)} statt
+    haben getrennte, niedrigere Freibeträge ({eur(FREIBETRAG_ELTERNTEIL)} je Elternteil statt
     {' '}{eur(FREIBETRAG_ELTERN_VERHEIRATET)}) und werden getrennt veranlagt –
     die Grenze verschiebt sich dadurch anders und ist hier nicht nachgerechnet.
     Eigenes Vermögen der oder des Studierenden senkt die Grenze zusätzlich,
     weil es zuerst vom Bedarf abgezogen wird, bevor das Elterneinkommen
     überhaupt zum Zug kommt. Und all das gilt ausschließlich für die
     Elternabhängigkeit selbst – Fälle, in denen das Elterneinkommen gar nicht
-    zählt (etwa nach vierjähriger Erwerbstätigkeit), rechnet der Rechner oben
+    zählt (etwa nach fünfjähriger Erwerbstätigkeit ab 18, § 11 Abs. 3 BAföG), rechnet der Rechner oben
     nicht mit. Verbindlich ist ohnehin nur das Amt für Ausbildungsförderung.
   </p>
 </RechnerArtikel>

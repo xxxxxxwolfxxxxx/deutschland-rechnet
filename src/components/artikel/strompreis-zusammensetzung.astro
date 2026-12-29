@@ -110,6 +110,9 @@ const lueckeAlsRabatt = (lueckeNetto / B.beschaffungUndVertrieb) * 100;
 // Dieselbe Luecke auf den BDEW-Preis bezogen. Die beiden Prozentwerte haben
 // verschiedene Nenner und duerfen nicht gegeneinander gestellt werden.
 const lueckeAnteilBdew = (luecke / bestandteileSumme) * 100;
+if (!(lueckeAnteil >= 5 && lueckeAnteil < 10 && lueckeAnteilBdew < 10)) {
+  throw new Error('Strompreis-Artikel: Luecke ist kein hoher einstelliger Prozentsatz mehr – Text pruefen.');
+}
 
 // --- 6. Steuer, Abgabe, Umlage – drei verschiedene Empfänger --------------
 const steuernIeS = U.mehrwertsteuer + U.stromsteuer;          // Bund bzw. Bund und Länder
@@ -350,7 +353,7 @@ const quellen = [
     </tbody>
   </table>
   <p>
-    Wirbt ein Anbieter mit „bis zu {rabatte[2].rabatt} Prozent sparen", ist damit in aller Regel
+    Wirbt ein Anbieter mit „bis zu {rabatte[2].rabatt} Prozent sparen", ist damit häufig
     der Arbeitspreis gegenüber einem teuren Grundversorgungstarif gemeint, nicht die
     Jahresrechnung. Ein Nachlass von {rabatte[2].rabatt} Prozent auf den Beschaffungsteil senkt
     die Rechnung um {pz(rabatte[2].sparAnteil)} Prozent.
@@ -388,8 +391,8 @@ const quellen = [
     zwischen den beiden Zeitpunkten, nicht ungenutzte Wechselersparnis. Zweitens ist der
     BDEW-Wert selbst ein Durchschnitt über Tarifprodukte <em>und</em> Grundversorgung; die
     günstigsten am Markt erhältlichen Angebote liegen darunter. Die {eur(lueckeJahr)} sind
-    deshalb weder eine Obergrenze noch eine Garantie, sondern eine Größenordnung: ein knapp
-    zweistelliger Prozentsatz der Jahresrechnung, nicht mehr.
+    deshalb weder eine Obergrenze noch eine Garantie, sondern eine Größenordnung: ein hoher
+    einstelliger Prozentsatz der Jahresrechnung, nicht mehr.
   </p>
 
   <h3>„Steuern und Abgaben" ist nicht dasselbe wie „was der Staat bekommt"</h3>
@@ -643,7 +646,8 @@ const quellen = [
     Weil der Preis je Kilowattstunde konstant gehalten wird, sind die Zeilen dieser Tabelle
     Vielfache voneinander; die Anteile ändern sich nicht mit dem Verbrauch. Genau das ist die
     Aussage: Der feste Sockel wächst proportional mit. Eine nicht verbrauchte Kilowattstunde
-    spart deshalb den vollen Preis von {ct(STROMPREIS_CENT_PRO_KWH)} Cent, ein Wechsel mit
+    spart deshalb nahezu den vollen Preis von {ct(STROMPREIS_CENT_PRO_KWH)} Cent – nur der darin
+    enthaltene Grundpreisanteil bleibt –, ein Wechsel mit
     {' '}{WECHSEL_RABATT} Prozent Nachlass auf den Beschaffungsteil dagegen nur
     {' '}{ctD(wechselErsparnisCent)} Cent je Kilowattstunde. Um so viel zu sparen wie der
     Anbieterwechsel bei {kwh(V)} bringt, genügt es, den Verbrauch um

@@ -104,6 +104,17 @@ const sensitivitaet = [0.2, 0.3, 0.4].map((gz) => ({
   gz,
   reihe: beiVerbrauch(HAUSHALT_KWH, gz),
 }));
+// Der Text behauptet: Nur in der ersten Zeile gibt es Minuswerte, und dort
+// liegen alle Anlagen außer der kleinsten im Minus.
+const minusZeilen = sensitivitaet.filter((s) => s.reihe.some((a) => a.ueberschuss25j < 0));
+if (
+  minusZeilen.length !== 1 ||
+  minusZeilen[0] !== sensitivitaet[0] ||
+  sensitivitaet[0].reihe[0].ueberschuss25j < 0 ||
+  sensitivitaet[0].reihe.slice(1).some((a) => a.ueberschuss25j >= 0)
+) {
+  throw new Error('PV-Artikel: Vorzeichen in der Sensitivitaetstabelle passen nicht mehr zum Text.');
+}
 
 // Der Gegenfall: wächst der Verbrauch, dreht sich das Bild.
 const verbrauchsstufen = [4_000, 6_000, 9_000, 12_000].map((v) => ({
@@ -201,8 +212,9 @@ const zahl = (b: number, stellen = 1) =>
   </p>
 
   <p>
-    Bei {prozent(quoteNiedrig.quote)} Eigenverbrauch trägt sich die Anlage
-    innerhalb von 30 Jahren nicht – über 25 Jahre steht ein Minus von
+    Bei {prozent(quoteNiedrig.quote)} Eigenverbrauch {quoteNiedrig.amortJahre === null
+      ? 'trägt sich die Anlage innerhalb von 30 Jahren nicht'
+      : `ist die Anlage erst nach ${jahrenDativ(quoteNiedrig.amortJahre)} bezahlt`} – über 25 Jahre steht ein Minus von
     {' '}{eur(Math.abs(quoteNiedrig.ueberschuss25j))}. Bei
     {' '}{prozent(quoteHoch.quote)} ist sie nach {jahrenDativ(quoteHoch.amortJahre)}
     bezahlt und wirft {eur(quoteHoch.ueberschuss25j)} ab. Zwischen beiden liegen
@@ -318,8 +330,8 @@ const zahl = (b: number, stellen = 1) =>
   <p class="tabellenhinweis">
     Überschuss nach 25 Jahren, hervorgehoben ist je Zeile der beste Wert. Die
     Rangfolge bleibt in allen drei Fällen dieselbe – nur bei
-    {' '}{prozent(sensitivitaet[0].gz)} rutschen die beiden größeren Anlagen ins
-    Minus.
+    {' '}{prozent(sensitivitaet[0].gz)} rutschen alle Anlagen außer der kleinsten
+    ins Minus.
   </p>
 
   <h3>Wann groß trotzdem richtig ist</h3>
@@ -381,8 +393,8 @@ const zahl = (b: number, stellen = 1) =>
     Erstens ist der anzulegende Wert nach § 48 Abs. 2 EEG gestaffelt, und die
     Stufen wirken nicht als Alles-oder-nichts. Überschreitet eine Anlage die
     Grenze von 10 kWp, bekommt sie nicht für die gesamte Leistung den niedrigeren
-    Satz: Nach Satz 2 ist der anzulegende Wert der nach installierter Leistung
-    gewichtete Durchschnitt. Eine {stufenBeispiele[2].kwp}-kWp-Anlage erhält also
+    Satz: Nach § 23c EEG (anteilige Zahlung) wird der Anspruch anteilig nach der
+    installierten Leistung im Verhältnis zu den Schwellenwerten berechnet. Eine {stufenBeispiele[2].kwp}-kWp-Anlage erhält also
     für die ersten 10 kWp den höheren und nur für die restlichen den niedrigeren
     Satz.
   </p>
@@ -407,8 +419,9 @@ const zahl = (b: number, stellen = 1) =>
   <p class="tabellenhinweis">
     Teileinspeisung (Überschusseinspeisung) bei Anlagen an oder auf Gebäuden.
     Sätze der Bundesnetzagentur für Inbetriebnahmen bis {VERGUETUNG_GUELTIG_BIS}.
-    Das EEG 2023 gilt nur bis zu diesem Tag; eine Nachfolgeregelung war bei
-    Redaktionsschluss noch nicht beschlossen.
+    Für spätere Inbetriebnahmen gelten sie nicht: Bundestag und Bundesrat haben
+    im Dezember 2026 eine EEG-Novelle mit neuen Vergütungsregeln ab 2027
+    beschlossen.
   </p>
 
   <p>

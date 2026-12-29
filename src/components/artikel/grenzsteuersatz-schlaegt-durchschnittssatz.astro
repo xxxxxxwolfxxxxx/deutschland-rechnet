@@ -3,7 +3,7 @@ import RechnerArtikel from '../RechnerArtikel.astro';
 import { berechneGehaltserhoehung } from '../../../public/scripts/gehaltserhoehung.js';
 import { berechneNettoGehalt } from '../../../public/scripts/brutto-netto.js';
 import { BBG_KV_PV_MONAT, BBG_RV_AV_MONAT } from '../../../public/scripts/sozialversicherung.js';
-import { ZONE_3_OBERGRENZE } from '../../../public/scripts/einkommensteuer.js';
+import { ZONE_3_OBERGRENZE, ZONE_4_OBERGRENZE } from '../../../public/scripts/einkommensteuer.js';
 
 // Der Gehaltserhöhung-Rechner zeigt oben bereits eine "Grenzbelastung" an –
 // diesen Artikel nutzen wir, um zu zeigen, warum dieser Wert regelmäßig höher
@@ -154,9 +154,10 @@ if (
   </p>
   <p>
     Drei Dinge bestimmen, wie groß dieser Unterschied im Einzelfall ausfällt: der
-    Einkommensteuertarif nach § 32a EStG, der von 14 % linear bis 42 % ansteigt und
-    erst ab einem zu versteuernden Einkommen von {eur(ZONE_3_OBERGRENZE + 1)} im Jahr
-    konstant bleibt; die Steuerklasse, die über den Lohnsteuerabzug nach § 39b EStG
+    Einkommensteuertarif nach § 32a EStG, dessen Grenzsteuersatz in zwei linearen
+    Abschnitten von 14 % auf 42 % ansteigt, ab einem zu versteuernden Einkommen von{' '}
+    {eur(ZONE_3_OBERGRENZE + 1)} im Jahr bei 42 % bleibt und erst ab{' '}
+    {eur(ZONE_4_OBERGRENZE + 1)} auf 45 % springt; die Steuerklasse, die über den Lohnsteuerabzug nach § 39b EStG
     entscheidet, wie
     dieser Tarif auf den Monat verteilt wird; und die Beitragsbemessungsgrenzen der
     Sozialversicherung, die weiter unten eine eigene Rolle spielen. Die

@@ -28,6 +28,8 @@ const hoechstsatzLaender = laender.filter(l => l.satz === teuerste.satz);
 const seit2020Geaendert = laender
   .filter(l => l.gueltigSeit >= '2020-01-01')
   .sort((a, b) => a.gueltigSeit.localeCompare(b.gueltigSeit));
+const vor2016 = laender.filter(l => l.gueltigSeit < '2016-01-01').length;
+const EIGENKAPITAL_BEISPIEL = 80_000;
 
 const eur = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' €';
 const proz = (n: number) => n.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + ' %';
@@ -45,9 +47,10 @@ const kurzDatum = (iso: string) =>
   ]}
 >
   <p>
-    Die Grunderwerbsteuer ist der größte Einzelposten der Kaufnebenkosten und der
-    einzige, den der Käufer nicht verhandeln kann. Sie ist Ländersache: Der Bund gibt
-    keinen Satz vor, jedes Land beschließt seinen eigenen. Entsprechend weit liegen
+    Die Grunderwerbsteuer ist der größte Einzelposten der Kaufnebenkosten, und
+    verhandeln lässt sie sich nicht. Den Satz bestimmen die Länder: § 11 Abs. 1
+    GrEStG nennt zwar 3,5 Prozent, doch seit 2006 dürfen die Länder nach Art. 105
+    Abs. 2a Satz 2 GG eigene Sätze festlegen, und fast alle haben das getan. Entsprechend weit liegen
     die Sätze auseinander – von {proz(guenstigste.satz)} in {guenstigste.name} bis
     {proz(teuerste.satz)} in gleich {hoechstsatzLaender.length} Ländern.
   </p>
@@ -110,21 +113,23 @@ const kurzDatum = (iso: string) =>
   <p>
     {eur(spanne)} klingen bei {eur(BEISPIEL_KAUFPREIS)} Kaufpreis nach einem
     überschaubaren Aufschlag von rund drei Prozent. Der Punkt ist aber ein anderer:
-    <strong>Kaufnebenkosten sind nicht beleihbar.</strong> Banken finanzieren den
-    Kaufpreis, nicht die Steuer. Die Grunderwerbsteuer muss also vollständig aus
-    Eigenkapital kommen – und Eigenkapital ist bei den meisten Käufern die knappste
+    <strong>Kaufnebenkosten erwarten Banken in der Regel aus Eigenkapital.</strong>
+    Eine Finanzierung über den Kaufpreis hinaus ist zwar möglich, aber meist nur zu
+    schlechteren Konditionen. Die Grunderwerbsteuer kommt deshalb typischerweise aus
+    Eigenkapital – und Eigenkapital ist bei den meisten Käufern die knappste
     Größe der gesamten Finanzierung.
   </p>
   <p>
     Praktisch heißt das: Die {eur(spanne)} Differenz sind nicht drei Prozent mehr
     Kredit, sondern {eur(spanne)} weniger Eigenkapital für alles andere. Bei einem
-    Käufer mit {eur(80000)} Eigenkapital ist das ein Sechstel des Polsters, das
-    zwischen zwei ansonsten identischen Häusern verschwindet.
+    Käufer mit {eur(EIGENKAPITAL_BEISPIEL)} Eigenkapital sind das
+    {Math.round(spanne / EIGENKAPITAL_BEISPIEL * 100)} Prozent des Polsters, die
+    zwischen zwei ansonsten identischen Häusern verschwinden.
   </p>
 
   <h3>Was sich zuletzt geändert hat</h3>
   <p>
-    Grunderwerbsteuersätze sind träge – die Hälfte der heute geltenden Sätze stammt
+    Grunderwerbsteuersätze sind träge – {vor2016} der 16 heute geltenden Sätze stammen
     noch aus der Zeit vor 2016. Seit 2020 gab es nur {seit2020Geaendert.length}
     Änderungen:
   </p>
@@ -158,15 +163,14 @@ const kurzDatum = (iso: string) =>
     {proz(teuerste.satz)} um {eur(Math.round(20000 * teuerste.satz / 100))}.
     Zwei Bedingungen müssen erfüllt sein – die Gegenstände müssen tatsächlich
     beweglich sein, und der angesetzte Wert muss realistisch sein. Finanzämter prüfen
-    das, und als grobe Grenze gilt, dass das Inventar 15 Prozent des Kaufpreises
-    nicht überschreiten sollte, ohne durch Belege gedeckt zu sein.
+    das und verlangen bei hohen Beträgen Belege für den angesetzten Wert.
   </p>
 
   <h3>Wann die Steuer fällig wird</h3>
   <p>
     Das Finanzamt erfährt vom Kauf durch die Anzeige des Notars und verschickt den
-    Steuerbescheid meist sechs bis zehn Wochen nach der Beurkundung. Die Zahlungsfrist
-    beträgt einen Monat. Erst nach Zahlung stellt das Finanzamt die
+    Steuerbescheid in der Regel einige Wochen nach der Beurkundung. Fällig ist die
+    Steuer nach § 15 GrEStG einen Monat nach Bekanntgabe des Bescheids. Erst nach Zahlung stellt das Finanzamt die
     Unbedenklichkeitsbescheinigung aus – und ohne die trägt das Grundbuchamt den
     neuen Eigentümer nicht ein. Die Steuer ist damit kein nachgelagerter Posten,
     sondern liegt zeitlich vor der Eigentumsumschreibung.

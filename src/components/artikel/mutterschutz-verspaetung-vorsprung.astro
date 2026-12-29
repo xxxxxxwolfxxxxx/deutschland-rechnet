@@ -115,7 +115,7 @@ const quellen = [
   <h3>Zwei Fristen, zwei verschiedene Ankerpunkte</h3>
   <p>
     Der Rechner oben setzt den Beginn der Schutzfrist immer {de(wochen(SCHUTZFRIST_VOR_TAGE))} Wochen vor
-    den <strong>voraussichtlichen</strong> Entbindungstag (§ 3 Abs. 1 Satz 1 MuSchG) – im Beispiel dieser Seite
+    den <strong>voraussichtlichen</strong> Entbindungstag (§ 3 Abs. 1 Satz 1 und 3 MuSchG) – im Beispiel dieser Seite
     der {datum(TERMIN)}, also der {datum(verschobenesDatum(-SCHUTZFRIST_VOR_TAGE))}. Das ergibt Sinn: Ob und wann
     eine Schwangere in den letzten Wochen vor der Geburt nur noch mit ausdrücklicher Zustimmung beschäftigt werden
     darf, muss vorher feststehen, und die tatsächliche Geburt kennt zu diesem Zeitpunkt niemand. Deshalb bleibt
@@ -174,8 +174,8 @@ const quellen = [
     verlängern den Mutterschutz deshalb insgesamt um {de(spaet7.delta)} Tage, auf {de(spaet7.tageGesamt)} Tage statt{' '}
     {de(basis)}; {de(spaet21.delta / 7)} Wochen Verspätung um {de(spaet21.delta / 7)} Wochen, auf{' '}
     {de(spaet21.tageGesamt)} Tage. Anders als bei der früheren Geburt gibt es hier
-    keinen Mechanismus, der etwas „zurückholt“ – die zusätzliche Zeit vor der Geburt, in der die {de(wochen(SCHUTZFRIST_VOR_TAGE))}{' '}
-    Wochen des Beschäftigungsverbots längst abgelaufen waren, wird an keiner Stelle wieder abgezogen.
+    keinen Mechanismus, der etwas „zurückholt“ – die Schutzfrist vor der Geburt verlängert sich nach § 3 Abs. 1
+    Satz 4 MuSchG bis zur tatsächlichen Entbindung, und diese zusätzliche Zeit wird an keiner Stelle wieder abgezogen.
   </p>
   <p>
     Diese Verlängerung ist keine Ausnahme, sondern die Regel für jede Verspätung: Je später die Geburt gegenüber
@@ -206,8 +206,8 @@ const quellen = [
   <p>
     § 3 Abs. 2 Satz 3 MuSchG spricht ausdrücklich nur von der „vorzeitigen Entbindung“: Nur wenn das Kind früher
     kommt, verlängert sich die Frist danach um die verkürzte Zeit davor. Für eine spätere Entbindung gibt es keine
-    entsprechende Vorschrift, die das Ende wieder nach vorn zöge – es gibt schlicht nichts zu verkürzen, weil die
-    Frist davor beim Termin startet und bis zur tatsächlichen Geburt weiterläuft. Eine frühere Geburt hat damit
+    entsprechende Vorschrift, die das Ende wieder nach vorn zöge – die Frist davor startet beim Termin und
+    verlängert sich nach § 3 Abs. 1 Satz 4 MuSchG bis zur tatsächlichen Geburt. Eine frühere Geburt hat damit
     einen Boden: {de(basis)} Tage werden nie unterschritten. Eine spätere Geburt hat keine Decke: Jeder zusätzliche
     Tag bis zur Entbindung verlängert den gesamten Schutz um genau diesen Tag.
   </p>
@@ -221,8 +221,8 @@ const quellen = [
 
   <h3>Die verlängerte Frist ist eine eigene Regel</h3>
   <p>
-    Bei Früh- und Mehrlingsgeburten sowie bei einer innerhalb von acht Wochen ärztlich festgestellten Behinderung
-    des Kindes gelten statt {de(wochen(SCHUTZFRIST_NACH_TAGE))} Wochen {de(wochen(SCHUTZFRIST_NACH_VERLAENGERT_TAGE))}{' '}
+    Bei Früh- und Mehrlingsgeburten sowie – auf Antrag der Mutter – bei einer innerhalb von acht Wochen ärztlich
+    festgestellten Behinderung des Kindes gelten statt {de(wochen(SCHUTZFRIST_NACH_TAGE))} Wochen {de(wochen(SCHUTZFRIST_NACH_VERLAENGERT_TAGE))}{' '}
     Wochen nach der Geburt (§ 3 Abs. 2 Satz 2 MuSchG) – im Rechner die Auswahl „Besondere Umstände“. Dieses Kästchen
     beschreibt einen medizinischen Befund, keine Kalenderabweichung: Eine Geburt einige Tage vor dem ärztlich
     geschätzten Termin macht ein Kind für sich genommen noch nicht zur Frühgeburt im Sinne dieser Vorschrift, und

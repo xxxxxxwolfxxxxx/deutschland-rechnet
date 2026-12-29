@@ -48,6 +48,11 @@ const mitAnteil = modelle.map((m) => ({
 }));
 
 const guenstigstes = mitAnteil[0];
+// Bei wie vielen Modellen ist der Wertverlust wirklich der größte Einzelposten?
+const wertverlustVorn = mitAnteil.filter(
+  (m) => m.wertverlust > Math.max(m.fix, m.werkstatt, m.betrieb),
+).length;
+const maxFaktorWertverlustBetrieb = Math.max(...mitAnteil.map((m) => m.wertverlust / m.betrieb));
 const teuerstes = mitAnteil[mitAnteil.length - 1];
 const golf = mitAnteil.find((m) => m.name.startsWith('VW Golf'))!;
 
@@ -80,7 +85,7 @@ const ganz = (n: number) => n.toLocaleString('de-DE');
 >
   <p>
     Die Frage „Was kostet mich das Auto?" wird fast immer zu klein beantwortet. Wer
-    Tankquittungen zusammenrechnet, erfasst je nach Fahrzeug nur ein Fünftel bis ein
+    Tankquittungen zusammenrechnet, erfasst je nach Fahrzeug nicht einmal ein
     Drittel der tatsächlichen Kosten. Der Rest fällt an, ohne dass jemals eine
     Rechnung im Briefkasten liegt – und genau deshalb wird er übersehen.
   </p>
@@ -143,8 +148,9 @@ const ganz = (n: number) => n.toLocaleString('de-DE');
   </p>
 
   <p>
-    Der Wertverlust ist in jeder Zeile der größte Einzelposten. Sein Anteil wächst mit
-    dem Preis: Beim {guenstigstes.name} sind es
+    Der Wertverlust ist bei {wertverlustVorn} der {mitAnteil.length} Fahrzeuge der größte
+    Einzelposten; nur beim billigsten liegen die Betriebskosten knapp darüber. Sein Anteil
+    wächst mit dem Preis: Beim {guenstigstes.name} sind es
     {' '}{prozent(guenstigstes.anteilWertverlust)} der Gesamtkosten, beim
     {' '}{teuerstes.name} schon {prozent(teuerstes.anteilWertverlust)}. Die
     Betriebskosten – also das, worüber an der Zapfsäule geflucht wird – liegen
@@ -156,7 +162,8 @@ const ganz = (n: number) => n.toLocaleString('de-DE');
   <p>
     Aus dieser Verteilung folgt etwas Unbequemes: Ein Aufpreis, der sich über
     geringeren Verbrauch amortisieren soll, muss gegen einen Posten anlaufen, der
-    zwei- bis viermal so groß ist wie der Kraftstoff. Das gelingt selten.
+    in der Tabelle bis zum {Math.floor(maxFaktorWertverlustBetrieb)}-Fachen der Betriebskosten
+    erreicht. Das gelingt selten.
   </p>
   <p>
     Der sauberste Beleg ist derselbe Wagen mit zwei Antrieben – gleiche Leistung
@@ -237,9 +244,9 @@ const ganz = (n: number) => n.toLocaleString('de-DE');
   <p>
     Die ADAC-Zahlen weisen den Wertverlust als Monatsdurchschnitt über fünf Jahre aus.
     Tatsächlich verläuft er stark degressiv: Am steilsten fällt der Wert im ersten
-    Jahr, danach flacht die Kurve ab. Ein Neuwagen verliert typischerweise bereits mit
-    der Zulassung einen zweistelligen Prozentsatz – er ist ab diesem Moment ein
-    Gebrauchtwagen, unabhängig vom Tachostand.
+    Jahr, danach flacht die Kurve ab. Ein Neuwagen verliert schon mit der Zulassung
+    spürbar an Wert – er ist ab diesem Moment ein Gebrauchtwagen, unabhängig vom
+    Tachostand.
   </p>
   <p>
     Für die Rechnung heißt das: Der ausgewiesene Durchschnitt unterschätzt die ersten
@@ -261,9 +268,9 @@ const ganz = (n: number) => n.toLocaleString('de-DE');
     </li>
     <li>
       <strong>Neu kaufen und lange behalten.</strong> Der steile Anfang wird in Kauf
-      genommen, dafür verteilt er sich über viele Jahre. Ab etwa dem achten Jahr
-      dominiert nicht mehr der Wertverlust, sondern steigen die Werkstattkosten – der
-      Punkt, an dem die Rechnung wieder kippt.
+      genommen, dafür verteilt er sich über viele Jahre. Mit zunehmendem Alter tritt
+      der Wertverlust zurück und die Werkstattkosten steigen – irgendwann kippt die
+      Rechnung wieder.
     </li>
   </ul>
   <p>

@@ -91,6 +91,10 @@ const kippWsHoch = kippWertsteigerung(6);
 const kippKrStandard = kippKapitalrendite(STANDARD.wertsteigerung);
 const kippKrNiedrig = kippKapitalrendite(0);
 const kippKrHoch = kippKapitalrendite(3);
+// Der Text sagt: Weniger Wertsteigerung senkt die Alternativrendite, ab der Mieten gewinnt.
+if (!(kippKrNiedrig < kippKrStandard && kippKrStandard < kippKrHoch)) {
+  throw new Error('Kaufen-vs-Mieten-Artikel: Kipp-Alternativrendite steigt nicht mit der Wertsteigerung.');
+}
 
 // --- Selbstprüfung 4: Direkt unter- und oberhalb des Kippwerts muss das
 // Vorzeichen tatsächlich wechseln – die Bisektion könnte sonst einen falschen
@@ -241,15 +245,14 @@ const quellen = [
   <p>
     Bei den übrigen Standardwerten (2&nbsp;% Wertsteigerung) kippt das Ergebnis
     bei {proz(kippKrStandard)} Alternativrendite. Wer die Wertsteigerung
-    vorsichtiger mit {proz(0, 1)} ansetzt, braucht dafür schon
+    vorsichtiger mit {proz(0, 1)} ansetzt, braucht dafür nur noch
     {' '}{proz(kippKrNiedrig)} Alternativrendite – ein Wert, der mit einer
     breit gestreuten Aktienanlage über lange Zeiträume nicht unrealistisch ist.
     Bei {proz(3, 1)} Wertsteigerung dagegen müsste die Alternative
     {' '}{proz(kippKrHoch)} bringen, damit sich die Miete überhaupt lohnt. Beide
-    Stellschrauben wirken also gegeneinander: Wer der Immobilie wenig
-    Wertsteigerung zutraut, braucht zugleich eine hohe Alternativrendite, damit
-    das Mieten tatsächlich günstiger wird – niedrige Werte bei beiden reichen
-    dafür nicht.
+    Stellschrauben hängen also zusammen: Je weniger Wertsteigerung man der
+    Immobilie zutraut, desto niedriger liegt die Alternativrendite, ab der das
+    Mieten günstiger wird; je mehr, desto höher muss sie sein.
   </p>
 
   <h3>Was diese Rechnung voraussetzt – und was nicht im Formular steht</h3>

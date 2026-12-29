@@ -142,8 +142,10 @@ const datumLang = (iso: string) =>
     zahlen {zahl(BEITRAGSSAETZE.pflegeZuschlagKinderlose * 100, 1)}
     {' '}Prozentpunkte mehr, und ab dem zweiten Kind sinkt der Satz um je
     {' '}{zahl(BEITRAGSSAETZE.pflegeAbschlagJeKind * 100, 2)} Prozentpunkte, bis
-    zum fünften. Entscheidend ist, wer diese Bewegung trägt: nach § 58 Abs. 1
-    Satz 3 SGB XI der Beschäftigte allein. Der Arbeitgeberanteil liegt in jedem
+    zum fünften – berücksichtigt werden dabei nur Kinder unter 25 Jahren
+    (§ 55 Abs. 3 Satz 4 SGB XI). Entscheidend ist, wer diese Bewegung trägt: den
+    Zuschlag nach § 58 Abs. 1 Satz 3 SGB XI der Beschäftigte allein, und auch die
+    Abschläge kommen nur ihm zugute. Der Arbeitgeberanteil liegt in jedem
     Fall bei {prozent(PFLEGE_ARBEITGEBERANTEIL)} – ob jemand fünf Kinder hat oder
     keines, ändert für ihn nichts.
   </p>
@@ -209,7 +211,7 @@ const datumLang = (iso: string) =>
 
   <p>
     Beitragspflichtig ist das Entgelt nur bis zur Beitragsbemessungsgrenze von
-    {' '}{eurGlatt(BBG_KV_PV_MONAT)} im Monat. Der höchstmögliche
+    {' '}{eur(BBG_KV_PV_MONAT)} im Monat. Der höchstmögliche
     Arbeitnehmerbeitrag eines Kinderlosen liegt damit bei
     {' '}{eur(hoechstbeitrag)} monatlich. Nach oben ist die Belastung also gedeckelt –
     nach unten proportional. Was jemand über der Grenze verdient, bleibt

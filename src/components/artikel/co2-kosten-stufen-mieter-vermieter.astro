@@ -462,9 +462,9 @@ const quellen = [
     {' '}Vermieteranteil {proz(ausweisProben.at(-1)!.stufeAusweis.vermieter * 100, 0)}.
     Die Einstufung gehört nach § 7 Abs. 3 CO2KostAufG samt Berechnungsgrundlagen in
     die Heizkostenabrechnung; fehlt sie, darf der Mieter seinen Heizkostenanteil nach
-    § 7 Abs. 4 CO2KostAufG um {proz(3, 0)} kürzen. Die Grundlage ist der auf der
-    Brennstoffrechnung nach § 3 Abs. 1 Nr. 3 CO2KostAufG ausgewiesene Emissionsfaktor
-    in Kilogramm je Kilowattstunde – nicht der Energieausweis. Wer eine
+    § 7 Abs. 4 CO2KostAufG um {proz(3, 0)} kürzen. Die Grundlage sind die auf der
+    Brennstoffrechnung nach § 3 Abs. 1 Nr. 1 CO2KostAufG ausgewiesenen
+    Brennstoffemissionen in Kilogramm CO₂ – nicht der Energieausweis. Wer eine
     Ausweiszahl einordnen will, findet die dortige Systematik in der
     {' '}<a href={`${base}energie/energieausweis-vorberechnung/`}>Vorberechnung zum Energieausweis</a>.
   </p>
@@ -713,10 +713,10 @@ const quellen = [
   </p>
   <p>
     Nicht jeder Brennstoff hat einen solchen Preisbestandteil. Das
-    Brennstoffemissionshandelsgesetz erfasst fossile Brennstoffe; Holzpellets,
-    Wärmepumpenstrom und Fernwärme fallen nicht unter die Standardwerte der
-    EBeV&nbsp;2030, sondern werden vom Lieferanten nach § 3 Abs. 4 CO2KostAufG
-    gesondert ausgewiesen. Eine Sanierung, die von Gas auf Wärmepumpe wechselt,
+    Brennstoffemissionshandelsgesetz erfasst fossile Brennstoffe; Holzpellets und
+    Wärmepumpenstrom tragen keinen CO₂-Preis nach dem BEHG. Bei Fernwärme weist der
+    Wärmelieferant nach § 3 Abs. 4 CO2KostAufG die Emissionen der zur Erzeugung
+    eingesetzten Brennstoffe aus. Eine Sanierung, die von Gas auf Wärmepumpe wechselt,
     verschiebt die Rechnung deshalb nicht nur, sie beendet sie: Der CO₂-Anteil fällt
     auf null, und mit ihm die Vermieterbeteiligung. Was dafür an Strom hinzukommt,
     steht im {' '}<a href={`${base}energie/heizkosten-rechner/`}>Heizkostenrechner</a>.

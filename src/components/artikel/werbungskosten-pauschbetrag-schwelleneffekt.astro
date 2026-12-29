@@ -2,6 +2,7 @@
 import RechnerArtikel from '../RechnerArtikel.astro';
 import { berechneSteuernachzahlung } from '../../../public/scripts/steuernachzahlung.js';
 import { ARBEITNEHMER_PAUSCHBETRAG, SONDERAUSGABEN_PAUSCHBETRAG } from '../../../public/scripts/lohnsteuer.js';
+import { ENTFERNUNGSPAUSCHALE_JE_KM } from '../../../public/scripts/fahrtkosten.js';
 
 const base = import.meta.env.BASE_URL;
 
@@ -64,7 +65,7 @@ if (einbehaltenWerte.size !== 1) {
 
 // Pendlerbeispiel: kurze gegen lange Fahrstrecke, dieselbe Person.
 const ARBEITSTAGE = 220;
-const KM_SATZ = 0.38;
+const KM_SATZ = ENTFERNUNGSPAUSCHALE_JE_KM;
 const pendlerKurzKm = 8;
 const pendlerLangKm = 25;
 const pendlerKurz = pendlerKurzKm * ARBEITSTAGE * KM_SATZ;
@@ -129,7 +130,7 @@ const quellen = [
   { titel: '§ 9a EStG – Pauschbeträge für Werbungskosten', url: 'https://www.gesetze-im-internet.de/estg/__9a.html' },
   { titel: '§ 10c EStG – Sonderausgaben-Pauschbetrag', url: 'https://www.gesetze-im-internet.de/estg/__10c.html' },
   { titel: '§ 39b Abs. 2 EStG – Einbehaltung der Lohnsteuer', url: 'https://www.gesetze-im-internet.de/estg/__39b.html' },
-  { titel: '§ 9 Abs. 1 Satz 3 Nr. 4a EStG – Entfernungspauschale', url: 'https://www.gesetze-im-internet.de/estg/__9.html' },
+  { titel: '§ 9 Abs. 1 Satz 3 Nr. 4 EStG – Entfernungspauschale', url: 'https://www.gesetze-im-internet.de/estg/__9.html' },
 ];
 ---
 <RechnerArtikel
@@ -196,8 +197,8 @@ const quellen = [
 
   <p>
     Am konkretesten wird das bei der Entfernungspauschale. Sie beträgt
-    0,38 € je Entfernungskilometer ab dem ersten Kilometer (§ 9 Abs. 1 Satz 3
-    Nr. 4a EStG) und ist bei den meisten Arbeitnehmern der größte Einzelposten
+    {eurGenau(KM_SATZ)} je vollem Entfernungskilometer ab dem ersten Kilometer
+    (§ 9 Abs. 1 Satz 3 Nr. 4 EStG) und ist bei den meisten Arbeitnehmern der größte Einzelposten
     unter den Werbungskosten. Für dieselbe Beispielperson mit {ARBEITSTAGE}{' '}
     Arbeitstagen im Jahr:
   </p>
@@ -227,7 +228,7 @@ const quellen = [
     </table>
   </div>
   <p class="tabellenhinweis">
-    Gleiche Beispielperson wie oben, {ARBEITSTAGE} Arbeitstage, 0,38 € je
+    Gleiche Beispielperson wie oben, {ARBEITSTAGE} Arbeitstage, {eurGenau(KM_SATZ)} je
     Entfernungskilometer, keine weiteren Werbungskosten.
   </p>
 
@@ -251,7 +252,9 @@ const quellen = [
     mit dem Pauschbetrag rechnet – er kennt die tatsächlichen Werbungskosten
     gar nicht, sie tauchen erstmals in der Steuererklärung auf. Jede Differenz
     oberhalb des Pauschbetrags kommt deshalb erst mit dem Steuerbescheid als
-    Erstattung zurück, nie über das laufende Jahr.
+    Erstattung zurück – es sei denn, das Finanzamt hat vorab einen Freibetrag
+    nach § 39a EStG als Lohnsteuerabzugsmerkmal eingetragen; den bildet der
+    Rechner nicht ab.
   </p>
 
   <h3>Derselbe Effekt, kleinerer Schwellenwert: Sonderausgaben</h3>

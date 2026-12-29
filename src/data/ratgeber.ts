@@ -70,8 +70,8 @@ export const ARTIKEL: Artikel[] = [
   },
   {
     slug: 'energieausweis-rechnet-nur-den-bedarf',
-    titel: 'Der Rechner berechnet nur den Bedarf – nie den tatsächlichen Verbrauch',
-    teaser: 'Vier Eingabefelder, keines fragt nach einem tatsächlichen Verbrauch – strukturell kann diese Vorberechnung immer nur eine Bedarfsausweis-artige Schätzung liefern. Beim ältesten Baujahr im Dropdown ist das ohnehin die einzig zulässige Ausweisart nach § 80 Abs. 3 GModG. Dazu die Klasse H, die der Rechner bis zu dieser Prüfung nie kannte, und der Unterschied zwischen Wohnfläche und amtlicher Gebäudenutzfläche.',
+    titel: 'Verbrauch statt Bedarf: Was die Vorberechnung rechnet – und wann sie nicht reicht',
+    teaser: 'Der Rechner arbeitet wie ein Energieverbrauchsausweis: drei Jahresabrechnungen, gemittelt und durch die Fläche geteilt. Einen Energiebedarf rechnet er nicht – den schreibt § 80 Abs. 3 GModG aber für viele Häuser mit Bauantrag vor dem 1. November 1977 vor. Und die Frage, ob Wohnfläche oder amtliche Gebäudenutzfläche im Nenner steht, entscheidet im Beispiel über eine ganze Effizienzklasse.',
     datum: '2026-09-28',
     thema: 'Energie',
     rechner: ['energieausweis-vorberechnung'],
@@ -89,7 +89,7 @@ export const ARTIKEL: Artikel[] = [
   {
     slug: 'ein-tag-zu-frueh-kostet-0-bis-45-prozent',
     titel: 'Ein Tag zu früh verkauft kostet zwischen 0 und 45 Prozent',
-    teaser: 'Kryptogewinne sind nach einem Jahr Haltefrist steuerfrei – ein harter Stichtag, kein Gleitübergang. Wer einen Tag vor Ablauf verkauft statt einen Tag danach, zahlt bei 10.000 € Gewinn je nach übrigem Einkommen zwischen 0 € (unter dem Grundfreibetrag) und 4.500 € (Spitzensteuersatz). Und die Freigrenze von 1.000 € ist keine Freibetrag: Bei 1.000 € wird der gesamte Gewinn steuerpflichtig, nicht nur der Euro darüber.',
+    teaser: 'Kryptogewinne sind nach einem Jahr Haltefrist steuerfrei – ein harter Stichtag, kein Gleitübergang. Wer einen Tag vor Ablauf verkauft statt einen Tag danach, zahlt bei 10.000 € Gewinn je nach übrigem Einkommen zwischen 0 € (unter dem Grundfreibetrag) und 4.500 € (Spitzensteuersatz). Und die Freigrenze von 1.000 € ist kein Freibetrag: Bei 1.000 € wird der gesamte Gewinn steuerpflichtig, nicht nur der Euro darüber.',
     datum: '2026-09-28',
     thema: 'Geld',
     rechner: ['krypto-steuern-rechner'],
@@ -512,7 +512,7 @@ export const ARTIKEL: Artikel[] = [
   {
     slug: 'promille-abbau-und-grenzwerte',
     titel: 'Promille: Zwei am Abend sind 0,8 am Morgen',
-    teaser: 'Der Körper baut 0,15 Promille je Stunde ab – acht Stunden Schlaf schaffen also nicht mehr als 1,20. Dazu die vier Grenzwerte, von denen nur drei im Gesetz stehen, und warum der Bußgeldkatalog zwischen 0,5 und 1,1 Promille gar nicht unterscheidet.',
+    teaser: 'Der Körper baut 0,15 Promille je Stunde ab – acht Stunden Schlaf schaffen also im Mittel nur rund 1,20. Dazu die vier Grenzwerte, von denen drei in Gesetz oder Verordnung stehen, und warum der Bußgeldkatalog zwischen 0,5 und 1,1 Promille gar nicht unterscheidet.',
     datum: '2026-08-15',
     thema: 'Gesundheit',
     rechner: ['promille-rechner', 'busgeldrechner'],
@@ -574,7 +574,7 @@ export const ARTIKEL: Artikel[] = [
   },
   {
     slug: 'gebrauchtwagen-alter-kosten',
-    titel: 'Der Wertverlust halbiert sich zwischen dem dritten und dem achten Jahr – gerechnet aus 9.772 Gebrauchtwagenpreisen',
+    titel: 'Der Wertverlust sinkt zwischen dem dritten und dem achten Jahr um ein Drittel – gerechnet aus 9.772 Gebrauchtwagenpreisen',
     teaser: 'Ein Neuwagen verliert in den ersten beiden Jahren mehr als das Vierfache eines sieben Jahre alten Wagens. Eigene Auswertung der DAT-Preisnotierungen – und die Schwelle, bis zu der sich höhere Werkstattkosten eines Älteren rechnen.',
     datum: '2026-08-14',
     thema: 'Auto',
@@ -584,7 +584,7 @@ export const ARTIKEL: Artikel[] = [
   {
     slug: 'autokosten-wertverlust',
     titel: 'Was ein Auto wirklich pro Kilometer kostet – und warum der Sprit der kleinere Posten ist',
-    teaser: 'Der Wertverlust macht 30 bis 57 Prozent der Autokosten aus, der Kraftstoff nur 14 bis 31. Fünf Modelle nach ADAC-Daten aufgeschlüsselt – samt der Rechnung, warum derselbe Golf als Diesel teurer ist.',
+    teaser: 'Der Wertverlust macht 30 bis 57 Prozent der Autokosten aus, der Betrieb (Kraftstoff, Öl, Pflege) nur 14 bis 31. Fünf Modelle nach ADAC-Daten aufgeschlüsselt – samt der Rechnung, warum derselbe Golf als Diesel teurer ist.',
     datum: '2026-08-14',
     thema: 'Auto',
     rechner: ['km-kostenrechner', 'unterhaltskosten-auto'],

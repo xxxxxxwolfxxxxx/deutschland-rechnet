@@ -187,7 +187,7 @@ const quellen = [
   <p>
     {eur(grenze1, 2)} im Monat ist die <strong>Beitragsbemessungsgrenze der
     Kranken- und Pflegeversicherung</strong> für 2026 (§ 2 Abs. 2 SVBezGrV
-    2026). Bis zu diesem Betrag wachsen die Beiträge zur Kranken- und
+    2026 in Verbindung mit § 223 Abs. 3 SGB V). Bis zu diesem Betrag wachsen die Beiträge zur Kranken- und
     Pflegeversicherung linear mit dem Bruttogehalt. Jeder zusätzliche Euro
     unterhalb dieser Grenze wird also mit allen vier
     Sozialversicherungszweigen belastet: Kranken-, Pflege-, Renten- und
@@ -236,7 +236,7 @@ const quellen = [
   <p>
     {eur(grenze2, 0)} im Monat ist die{' '}
     <strong>Beitragsbemessungsgrenze der Renten- und
-    Arbeitslosenversicherung</strong> (§ 4, § 5 SVBezGrV 2026) – deutlich höher
+    Arbeitslosenversicherung</strong> (§ 4 Abs. 1 SVBezGrV 2026, § 341 Abs. 4 SGB III) – deutlich höher
     als die erste Grenze, weil Renten- und Arbeitslosenversicherung eine
     eigene, großzügigere Bemessungsgrenze haben. Oberhalb dieses Betrags
     wächst gar kein Sozialversicherungsbeitrag mehr mit dem Bruttogehalt: Die
@@ -265,8 +265,9 @@ const quellen = [
   </table>
   <p>
     Auch hier steigt der Steueranteil weiter an – von {proz(steuerVor2)} auf{' '}
-    {proz(steuerNach2)} –, weil die Lohnsteuer progressiv bleibt, während die
-    Sozialversicherung schon am Anschlag ist. Trotzdem bleibt unter dem Strich
+    {proz(steuerNach2)} –, weil oberhalb der Grenze auch die Vorsorgepauschale
+    nicht mehr mitwächst, die beim Lohnsteuerabzug das zu versteuernde
+    Einkommen mindert. Trotzdem bleibt unter dem Strich
     mehr vom zusätzlichen Euro übrig, weil die wegfallende
     Sozialversicherungslast ({proz(svMitte)}) größer ist als der zusätzliche
     Steueranteil.
@@ -277,7 +278,9 @@ const quellen = [
     Man könnte erwarten, dass ein progressiver Steuertarif solche Sprünge
     glättet: Wer mehr verdient, zahlt schließlich einen höheren Steuersatz.
     Genau das passiert auch – der Grenzsteuersatz aus Lohnsteuer und
-    Solidaritätszuschlag steigt an beiden Grenzen tatsächlich an, nicht ab.
+    Solidaritätszuschlag steigt an beiden Grenzen tatsächlich an, nicht ab –
+    vor allem, weil die Vorsorgepauschale an den Grenzen ebenfalls gedeckelt
+    ist.
     Nur reicht dieser Anstieg nicht annähernd aus, um den Wegfall der
     Sozialversicherungsbeiträge aufzuwiegen: An der ersten Grenze steht einem
     Rückgang der Sozialversicherungslast um {proz(svUnten - svMitte)}-Punkte ein
@@ -326,7 +329,7 @@ const quellen = [
     {eur(beispielNachher, 0)} Euro brutto im Monat steigt – eine Erhöhung um{' '}
     {eur(beispielNachher - beispielVorher, 0)} Euro, die deutlich unterhalb
     beginnt und deutlich oberhalb der ersten Grenze endet –, bekommt nach
-    diesem Modell {eur(beispielNettoVorher)} statt {eur(beispielNettoNachher)}{' '}
+    diesem Modell {eur(beispielNettoNachher)} statt {eur(beispielNettoVorher)}{' '}
     netto, also {eur(beispielNettoNachher - beispielNettoVorher)} mehr im
     Monat. Das sind {proz(beispielAnteil)} der Bruttoerhöhung – mehr, als die
     Faustregel „ungefähr die Hälfte bleibt netto" vermuten lässt, und mehr, als
@@ -367,8 +370,8 @@ const quellen = [
     Pflegeversicherungssatz. Keiner dieser Faktoren verschiebt jedoch die
     Position der beiden Grenzen selbst oder kehrt die Richtung der Sprünge um.
     Nicht eingerechnet sind außerdem individuelle Freibeträge nach § 39a EStG,
-    private Kranken- und Pflegeversicherung sowie der Übergangsbereich der
-    Gleitzone nach § 20 Abs. 2 SGB IV, der bei sehr viel niedrigeren Einkommen
+    private Kranken- und Pflegeversicherung sowie der Übergangsbereich nach
+    § 20 Abs. 2 SGB IV, der bei sehr viel niedrigeren Einkommen
     einen eigenen, gegenläufigen Effekt hat.
   </p>
 </RechnerArtikel>

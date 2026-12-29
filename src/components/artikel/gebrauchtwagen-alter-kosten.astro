@@ -46,6 +46,10 @@ const wertverlust = [
 const erstes = wertverlust[0];
 const letztes = wertverlust[wertverlust.length - 1];
 const wertverlustRueckgang = erstes.verlust - letztes.verlust;
+// Titel und Text sprechen von einem Rückgang um rund ein Drittel.
+if (Math.abs(wertverlustRueckgang / erstes.verlust - 1 / 3) > 0.03) {
+  throw new Error('gebrauchtwagen-alter-kosten: Rückgang des Wertverlusts ist nicht mehr rund ein Drittel');
+}
 
 // Restwert nach rund zwei Jahren, aufgeschlüsselt nach Preisklasse – gleiche
 // Auswertung, nur anders gruppiert.
@@ -91,7 +95,7 @@ const ganz = (n: number) => n.toLocaleString('de-DE');
 const faktor = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
 ---
 <RechnerArtikel
-  titel={`Der Wertverlust halbiert sich zwischen dem dritten und dem achten Jahr – gerechnet aus ${ganz(FAHRZEUGE_GESAMT)} Gebrauchtwagenpreisen`}
+  titel={`Der Wertverlust sinkt zwischen dem dritten und dem achten Jahr um ein Drittel – gerechnet aus ${ganz(FAHRZEUGE_GESAMT)} Gebrauchtwagenpreisen`}
   lead={`Ein Neuwagen verliert in den ersten beiden Jahren im Median ${eur(neuwagenWertverlustProJahr)} Wert pro Jahr, ein sieben Jahre alter Wagen ${eur(letztes.verlust)}. Wer den älteren fährt, kann sich ${eur(schwelleGegenLetztes)} höhere Werkstattkosten im Jahr leisten, bevor der Neuwagen günstiger wäre.`}
   datum="2026-08-14"
   quellen={[
@@ -128,14 +132,13 @@ const faktor = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits:
   </p>
   <p>
     Ausgewertet wurde nicht ein einzelnes Modell, sondern das Preisband von
-    {' '}{eur(PREISBAND.von)} bis {eur(PREISBAND.bis)} Neupreis – die
-    Kompaktklasse, in der die meisten Fahrzeuge liegen. Grund: Ein Modell deckt in der
+    {' '}{eur(PREISBAND.von)} bis {eur(PREISBAND.bis)} Neupreis. Grund: Ein Modell deckt in der
     Liste selten mehr als vier Baujahre ab, weil Ausstattungslinien und Motorisierungen
     wechseln. Angegeben ist jeweils der Median über mehrere hundert Fahrzeuge je
     Altersstufe.
   </p>
 
-  <h3>Der Wertverlust halbiert sich</h3>
+  <h3>Der Wertverlust sinkt um ein Drittel</h3>
 
   <div class="table-wrap">
     <table>
@@ -183,8 +186,8 @@ const faktor = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits:
     Wertverlust höre irgendwann auf, ist falsch.
   </p>
   <p>
-    Zweitens, und das ist der entscheidende Punkt: <strong>In Euro halbiert er sich
-    trotzdem</strong>, weil der Prozentsatz auf eine immer kleinere Basis wirkt. Vom
+    Zweitens, und das ist der entscheidende Punkt: <strong>In Euro sinkt er
+    trotzdem um ein Drittel</strong>, weil der Prozentsatz auf eine immer kleinere Basis wirkt. Vom
     dritten zum achten Jahr sinkt er von {eur(erstes.verlust)} auf
     {' '}{eur(letztes.verlust)} – ein Rückgang um {eur(wertverlustRueckgang)} pro Jahr.
     Der eigentliche Sprung liegt aber davor: Ein Neuwagen verliert in seinen ersten

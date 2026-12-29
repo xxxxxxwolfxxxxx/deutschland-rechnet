@@ -363,7 +363,8 @@ const quellen = [
     die Krankenkasse {proz(beispiel.anteilKasse)} der Lohnfortzahlung, der
     Arbeitgeber den Rest. Bei {eurGlatt(geldreihe[geldreihe.length - 1].netto)} sind
     es noch {proz(geldreihe[geldreihe.length - 1].anteilKasse)}. Das viel zitierte
-    „Mutterschaftsgeld der Krankenkasse" ist bei jedem Einkommen derselbe Betrag:
+    „Mutterschaftsgeld der Krankenkasse" ist oberhalb von {eurGlatt(DECKEL_SCHWELLE_MONAT)}
+    Monatsnetto bei jedem Einkommen derselbe Betrag:
     {' '}{eur(kasseVor)} für die {zahl(SCHUTZFRIST_VOR_GEBURT_TAGE)} Tage vor der
     Entbindung und {eur(kasseNach)} für die
     {' '}{zahl(SCHUTZFRIST_NACH_GEBURT_TAGE)} Tage danach. Alles, was das

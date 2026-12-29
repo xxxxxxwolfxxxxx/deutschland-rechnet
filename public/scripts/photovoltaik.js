@@ -20,8 +20,8 @@ const VERGUETUNG_STUFEN = [
 ];
 
 // Ende des Inbetriebnahmezeitraums, für den die Sätze oben gelten. Das EEG 2023
-// ist nur bis 31.12.2026 anwendbar; eine Nachfolgeregelung lag bei Abruf
-// (17.09.2026) noch im Parlament – dann ist dieses Modul nachzuziehen.
+// ist nur bis 31.12.2026 anwendbar; die Nachfolgeregelung (EEG-Novelle 2027)
+// haben Bundestag und Bundesrat im Dezember 2026 beschlossen – Modul nachziehen.
 export const VERGUETUNG_GUELTIG_BIS = '31. Dezember 2026';
 
 // § 25 Abs. 1 EEG: Vergütung für 20 Jahre zuzüglich des Inbetriebnahmejahres.
@@ -49,7 +49,7 @@ function rundeAufCent(betrag) {
  * Anzulegender Wert für die Teileinspeisung nach § 48 Abs. 2 EEG.
  *
  * Oberhalb einer Stufengrenze gilt nicht der niedrigere Satz für die gesamte
- * Anlage: Nach § 48 Abs. 2 Satz 2 EEG ist der anzulegende Wert der nach der
+ * Anlage: Nach § 23c EEG (anteilige Zahlung) ist der anzulegende Wert der nach der
  * installierten Leistung gewichtete Durchschnitt der Stufenwerte. Eine
  * 15-kWp-Anlage bekommt also für 10 kWp den Satz der ersten und für die
  * restlichen 5 kWp den der zweiten Stufe.
