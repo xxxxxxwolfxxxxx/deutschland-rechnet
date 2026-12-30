@@ -217,21 +217,24 @@ const quellen = [
     Durchschnittspreis je Kilometer ist der Quotient aus beidem:
   </p>
   <p>
-    Fixkosten geteilt durch alle gefahrenen Kilometer, plus die Kosten der zusätzlichen Kilometer selbst.
-    Der erste Teil wird kleiner, je mehr Kilometer im Nenner stehen – der zweite bleibt konstant, weil
-    jeder Mehrkilometer gleich viel kostet. In Summe sinkt der Durchschnitt, auch wenn die absoluten Kosten
+    Fixkosten geteilt durch alle gefahrenen Kilometer, plus die variablen Kosten. Der erste Teil wird
+    kleiner, je mehr Kilometer im Nenner stehen – jeder zusätzliche Kilometer kostet dagegen immer denselben
+    Satz (Mehrkilometersatz plus Strom), und der liegt unter dem bisherigen Durchschnitt. In Summe sinkt der
+    Durchschnitt, auch wenn die absoluten Kosten
     weiter steigen. Das ist derselbe Effekt wie bei jedem Fixkostenblock: Ein Jahresabo, das sich auf mehr
     Nutzung verteilt, wird pro Nutzung billiger, ohne dass sich am Preis des Abos etwas ändert.
   </p>
   <p>
     Rechnerisch lässt sich der Kilometerpreis deshalb in zwei Teile zerlegen: einen Grenzkosten-Anteil von
     konstant {jeKmText(GRENZKOSTEN_JE_KM)} je Kilometer – das, was ein zusätzlicher Kilometer wirklich kostet
-    – und einen Fixkosten-Anteil, der mit der Fahrleistung schrumpft:
+    – und einen Restanteil aus den Fixkosten, der mit der Fahrleistung schrumpft. Weil die vereinbarten
+    Kilometer ohne Mehrkilometersatz gefahren werden, ist dieser Restanteil um den Wert der Inklusivkilometer
+    (vereinbarte Kilometer mal Mehrkilometersatz) kleiner als die vollen Fixkosten je Kilometer:
   </p>
   <table>
     <caption class="visually-hidden">Zerlegung des Kilometerpreises in Fixkosten- und Grenzkosten-Anteil</caption>
     <thead>
-      <tr><th scope="col">Erwartete Fahrleistung</th><th scope="col" class="num">Fixkosten-Anteil je km</th><th scope="col" class="num">Grenzkosten-Anteil je km</th><th scope="col" class="num">Preis je km gesamt</th></tr>
+      <tr><th scope="col">Erwartete Fahrleistung</th><th scope="col" class="num">Restanteil Fixkosten je km</th><th scope="col" class="num">Grenzkosten-Anteil je km</th><th scope="col" class="num">Preis je km gesamt</th></tr>
     </thead>
     <tbody>
       {zerlegung.map((z) => (
@@ -245,7 +248,7 @@ const quellen = [
     </tbody>
   </table>
   <p class="ra-hinweis">
-    Der Grenzkosten-Anteil ist bei jeder Fahrleistung derselbe Wert – nur der Fixkosten-Anteil bewegt sich.
+    Der Grenzkosten-Anteil ist bei jeder Fahrleistung derselbe Wert – nur der Restanteil bewegt sich.
     Beide Spalten addiert ergeben (auf die dritte Nachkommastelle gerundet) wieder den Kilometerpreis aus der
     ersten Tabelle.
   </p>

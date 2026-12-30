@@ -16,33 +16,33 @@ describe('Rechengrößen', () => {
     expect(AKTUELLER_RENTENWERT).toBe(42.52);
   });
 
-  it('vorläufiges Durchschnittsentgelt 2026 ist 51.944 € (§ 3 Abs. 2 SVBezGrV 2026)', () => {
-    expect(DURCHSCHNITTSENTGELT_VORLAEUFIG).toBe(51944);
+  it('vorläufiges Durchschnittsentgelt 2027 ist 53.452 € (SVBezGrV 2027)', () => {
+    expect(DURCHSCHNITTSENTGELT_VORLAEUFIG).toBe(53452);
   });
 
-  it('mehr als 1,9521 Entgeltpunkte sind in einem Jahr nicht erreichbar', () => {
-    // Beitragsbemessungsgrenze 101.400 € geteilt durch 51.944 €
-    expect(MAX_ENTGELTPUNKTE_JAHR).toBe(1.9521);
+  it('mehr als 1,9868 Entgeltpunkte sind in einem Jahr nicht erreichbar', () => {
+    // Beitragsbemessungsgrenze 106.200 € geteilt durch 53.452 €
+    expect(MAX_ENTGELTPUNKTE_JAHR).toBe(1.9868);
   });
 });
 
 describe('entgeltpunkteAusJahresentgelt', () => {
   it('Durchschnittsentgelt ergibt genau einen Entgeltpunkt (§ 63 Abs. 2 SGB VI)', () => {
-    expect(entgeltpunkteAusJahresentgelt(51944)).toBe(1);
+    expect(entgeltpunkteAusJahresentgelt(53452)).toBe(1);
   });
 
   it('die Hälfte des Durchschnittsentgelts ergibt einen halben Entgeltpunkt', () => {
-    expect(entgeltpunkteAusJahresentgelt(25972)).toBe(0.5);
+    expect(entgeltpunkteAusJahresentgelt(26726)).toBe(0.5);
   });
 
   it('rechnet auf vier Dezimalstellen (§ 121 Abs. 1 SGB VI)', () => {
-    expect(entgeltpunkteAusJahresentgelt(45000)).toBe(0.8663);
+    expect(entgeltpunkteAusJahresentgelt(45000)).toBe(0.8419);
   });
 
   it('kappt bei der Beitragsbemessungsgrenze (§ 157 SGB VI)', () => {
-    // Beiträge werden nur bis 101.400 € erhoben, darüber entstehen keine Punkte
+    // Beiträge werden nur bis 106.200 € erhoben, darüber entstehen keine Punkte
     expect(entgeltpunkteAusJahresentgelt(200000)).toBe(MAX_ENTGELTPUNKTE_JAHR);
-    expect(entgeltpunkteAusJahresentgelt(101400)).toBe(MAX_ENTGELTPUNKTE_JAHR);
+    expect(entgeltpunkteAusJahresentgelt(106200)).toBe(MAX_ENTGELTPUNKTE_JAHR);
   });
 
   it('negatives oder fehlendes Entgelt ergibt null Punkte', () => {
@@ -159,10 +159,10 @@ describe('rentnerBeitraege (§ 247, § 249a SGB V, § 59 SGB XI)', () => {
     expect(r.netto).toBe(876.5);
   });
 
-  it('erhöht den Pflegebeitrag für Kinderlose um 0,6 Punkte (§ 55 Abs. 3 SGB XI)', () => {
+  it('erhöht den Pflegebeitrag für Kinderlose um 0,9 Punkte (§ 55 Abs. 3 SGB XI ab 2027)', () => {
     const r = rentnerBeitraege({ bruttorente: 1000, elternteil: false });
-    expect(r.pflegeversicherung).toBe(42);
-    expect(r.netto).toBe(870.5);
+    expect(r.pflegeversicherung).toBe(45);
+    expect(r.netto).toBe(867.5);
   });
 
   it('rechnet mit dem Zusatzbeitrag der eigenen Kasse, wenn er angegeben ist', () => {

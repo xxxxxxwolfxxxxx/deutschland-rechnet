@@ -280,7 +280,7 @@ const jahr = (iso: string) => iso.slice(0, 4);
     Der Deckel setzt sich aus zwei Teilen zusammen. Der Höchstbetrag nach
     Anlage 1 beträgt für einen Einpersonenhaushalt in Stufe IV
     {' '}{eurGlatt(hoechstbetrag({ haushaltsgroesse: HAUSHALT, mietenstufe: 4 }))};
-    dazu kommt die Klimakomponente nach § 12 Abs. 7 WoGG mit
+    dazu kommt die Klimakomponente nach § 12 Abs. 1 WoGG und Anlage 1 mit
     {' '}{eur(klimakomponente(HAUSHALT))}. Die Heizkostenentlastung nach § 12 Abs. 6
     WoGG – {eur(heizkostenentlastung(HAUSHALT))} – wird dagegen nach § 11 Abs. 1
     WoGG erst nach der Deckelung addiert. Sie unterliegt der Obergrenze also
@@ -372,7 +372,7 @@ const jahr = (iso: string) => iso.slice(0, 4);
     {' '}{prozent(anteilVIundVII)} in VI oder VII. Bei den Kreisen, die für sämtliche
     Gemeinden unter 10 000 Einwohnern gelten, ist die Schieflage noch deutlicher:
     {' '}{zahl(kreiseInI)} der {zahl(anlage.kreise)} Kreise stehen in Stufe I. Wer
-    außerhalb der Ballungsräume wohnt, rechnet fast immer mit dem niedrigsten
+    außerhalb der Ballungsräume wohnt, rechnet meist mit dem niedrigsten
     Deckel.
   </p>
 
@@ -683,7 +683,8 @@ const jahr = (iso: string) => iso.slice(0, 4);
   <p class="hinweis">
     Gerechnet wird für Mietzuschuss an abhängig Beschäftigte, Rechtsstand
     {' '}{datumLang(WOHNGELD_STAND)}; die Höchstbeträge werden nach § 43 WoGG alle
-    zwei Jahre angepasst. Das Gesamteinkommen ist aus dem Bruttoeinkommen
+    zwei Jahre angepasst, die Anpassung zum 1. Januar 2027 ist aber nach § 43 Abs. 11
+    WoGG ausgesetzt; die Beträge gelten 2027 unverändert. Das Gesamteinkommen ist aus dem Bruttoeinkommen
     abgeleitet, mit dem Arbeitnehmer-Pauschbetrag als einziger Werbungskosten und
     allen drei Pauschalen des § 16 WoGG, soweit nicht anders angegeben. Nicht
     abgebildet sind die Abzüge nach § 11 Abs. 2 und 3 WoGG, die Belastung bei

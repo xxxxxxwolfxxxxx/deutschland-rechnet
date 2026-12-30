@@ -66,7 +66,7 @@ const restFuerAnderes = Math.round((probe.pauschale - probe.spritkosten) * 100) 
 const kippVerbrauch = (PAUSCHALE_PRO_KM / BENZINPREIS) * 100;
 const kippPreis = PAUSCHALE_PRO_KM / (VERBRAUCH / 100);
 if (!(probe.spritkosten < probe.pauschale)) throw new Error('Dienstreise-Artikel: Sprit liegt über der Pauschale.');
-if (spritAnteil >= 34) throw new Error('Dienstreise-Artikel: „ein Drittel" stimmt nicht mehr.');
+if (!(spritAnteil > 100 / 3 && spritAnteil < 40)) throw new Error('Dienstreise-Artikel: „nicht einmal zwei Fünftel" stimmt nicht mehr.');
 // Vollkosten laut ADAC: Monatsbetrag × 12 ÷ Jahresfahrleistung.
 const vollProKm = (corsaBenzin.gesamt * 12) / ADAC_KM_PRO_JAHR;
 const vollProbe = vollProKm * probe.gesamtKm;
@@ -208,7 +208,7 @@ const quellen = [
     Tätigkeitsstätte, und die ganze Strecke zählt doppelt.
   </p>
 
-  <h3>Der Sprit braucht nur ein Drittel davon</h3>
+  <h3>Der Sprit braucht nicht einmal zwei Fünftel davon</h3>
   <p>
     Der Rechner oben auf dieser Seite zeigt Spritkosten und Pauschale
     nebeneinander, und meist liegen sie weit auseinander. Ein Beispiel mit
@@ -221,7 +221,7 @@ const quellen = [
 
   <table>
     <caption class="visually-hidden">
-      Spritkosten und Kilometerpauschale für eine Hin- und Rückfahrt über 50 km Entfernung
+      Spritkosten und Kilometerpauschale für eine Hin- und Rückfahrt über {km(PROBE_EINFACH)} Entfernung
     </caption>
     <thead>
       <tr>
@@ -278,13 +278,13 @@ const quellen = [
     Rechenbeispiel: {FAHRTEN} Fahrten im Jahr zu einem Kunden in
     {' '}{km(EINFACH)} Entfernung, zusammen {km(jahr.gesamtKm)} und
     {' '}{eur(jahr.pauschale)} Pauschale. Die Steuerersparnis ist mit dem
-    Einkommensteuertarif 2026 gerechnet, ohne Kirchensteuer; ein
+    Einkommensteuertarif 2027 (unverändert seit 2026) gerechnet, ohne Kirchensteuer; ein
     Solidaritätszuschlag fällt bei diesen Einkommen nicht an.
   </p>
 
   <table>
     <caption class="visually-hidden">
-      Was 4.800 Dienstreise-Kilometer im Jahr bringen: Erstattung durch den Arbeitgeber gegen Werbungskostenabzug
+      Was {km(jahr.gesamtKm)} Dienstreise im Jahr bringen: Erstattung durch den Arbeitgeber gegen Werbungskostenabzug
     </caption>
     <thead>
       <tr>

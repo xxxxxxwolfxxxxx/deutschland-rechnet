@@ -1,6 +1,6 @@
 // Gehaltserhöhung: was vom Brutto netto übrig bleibt
 //
-// Rechtsstand: 2026-01-01
+// Rechtsstand: 2027-01-01
 //
 // Das Modul rechnet nichts selbst: Es stellt dem alten das neue Gehalt
 // gegenüber und lässt beide Nettobeträge von brutto-netto.js berechnen, also

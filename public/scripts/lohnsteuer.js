@@ -1,6 +1,8 @@
 // Lohnsteuerabzug nach § 39b Abs. 2 EStG
 //
-// Rechtsstand: 2026-01-01
+// Rechtsstand: 2027-01-01 – Tarif, Pauschbeträge und Soli-Freigrenzen gelten
+// unverändert seit 2026 (siehe einkommensteuer.js); die Vorsorgepauschale
+// rechnet mit den Rechengrößen und Beitragssätzen 2027 aus sozialversicherung.js.
 // Primärquellen:
 // - § 39b EStG   https://www.gesetze-im-internet.de/estg/__39b.html
 // - § 9a EStG    Arbeitnehmer-Pauschbetrag

@@ -188,8 +188,8 @@ const quellen = [
     weil in den ersten Jahren fast die gesamte Rate weiterhin in die Zinsen
     fließt und nur der letzte Euro tatsächlich den Restbetrag senkt. Erst bei{' '}
     {eur(RATE_HOCH, 0)} – {eur(RATE_HOCH - RATE_GRENZE, 0)} über der
-    Zinsgrenze – sinkt die Laufzeit auf {dauer(rHoch.monate)}, weniger als ein
-    Drittel der Zeit bei {eur(RATE_KNAPP, 0)}.
+    Zinsgrenze – sinkt die Laufzeit auf {dauer(rHoch.monate)}, rund{' '}
+    {zahl((rHoch.monate / rKnapp.monate) * 100, 0)} % der Zeit bei {eur(RATE_KNAPP, 0)}.
   </p>
 
   <h3>Warum die {eur(RATE_GRENZE, 0)}-Zeile keine Rundung ist</h3>
@@ -216,7 +216,7 @@ const quellen = [
     Punkt hinaus, an dem selbst die volle Rate von {eur(RATE_HOCH, 0)} sie
     noch bezahlbar hält. Dieselbe Rate, die {eur0(BETRAG)} isoliert in{' '}
     {dauer(rHoch.monate)} getilgt hätte (siehe Tabelle oben), reicht dann
-    nicht mehr aus, sobald der Rechner auch danach die Zinsgrenze von{' '}
-    {eur(zinsProMonat)} für diese Schuld unterschreitet.
+    nicht mehr aus, weil die angewachsene Schuld inzwischen selbst mehr als{' '}
+    {eur(RATE_HOCH, 0)} Zinsen im Monat erzeugt.
   </p>
 </RechnerArtikel>

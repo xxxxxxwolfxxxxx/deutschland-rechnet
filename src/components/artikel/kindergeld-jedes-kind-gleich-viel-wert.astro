@@ -15,7 +15,7 @@ const proz = (n: number, d = 1) => {
 
 // --- Heutiger Satz: aus dem Modul, das auch der Rechner oben lädt ---------
 // § 66 Abs. 1 EStG: seit 1.1.2023 derselbe Betrag für jedes Kind, ohne
-// Staffelung nach Geburtsfolge. KINDERGELD_MONAT ist der Stand 2026.
+// Staffelung nach Geburtsfolge. KINDERGELD_MONAT gilt seit 2026, auch 2027.
 
 // --- Historische Staffelung 2022 (letztes Jahr vor der Reform) -----------
 // Herkunft: § 66 Abs. 1 EStG a.F. (bis 31.12.2022): 219 € für das erste und
@@ -119,15 +119,15 @@ const quellen = [
     {' '}ab dem vierten. Eine Familie mit vier Kindern erhielt also nicht das
     Vierfache eines Betrags, sondern {euro(STAFFEL_2022_JE_KIND(1))} + {euro(STAFFEL_2022_JE_KIND(1))}
     {' '}+ {euro(STAFFEL_2022_JE_KIND(3))} + {euro(STAFFEL_2022_JE_KIND(4))} = {euro(familie4.alt)} im Monat –
-    eine Rechnung mit vier verschiedenen Summanden statt einer einzigen
-    Multiplikation.
+    eine Summe aus vier Summanden mit drei verschiedenen Beträgen statt einer
+    einzigen Multiplikation.
   </p>
   <p>
     Diese Staffelung ist der Grund, warum ältere Kindergeldtabellen komplizierter
     aussehen als die heutige: Jede zusätzliche Kinderzahl brauchte eine eigene
     Zeile mit einer eigenen Rechnung, weil der Betrag für das jeweils letzte
     Kind von der Position abhing, nicht nur von der Anzahl. Wer damals fünf
-    Kinder hatte, musste fünf unterschiedliche Zahlen addieren; wer heute
+    Kinder hatte, musste fünf Beträge zu drei verschiedenen Sätzen addieren; wer heute
     fünf Kinder hat, muss nur einmal mit {euro(KINDERGELD_MONAT)} multiplizieren.
   </p>
 
@@ -139,9 +139,9 @@ const quellen = [
     dadurch einen deutlichen Sprung: von {euro(STAFFEL_2022_JE_KIND(1))} auf
     {' '}{euro(EINHEITSSATZ_2023)}, ein Plus von {euro(familie1.zuwachs)} oder
     {' '}{proz(familie1.zuwachsProzent)}, gemessen am Betrag von 2022. Eine Familie mit
-    vier Kindern profitierte in Euro ähnlich stark ({euro(familie4.zuwachs)}
+    vier Kindern bekam in Euro sogar mehr ({euro(familie4.zuwachs)}
     {' '}mehr), aber gemessen an ihrem bisherigen Gesamtanspruch war das nur
-    {' '}{proz(familie4.zuwachsProzent)} – weniger als die Hälfte der relativen
+    {' '}{proz(familie4.zuwachsProzent)} – deutlich weniger als die relative
     Erhöhung der Ein-Kind-Familie.
   </p>
 
@@ -211,9 +211,9 @@ const quellen = [
     {' '}{euro(vergleich[4].heute)} im Monat – jeweils {euro(KINDERGELD_MONAT)}
     mehr als die Stufe darunter, ohne Ausnahme. Das ist der Unterschied zu
     2022: Damals war der Abstand zwischen den Stufen nicht überall gleich groß
-    ({euro(0)}, dann {euro(STAFFEL_2022_JE_KIND(3) - STAFFEL_2022_JE_KIND(2))},
-    dann {euro(STAFFEL_2022_JE_KIND(4) - STAFFEL_2022_JE_KIND(3))}, dann
-    {' '}{euro(0)}), heute ist er es immer.
+    ({euro(STAFFEL_2022_JE_KIND(2))}, dann {euro(STAFFEL_2022_JE_KIND(3))},
+    dann {euro(STAFFEL_2022_JE_KIND(4))}, dann
+    {' '}{euro(STAFFEL_2022_JE_KIND(5))}), heute ist er es immer.
   </p>
   <p>
     Für die Einordnung heißt das: Wer eine alte Kindergeldtabelle mit

@@ -71,8 +71,8 @@ const haushalte = [
   return { ...h, jeKwh: r.ersparnis / h.speicher, ersparnis: r.ersparnis };
 });
 for (const h of haushalte) {
-  // Die 12-kWp-Anlage hat einen niedrigeren Mischsatz; deshalb nur „fast gleich".
-  if (Math.abs(h.jeKwh - grenzertrag) / grenzertrag > 0.03) {
+  // Alle drei Anlagen liegen unter 20 kWp und haben seit 2027 denselben Satz.
+  if (Math.abs(h.jeKwh - grenzertrag) / grenzertrag > 0.005) {
     throw new Error('Speicher-Artikel: Ungesaettigte Speicher verdienen je kWh nicht mehr annaehernd gleich viel.');
   }
 }
@@ -83,7 +83,7 @@ const kStern = saettigung(VERBRAUCH);
 const verbrauchsreihe = [2500, 3500, 5000, 7000, 9000].map((v) => ({
   verbrauch: v,
   groesse: saettigung(v),
-  maxVerschoben: berechneStromspeicher({ speicher: 100, pvLeistung: 20, stromverbrauch: v, speicherkosten: 0 }).speicherKwh,
+  maxVerschoben: berechneStromspeicher({ speicher: 100, pvLeistung: 19.5, stromverbrauch: v, speicherkosten: 0 }).speicherKwh,
 }));
 // Pruefen, dass die Formel die Knickstelle des Moduls trifft.
 const knapp = berechneStromspeicher({ ...BASIS, speicher: kStern * 0.99, speicherkosten: 0 });
@@ -95,7 +95,7 @@ if (!(knapp.speicherKwh < genau.speicherKwh) || drueber.speicherKwh !== genau.sp
 
 // Ab welcher Anlagengroesse bremst der Ueberschuss nicht mehr? Fein in 0,1-kWp-Schritten.
 let pvSchwelle = 0;
-for (let z = 1; z <= 200; z++) {
+for (let z = 1; z < 200; z++) {
   const r = berechneStromspeicher({ ...BASIS, pvLeistung: z / 10, speicher: kStern, speicherkosten: 0 });
   if (r.speicherKwh >= genau.speicherKwh) { pvSchwelle = z / 10; break; }
 }
@@ -168,10 +168,8 @@ if (!(preisreihe[0].hoechst < hoechstpreis && hoechstpreis < preisreihe[2].hoech
 }
 
 const quellen = [
-  { titel: 'Bundesnetzagentur – Fördersätze für Solaranlagen (Inbetriebnahme 1. August bis 31. Dezember 2026), abgerufen am 17.09.2026', url: 'https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/ErneuerbareEnergien/EEG_Foerderung/start.html' },
-  { titel: '§ 48 EEG 2023 – Solaranlagen (anzulegende Werte)', url: 'https://www.gesetze-im-internet.de/eeg_2014/__48.html' },
-  { titel: '§ 49 EEG 2023 – Absenkung der anzulegenden Werte für Solaranlagen', url: 'https://www.gesetze-im-internet.de/eeg_2014/__49.html' },
-  { titel: '§ 53 EEG 2023 – Verringerung der Einspeisevergütung', url: 'https://www.gesetze-im-internet.de/eeg_2014/__53.html' },
+  { titel: 'EEG 2027 – Gesetz vom 21.12.2026, BGBl. 2026 I Nr. 426 (§§ 21, 48, 49, 53, 104), abgerufen am 29.12.2026', url: 'https://www.recht.bund.de/bgbl/1/2026/426/VO.html' },
+  { titel: 'Bundesnetzagentur – Fördersätze für Solaranlagen', url: 'https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/ErneuerbareEnergien/EEG_Foerderung/start.html' },
   { titel: STROMPREIS_QUELLE, url: STROMPREIS_QUELLE_URL },
 ];
 ---
@@ -239,9 +237,8 @@ const quellen = [
     </tbody>
   </table>
   <p class="ra-hinweis">
-    Die Anlage mit {haushalte[2].pv} kWp liegt knapp darüber: Oberhalb von 10 kWp
-    sinkt die Vergütung für den Leistungsanteil darüber, die Spanne wird etwas
-    größer.
+    Alle drei Anlagen liegen unter 20 kWp und erhalten deshalb seit 2027 denselben
+    Vergütungssatz; die Spanne je Kilowattstunde ist für alle gleich.
   </p>
 
   <h3>Wo die Vollzyklen enden</h3>
@@ -438,24 +435,23 @@ const quellen = [
 
   <h3>Die Vergütung ist die zweite Hälfte der Spanne</h3>
   <p>
-    Die {ct(verguetungCent)} sind der Satz, den die Bundesnetzagentur für
-    Anlagen bis 10 kWp mit Teileinspeisung und Inbetriebnahme vom 1. August bis
-    31. Dezember 2026 veröffentlicht. Er steht so nicht im Gesetz: § 48 Abs. 2 EEG
-    nennt einen höheren anzulegenden Wert, § 49 Abs. 1 senkt die Werte alle sechs
-    Monate um 1 Prozent, und § 53 Abs. 1 Nr. 2 zieht für die Einspeisevergütung
-    0,4 Cent ab. Das Ergebnis rechnet die Bundesnetzagentur aus und veröffentlicht
-    es je Zeitraum der Inbetriebnahme.
+    Die {ct(verguetungCent)} sind die Einspeisevergütung nach dem EEG 2027 für
+    Anlagen an oder auf Gebäuden unter 20 kWp mit Teileinspeisung und Inbetriebnahme
+    vom 1. Januar bis 31. Juli 2027. Er steht so nicht wörtlich im Gesetz: § 48
+    Abs. 2 nennt einen anzulegenden Wert von 8 Cent für 2027 und 2028, von dem § 53
+    Abs. 2 für die Einspeisevergütung 1 Cent abzieht; in den Folgejahren sinken
+    Wert und Abzug so, dass es bei {ct(verguetungCent)} bleibt. Ab 1. August 2027
+    senkt § 49 den Wert für neue Anlagen alle sechs Monate um 1 Prozent.
   </p>
   <p>
     Für die Speicherrechnung heißt das: Wer einen Speicher an einer älteren Anlage
     nachrüstet, muss mit deren Vergütungssatz rechnen, nicht mit dem aktuellen. Je
     höher der alte Satz, desto kleiner die Spanne und desto weniger darf der
-    Speicher kosten. Für spätere Inbetriebnahmen weist die Bundesnetzagentur
-    darauf hin, dass ihre Fördersätze auf dem EEG 2023 beruhen, das bis zum
-    31. Dezember 2026 anwendbar ist, und dass eine Nachfolgeregelung im Parlament
-    beraten wird. Der
-    Satz von {ct(verguetungCent)} ist deshalb für spätere Inbetriebnahmen nicht
-    gesichert.
+    Speicher kosten. Für neue Anlagen kommt ein Vorbehalt hinzu: Die Zahlungen
+    nach dem EEG 2027 dürfen erst nach der beihilferechtlichen Genehmigung der
+    EU-Kommission angewandt werden (§ 104 EEG), die am 29. Dezember 2026 noch
+    nicht vorlag. Der Satz von {ct(verguetungCent)} steht im Gesetz, ab wann er
+    ausgezahlt wird, ist aber noch offen.
   </p>
 
   <h3>Was daraus für die Größe folgt</h3>

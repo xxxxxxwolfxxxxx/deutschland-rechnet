@@ -6,14 +6,14 @@ import {
   QUOTENUNTERHALT_HOECHSTBEDARF,
 } from '../../public/scripts/ehegattenunterhalt.js';
 
-describe('Ehegattenunterhalt – Konstanten 2026', () => {
+describe('Ehegattenunterhalt – Konstanten 2027', () => {
   it('verwendet den Erwerbstätigenbonus von 1/10', () => {
     expect(ERWERBSTAETIGENBONUS).toBe(0.1);
   });
 
   it('kennt die Selbstbehalte gegenüber Ehegatten', () => {
-    expect(SELBSTBEHALT_EHEGATTE.erwerbstaetig).toBe(1600);
-    expect(SELBSTBEHALT_EHEGATTE.nichtErwerbstaetig).toBe(1475);
+    expect(SELBSTBEHALT_EHEGATTE.erwerbstaetig).toBe(1645);
+    expect(SELBSTBEHALT_EHEGATTE.nichtErwerbstaetig).toBe(1520);
   });
 
   it('deckelt den Quotenunterhalt beim höchsten Tabelleneinkommen', () => {
@@ -86,16 +86,16 @@ describe('berechneEhegattenunterhalt – Leistungsfähigkeit', () => {
       einkommenPflichtig: 2000, einkommenBerechtigt: 0,
     });
     expect(r.bedarf).toBe(900);
-    expect(r.unterhalt).toBe(400); // 2.000 − 1.600
+    expect(r.unterhalt).toBe(355); // 2.000 − 1.645
     expect(r.mangelfall).toBe(true);
   });
 
   it('berücksichtigt bei der Leistungsfähigkeit keinen Bonus', () => {
-    // Maßgeblich sind 2.000 € − 1.600 €, nicht 1.800 € − 1.600 €.
+    // Maßgeblich sind 2.000 € − 1.645 €, nicht 1.800 € − 1.645 €.
     const r = berechneEhegattenunterhalt({
       einkommenPflichtig: 2000, einkommenBerechtigt: 0,
     });
-    expect(r.leistungsfaehigkeit).toBe(400);
+    expect(r.leistungsfaehigkeit).toBe(355);
   });
 
   it('nutzt den niedrigeren Selbstbehalt für nicht Erwerbstätige', () => {
@@ -103,8 +103,8 @@ describe('berechneEhegattenunterhalt – Leistungsfähigkeit', () => {
       einkommenPflichtig: 2000, einkommenBerechtigt: 0,
       erwerbseinkommenPflichtig: false,
     });
-    expect(r.selbstbehalt).toBe(1475);
-    expect(r.unterhalt).toBe(525);
+    expect(r.selbstbehalt).toBe(1520);
+    expect(r.unterhalt).toBe(480);
   });
 
   it('ergibt keinen Unterhalt unterhalb des Selbstbehalts', () => {

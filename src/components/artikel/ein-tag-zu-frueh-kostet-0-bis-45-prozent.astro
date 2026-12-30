@@ -173,7 +173,7 @@ const spanneMax = spitzenzeile.r.mehrsteuer;
   <table>
     <caption class="visually-hidden">Preis eines Tages bei {eurGlatt(GEWINN_FEST)} € Gewinn, nach zu versteuerndem Einkommen ohne diesen Gewinn</caption>
     <thead>
-      <tr><th scope="col">zu versteuerndes Einkommen ohne Gewinn</th><th scope="col" class="num">Preis des einen Tages</th><th scope="col" class="num">Grenzsteuersatz auf den Gewinn</th></tr>
+      <tr><th scope="col">zu versteuerndes Einkommen ohne Gewinn</th><th scope="col" class="num">Preis des einen Tages</th><th scope="col" class="num">Anteil am Gewinn</th></tr>
     </thead>
     <tbody>
       {tabelleEinkommen.map(({ zve, r }) => (
@@ -243,8 +243,8 @@ const spanneMax = spitzenzeile.r.mehrsteuer;
     Feld einzutragen.
   </p>
   <p>
-    Nicht enthalten sind außerdem Solidaritätszuschlag und Kirchensteuer; beide
-    kommen zu jedem hier gezeigten Betrag anteilig hinzu. Dieser Artikel ordnet
+    Nicht enthalten sind außerdem Solidaritätszuschlag und Kirchensteuer; je nach
+    Höhe der Einkommensteuer und Kirchenmitgliedschaft können sie hinzukommen. Dieser Artikel ordnet
     Rechenwege ein und ersetzt keine steuerliche Beratung im Einzelfall.
   </p>
 </RechnerArtikel>

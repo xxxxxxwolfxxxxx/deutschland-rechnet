@@ -30,12 +30,12 @@ import {
 } from '../../public/scripts/strompreis.js';
 
 describe('Durchschnittlicher Haushaltsstrompreis nach BDEW-Strompreisanalyse', () => {
-  it('rechnet mit 37,0 ct/kWh', () => {
-    expect(STROMPREIS_CENT_PRO_KWH).toBe(37.0);
+  it('rechnet mit 37,3 ct/kWh (BDEW, Datenstand 10/2026)', () => {
+    expect(STROMPREIS_CENT_PRO_KWH).toBe(37.3);
   });
 
   it('führt denselben Wert in Euro, ohne zweite Zahl im Quelltext', () => {
-    expect(STROMPREIS_EURO_PRO_KWH).toBeCloseTo(0.37, 10);
+    expect(STROMPREIS_EURO_PRO_KWH).toBeCloseTo(0.373, 10);
     expect(STROMPREIS_EURO_PRO_KWH).toBe(STROMPREIS_CENT_PRO_KWH / 100);
   });
 
@@ -46,8 +46,8 @@ describe('Durchschnittlicher Haushaltsstrompreis nach BDEW-Strompreisanalyse', (
   it('benennt Quelle, Datenstand und Abrufdatum', () => {
     expect(STROMPREIS_QUELLE).toMatch(/BDEW/);
     expect(STROMPREIS_QUELLE_URL).toMatch(/^https:\/\/www\.bdew\.de\//);
-    expect(STROMPREIS_DATENSTAND).toBe('April 2026');
-    expect(STROMPREIS_ABGERUFEN_AM).toBe('2026-08-12');
+    expect(STROMPREIS_DATENSTAND).toBe('Oktober 2026');
+    expect(STROMPREIS_ABGERUFEN_AM).toBe('2026-12-29');
   });
 });
 
@@ -80,8 +80,8 @@ describe('Preisbestandteile', () => {
 
 describe('Amtlicher Vergleichswert des Statistischen Bundesamts', () => {
   it('führt den Halbjahreswert getrennt vom BDEW-Wert', () => {
-    expect(STROMPREIS_AMTLICH.centProKwh).toBe(40.55);
-    expect(STROMPREIS_AMTLICH.zeitraum).toBe('2. Halbjahr 2025');
+    expect(STROMPREIS_AMTLICH.centProKwh).toBe(37.97);
+    expect(STROMPREIS_AMTLICH.zeitraum).toBe('1. Halbjahr 2026');
     expect(STROMPREIS_AMTLICH.quelleUrl).toMatch(/^https:\/\/www\.destatis\.de\//);
   });
 
@@ -91,10 +91,11 @@ describe('Amtlicher Vergleichswert des Statistischen Bundesamts', () => {
 });
 
 describe('stromkostenProJahr', () => {
-  it('rechnet den Musterhaushalt auf 1.295 Euro im Jahr', () => {
+  it('rechnet den Musterhaushalt auf 1.305,50 Euro im Jahr', () => {
+    // 3.500 kWh × 37,3 ct = 130.550 ct; 1.305,50 € ÷ 12 = 108,79 €
     const r = stromkostenProJahr({ verbrauchKwh: STROMPREIS_REFERENZVERBRAUCH_KWH });
-    expect(r.jahr).toBe(1295);
-    expect(r.monat).toBeCloseTo(107.92, 2);
+    expect(r.jahr).toBe(1305.5);
+    expect(r.monat).toBeCloseTo(108.79, 2);
   });
 
   it('nimmt einen abweichenden Preis entgegen', () => {

@@ -22,7 +22,7 @@ const ANRECHNUNGSFAKTOR = 4;
 const KST_SATZ: Record<number, number> = {
   2026: 0.15, 2027: 0.15, 2028: 0.14, 2029: 0.13, 2030: 0.12, 2031: 0.11, 2032: 0.10,
 };
-const STICHJAHR = 2026;
+const STICHJAHR = 2027;
 
 /** Hebesatz, der allen Beispielrechnungen zugrunde liegt – ein gewähltes Rechenbeispiel, kein Durchschnittswert. */
 const H = 410;
@@ -228,7 +228,7 @@ if (vollGehalt.gewSt !== 0) throw new Error('GmbH-Artikel: Die GmbH mit vollem G
 
 // --- 5. Die Körperschaftsteuer-Staffel ab 2028 -----------------------------
 
-const JAHRE = [2026, 2028, 2029, 2030, 2032];
+const JAHRE = [2027, 2028, 2029, 2030, 2032];
 const jahresZeilen = JAHRE.map((j) => {
   const b = totzone(j);
   return { jahr: j, satz: KST_SATZ[j] * 100, quote: gmbhVollausschuettung(1e6, H, j).quote, ...b };
@@ -292,7 +292,7 @@ const quellen = [
     darauf {proz(SOLI_SATZ * 100, 1)} Solidaritätszuschlag, dazu die volle
     Gewerbesteuer ohne Freibetrag. Was übrig bleibt und ausgeschüttet wird, trifft
     beim Gesellschafter ein zweites Mal auf {proz(ABGELTUNGSTEUERSATZ * 100, 0)}
-    {' '}Kapitalertragsteuer nach § 32d Abs. 1 Satz 1 EStG plus Soli.
+    {' '}Abgeltungsteuer nach § 32d Abs. 1 Satz 1 EStG plus Soli.
   </p>
   <p>
     Aus dieser Bauart folgt eine Eigenschaft, die die ganze Diskussion um
@@ -374,7 +374,7 @@ const quellen = [
     Jeder weitere Hebesatzpunkt trifft den Einzelunternehmer voll.
   </p>
   <p>
-    Bei der GmbH trifft er ihn nur zu gut drei Vierteln. Jeder Euro Gewerbesteuer
+    Bei der GmbH trifft er ihn nur zu knapp drei Vierteln. Jeder Euro Gewerbesteuer
     mindert nämlich zugleich die Ausschüttung – und damit die Abgeltungsteuer, die
     sonst darauf angefallen wäre. Von jedem zusätzlichen Euro Gewerbesteuer holt der
     Gesellschafter {proz(ABGELTUNGSTEUERSATZ * 100 * (1 + SOLI_SATZ), 3)} an anderer
@@ -422,7 +422,7 @@ const quellen = [
     § 35 Abs. 1 Satz 5 EStG deckelt sie ja auf die tatsächlich gezahlte
     Gewerbesteuer. Oberhalb des Bandes gewinnt sie, weil dem Einzelunternehmer die
     eingefrorene Anrechnung nicht mehr hilft. Dazwischen, und dort liegen die
-    Hebesätze der allermeisten deutschen Gemeinden, verliert sie immer.
+    Hebesätze vieler deutscher Gemeinden, verliert sie immer.
   </p>
 
   <h3>Erst das Einbehalten dreht das Bild – aber es ist eine Stundung</h3>
@@ -539,7 +539,7 @@ const quellen = [
     <tbody>
       {jahresZeilen.map((z) => (
         <tr>
-          <th scope="row" class="num">{z.jahr === 2026 ? 'bis 2027' : (z.jahr === 2032 ? 'ab 2032' : String(z.jahr))}</th>
+          <th scope="row" class="num">{z.jahr === 2027 ? 'bis 2027' : (z.jahr === 2032 ? 'ab 2032' : String(z.jahr))}</th>
           <td class="num">{proz(z.satz, 0)}</td>
           <td class="num">{proz(z.quote, 2)}</td>
           <td>{z.unten !== null && z.oben !== null ? `${proz(z.unten, 2)} bis ${proz(z.oben, 2)}` : 'kein Band'}</td>
@@ -574,9 +574,10 @@ const quellen = [
     des § 32d Abs. 2 Nr. 3 EStG kann ein wesentlich beteiligter
     Gesellschafter-Geschäftsführer beantragen, die Ausschüttung statt mit
     {' '}{proz(ABGELTUNGSTEUERSATZ * 100, 0)} nach dem Tarif zu versteuern, wobei
-    {' '}{proz(40, 0)} der Bezüge nach § 3 Nr. 40 EStG steuerfrei bleiben. Das lohnt nur
-    unterhalb des Spitzensteuersatzes und ändert an der Rangfolge bei hohen Gewinnen
-    nichts. Ebenfalls unberücksichtigt bleiben die laufenden Kosten der GmbH –
+    {' '}{proz(40, 0)} der Bezüge nach § 3 Nr. 40 EStG steuerfrei bleiben. Ob das
+    günstiger ist, hängt vom persönlichen Grenzsteuersatz und von den Werbungskosten
+    ab, die dann zu 60 Prozent abziehbar sind; an der Rangfolge bei hohen Gewinnen
+    ändert es wenig. Ebenfalls unberücksichtigt bleiben die laufenden Kosten der GmbH –
     Notar, Handelsregister, Jahresabschluss –, die den Abstand zulasten der GmbH
     weiter vergrößern, sowie Haftungs-, Nachfolge- und Finanzierungsgründe, die für
     eine GmbH sprechen können, auch wenn die Steuerrechnung dagegen spricht.

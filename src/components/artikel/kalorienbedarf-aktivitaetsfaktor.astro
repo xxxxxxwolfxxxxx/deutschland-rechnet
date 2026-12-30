@@ -67,7 +67,7 @@ if (Math.abs(proKg - 10 * PAL_BEISPIEL) > 0.2) {
 
 // --- 2. Die PAL-Skala ---------------------------------------------------------
 const skala = [
-  { pal: 1.2, text: 'nach FAO/WHO/UNU: kurzfristiges Überleben völlig inaktiver Menschen' },
+  { pal: 1.2, text: 'FAO/WHO/UNU 1985: kurzfristiges Überleben völlig inaktiver Menschen (heute als zu niedrig verworfen)' },
   { pal: SITZEND_VON, text: 'Untergrenze „sitzend oder leicht aktiv“; unterste DGE-Stufe' },
   { pal: PAL_BEISPIEL, text: 'Rechenbeispiel der FAO/WHO/UNU für sitzende Lebensweise' },
   { pal: 1.6, text: 'mittlere DGE-Stufe' },
@@ -329,11 +329,12 @@ const quellen = [
   <p>
     Die erste Zeile verdient einen zweiten Blick. Ein Faktor von
     {' '}{pal(bei12.pal)} taucht in vielen Aktivitätstabellen als Stufe für
-    „sitzend“ auf. Die FAO-Experten nennen einen Wert in dieser Höhe dagegen
-    als Untergrenze für das kurzfristige Überleben völlig inaktiver,
-    pflegebedürftiger Menschen in Krisenlagen – und empfehlen selbst dafür
-    {' '}{pal(SITZEND_VON)}. Werte darunter seien mit langfristiger Gesundheit
-    nicht vereinbar. Zwischen {pal(bei12.pal)} und dem FAO-Beispiel für
+    „sitzend“ auf. Die FAO-Experten erwähnen einen Wert in dieser Höhe dagegen
+    nur als Vorschlag eines früheren Berichts für das kurzfristige Überleben
+    völlig inaktiver, pflegebedürftiger Menschen in Krisenlagen – halten ihn
+    selbst dafür für zu niedrig und empfehlen {pal(SITZEND_VON)}. Extrem
+    niedriger Energieumsatz erlaube zwar das Überleben, sei aber mit
+    langfristiger Gesundheit nicht vereinbar. Zwischen {pal(bei12.pal)} und dem FAO-Beispiel für
     sitzende Lebensweise liegen bei der Beispielperson {kcal(luecke12)} am Tag.
   </p>
   <p class="ra-hinweis">

@@ -6,58 +6,82 @@ import { HU_ABSTAND_MONATE } from '../../../public/scripts/wartungskosten.js';
 const base = import.meta.env.BASE_URL;
 
 // Die Wertverlustkurve ist eigene Auswertung, keine übernommene Zahl: Aus der
-// ADAC-Gebrauchtwagenpreisliste Frühjahr/Sommer 2026 wurden alle Zeilen mit
+// ADAC-Gebrauchtwagenpreisliste Herbst/Winter 2026/27 wurden alle Zeilen mit
 // Neupreis und mindestens einer Baujahrsnotierung ausgelesen und je Altersstufe
-// der Median gebildet. Marktdaten stehen deshalb als datierte Konstante mit
+// der Median gebildet. Das Skript dazu: werkzeuge/adac-gebrauchtwagenpreise/auswerten.py
+// (Alter = Erhebungsjahr minus Baujahr). Marktdaten stehen deshalb als datierte Konstante mit
 // Fundstelle hier oben, nicht als scheinbare Tatsache im Fließtext.
 //
-// Quelle: ADAC Gebrauchtwagenpreise Alle Marken, Frühjahr/Sommer 2026
-// (Preisnotierungen erhoben von der Deutschen Automobil Treuhand, Stand 04/2026),
+// Quelle: ADAC Gebrauchtwagenpreise Alle Marken, Herbst/Winter 2026/27
+// (Preisnotierungen erhoben von der Deutschen Automobil Treuhand, Stand 10/2026),
 // https://assets.adac.de/Autodatenbank/Autokosten/gebrauchtwagenpreise.pdf
 //
 // Bis September 2026 addierte dieser Artikel Werkstattkosten aus einem
 // Klassen- und Altersmodell ohne Quelle und leitete daraus "das günstigste
 // Autojahr" ab. Das Modell ist entfernt; der Artikel stützt sich nur noch auf
 // die Preisnotierungen und rechnet die Werkstattseite als Schwelle aus.
-const STAND = 'Frühjahr/Sommer 2026';
+const STAND = 'Herbst/Winter 2026/27';
+const STAND_MONAT = '10/2026';
 const ERHEBUNGSJAHR = 2026;
-const FAHRZEUGE_GESAMT = 9772;
+const NEUESTES_BAUJAHR = 2025;
+const AELTESTES_BAUJAHR = 2019;
+const FAHRZEUGE_GESAMT = 8565;
 
 // Ausgewertet wird ein Preisband statt eines einzelnen Modells: Ein Modell deckt
 // in der Liste selten mehr als vier bis fünf Baujahre ab, weil Ausstattungslinien
 // und Motorisierungen wechseln.
 const PREISBAND = { von: 25_000, bis: 40_000 };
-const MEDIAN_NEUPREIS = 32_790;
-const NEUWAGEN_N = 744;
-const RESTWERT_NACH_ZWEI_JAHREN = 0.669;
+const MEDIAN_NEUPREIS = 33_250.5;
+const NEUWAGEN_N = 808;
+const RESTWERT_NACH_ZWEI_JAHREN = 0.628;
 const JUNGWAGEN_ALTER = 2;
 
 // Median je Altersstufe: `alter` ist das Alter zu Beginn des Haltejahres,
 // `wert` der Händler-Verkaufspreis zu diesem Zeitpunkt, `verlust` der Rückgang
 // bis zum Ende des Jahres, `n` die Zahl der ausgewerteten Fahrzeugzeilen.
 const wertverlust = [
-  { alter: 2, wert: 22_325, verlust: 1_950, quote: 0.090, n: 434 },
-  { alter: 3, wert: 20_500, verlust: 1_650, quote: 0.088, n: 412 },
-  { alter: 4, wert: 18_600, verlust: 1_450, quote: 0.081, n: 453 },
-  { alter: 5, wert: 17_075, verlust: 1_350, quote: 0.081, n: 512 },
-  { alter: 6, wert: 16_750, verlust: 1_300, quote: 0.079, n: 545 },
-  { alter: 7, wert: 15_475, verlust: 1_300, quote: 0.088, n: 578 },
+  { alter: 2, wert: 20_750, verlust: 1_750, quote: 0.082, n: 433 },
+  { alter: 3, wert: 19_275, verlust: 1_450, quote: 0.073, n: 410 },
+  { alter: 4, wert: 17_750, verlust: 1_350, quote: 0.079, n: 450 },
+  { alter: 5, wert: 16_300, verlust: 1_250, quote: 0.080, n: 540 },
+  { alter: 6, wert: 15_850, verlust: 1_250, quote: 0.079, n: 681 },
 ];
 const erstes = wertverlust[0];
 const letztes = wertverlust[wertverlust.length - 1];
 const wertverlustRueckgang = erstes.verlust - letztes.verlust;
+// Titel und Text sprechen von einem Rückgang um mehr als ein Viertel (aber
+// weniger als ein Drittel) zwischen dem dritten und dem siebten Jahr und von
+// einem zwei bzw. sechs Jahre alten Wagen.
+const rueckgangAnteil = wertverlustRueckgang / erstes.verlust;
+if (!(rueckgangAnteil > 0.25 && rueckgangAnteil < 1 / 3)) {
+  throw new Error('gebrauchtwagen-alter-kosten: Rückgang des Wertverlusts ist nicht mehr „mehr als ein Viertel“');
+}
+if (erstes.alter !== 2 || letztes.alter !== 6) {
+  throw new Error('gebrauchtwagen-alter-kosten: Altersangaben im Text passen nicht mehr zur Tabelle');
+}
 
 // Restwert nach rund zwei Jahren, aufgeschlüsselt nach Preisklasse – gleiche
 // Auswertung, nur anders gruppiert.
 const restwertNachPreisklasse = [
-  { label: 'unter 20.000 €', restwert: 0.752, n: 42 },
-  { label: '20.000–30.000 €', restwert: 0.707, n: 270 },
-  { label: '30.000–45.000 €', restwert: 0.653, n: 840 },
-  { label: '45.000–70.000 €', restwert: 0.625, n: 1065 },
-  { label: 'über 70.000 €', restwert: 0.651, n: 597 },
+  { label: 'unter 20.000 €', restwert: 0.731, n: 47 },
+  { label: '20.000–30.000 €', restwert: 0.660, n: 292 },
+  { label: '30.000–45.000 €', restwert: 0.608, n: 904 },
+  { label: '45.000–70.000 €', restwert: 0.587, n: 1219 },
+  { label: 'über 70.000 €', restwert: 0.606, n: 674 },
 ];
 const bestesRestwertBand = restwertNachPreisklasse.reduce((a, b) => (b.restwert > a.restwert ? b : a));
 const schlechtestesRestwertBand = restwertNachPreisklasse.reduce((a, b) => (b.restwert < a.restwert ? b : a));
+// Der Text nennt die Klassen „unter 20.000 €“ und „45.000 bis 70.000 €“ beim
+// Namen, lässt den Restwert bis dahin fallen und darüber leicht steigen.
+const klasse = (label: string) => restwertNachPreisklasse.find((r) => r.label === label)!;
+if (
+  bestesRestwertBand !== klasse('unter 20.000 €')
+  || schlechtestesRestwertBand !== klasse('45.000–70.000 €')
+  || !restwertNachPreisklasse.slice(0, 4).every((r, i, a) => i === 0 || r.restwert < a[i - 1].restwert)
+  || !(klasse('über 70.000 €').restwert > schlechtestesRestwertBand.restwert)
+) {
+  throw new Error('gebrauchtwagen-alter-kosten: Restwert nach Preisklasse widerspricht dem Text');
+}
 
 // Der Neuwagen als Vergleichsgröße: Wertverlust der ersten zwei Jahre je Jahr.
 const jungwagenWert = MEDIAN_NEUPREIS * RESTWERT_NACH_ZWEI_JAHREN;
@@ -74,9 +98,12 @@ if (!(schwelleGegenLetztes > schwelleGegenErstes && schwelleGegenErstes > 0)) {
   throw new Error('gebrauchtwagen-alter-kosten: Wertverlustdaten widersprechen dem Text');
 }
 
-// Kilometerkorrektur aus derselben Liste, Kilometerklasse III (mittlere Laufleistung).
+// Kilometerkorrektur aus derselben Liste, Kilometerklasse III (mittlere
+// Laufleistung), für das Baujahr des ältesten Wagens der Tabelle oben.
 const KM_KLASSE = 'III';
-const KM_DURCHSCHNITT_BJ2019 = 79_000;
+const KM_BAUJAHR = ERHEBUNGSJAHR - letztes.alter;
+const KM_DURCHSCHNITT = 75_000; // Klasse III, Baujahr 2020
+if (KM_BAUJAHR !== 2020) throw new Error('gebrauchtwagen-alter-kosten: Kilometer-Durchschnitt gehört zu einem anderen Baujahr');
 const KM_KORREKTUR = { minder30: 0.14, mehr30: -0.11 };
 const KM_SPANNE = KM_KORREKTUR.minder30 - KM_KORREKTUR.mehr30;
 
@@ -91,11 +118,11 @@ const ganz = (n: number) => n.toLocaleString('de-DE');
 const faktor = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
 ---
 <RechnerArtikel
-  titel={`Der Wertverlust halbiert sich zwischen dem dritten und dem achten Jahr – gerechnet aus ${ganz(FAHRZEUGE_GESAMT)} Gebrauchtwagenpreisen`}
-  lead={`Ein Neuwagen verliert in den ersten beiden Jahren im Median ${eur(neuwagenWertverlustProJahr)} Wert pro Jahr, ein sieben Jahre alter Wagen ${eur(letztes.verlust)}. Wer den älteren fährt, kann sich ${eur(schwelleGegenLetztes)} höhere Werkstattkosten im Jahr leisten, bevor der Neuwagen günstiger wäre.`}
-  datum="2026-08-14"
+  titel={`Der Wertverlust sinkt zwischen dem dritten und dem siebten Jahr um mehr als ein Viertel – gerechnet aus ${ganz(FAHRZEUGE_GESAMT)} Gebrauchtwagenpreisen`}
+  lead={`Ein Neuwagen verliert in den ersten beiden Jahren im Median ${eur(neuwagenWertverlustProJahr)} Wert pro Jahr, ein sechs Jahre alter Wagen ${eur(letztes.verlust)}. Wer den älteren fährt, kann sich ${eur(schwelleGegenLetztes)} höhere Werkstattkosten im Jahr leisten, bevor der Neuwagen günstiger wäre.`}
+  datum="2026-12-29"
   quellen={[
-    { titel: 'ADAC Gebrauchtwagenpreise Alle Marken, Frühjahr/Sommer 2026 (PDF, Preisnotierungen der DAT)', url: 'https://assets.adac.de/Autodatenbank/Autokosten/gebrauchtwagenpreise.pdf' },
+    { titel: 'ADAC Gebrauchtwagenpreise Alle Marken, Herbst/Winter 2026/27 (PDF, Preisnotierungen der DAT)', url: 'https://assets.adac.de/Autodatenbank/Autokosten/gebrauchtwagenpreise.pdf' },
     { titel: 'Anlage VIII StVZO (Hauptuntersuchung)', url: 'https://www.gesetze-im-internet.de/stvzo_2012/anlage_viii.html' },
     { titel: 'Deutsche Automobil Treuhand (DAT)', url: 'https://www.dat.de/' },
   ]}
@@ -119,7 +146,7 @@ const faktor = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits:
   <h3>Wie gerechnet wurde</h3>
   <p>
     Die Liste nennt für jedes Modell den Neupreis und die aktuellen
-    Händler-Verkaufspreise der Baujahre {ERHEBUNGSJAHR - 2} bis {ERHEBUNGSJAHR - 8}.
+    Händler-Verkaufspreise der Baujahre {NEUESTES_BAUJAHR} bis {AELTESTES_BAUJAHR}.
     Daraus lässt sich der Wertverlust eines Haltejahres direkt ablesen: Wer heute einen
     fünf Jahre alten Wagen kauft und ein Jahr fährt, hat danach ein Auto, das so viel
     wert ist wie heute ein sechs Jahre altes. Die Differenz zweier Preise <em>derselben
@@ -128,14 +155,13 @@ const faktor = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits:
   </p>
   <p>
     Ausgewertet wurde nicht ein einzelnes Modell, sondern das Preisband von
-    {' '}{eur(PREISBAND.von)} bis {eur(PREISBAND.bis)} Neupreis – die
-    Kompaktklasse, in der die meisten Fahrzeuge liegen. Grund: Ein Modell deckt in der
+    {' '}{eur(PREISBAND.von)} bis {eur(PREISBAND.bis)} Neupreis. Grund: Ein Modell deckt in der
     Liste selten mehr als vier Baujahre ab, weil Ausstattungslinien und Motorisierungen
     wechseln. Angegeben ist jeweils der Median über mehrere hundert Fahrzeuge je
     Altersstufe.
   </p>
 
-  <h3>Der Wertverlust halbiert sich</h3>
+  <h3>Der Wertverlust sinkt um mehr als ein Viertel</h3>
 
   <div class="table-wrap">
     <table>
@@ -183,18 +209,18 @@ const faktor = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits:
     Wertverlust höre irgendwann auf, ist falsch.
   </p>
   <p>
-    Zweitens, und das ist der entscheidende Punkt: <strong>In Euro halbiert er sich
-    trotzdem</strong>, weil der Prozentsatz auf eine immer kleinere Basis wirkt. Vom
-    dritten zum achten Jahr sinkt er von {eur(erstes.verlust)} auf
+    Zweitens, und das ist der entscheidende Punkt: <strong>In Euro sinkt er
+    trotzdem um mehr als ein Viertel</strong>, weil der Prozentsatz auf eine immer kleinere Basis wirkt. Vom
+    dritten zum siebten Jahr sinkt er von {eur(erstes.verlust)} auf
     {' '}{eur(letztes.verlust)} – ein Rückgang um {eur(wertverlustRueckgang)} pro Jahr.
     Der eigentliche Sprung liegt aber davor: Ein Neuwagen verliert in seinen ersten
     beiden Jahren {eur(neuwagenWertverlustProJahr)} pro Jahr, das
-    {' '}{faktor(faktorNeuGegenAlt)}-Fache eines sieben Jahre alten Wagens.
+    {' '}{faktor(faktorNeuGegenAlt)}-Fache eines sechs Jahre alten Wagens.
   </p>
   <p class="hinweis">
     Methodischer Vorbehalt: Das ist ein Querschnitt, keine Kohorte. Verglichen werden
     verschiedene Fahrzeuge gleichen Alters zum selben Zeitpunkt, nicht dieselben
-    Fahrzeuge über acht Jahre. Der Modellmix je Baujahr schwankt, weshalb die
+    Fahrzeuge über sieben Jahre. Der Modellmix je Baujahr schwankt, weshalb die
     Wertspalte nicht exakt der Verlustspalte folgt. Für die Größenordnung des
     Jahresverlusts ist das unerheblich, für die absolute Höhe eines konkreten
     Fahrzeugwerts nicht.
@@ -209,12 +235,12 @@ const faktor = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits:
   </p>
   <ul>
     <li>
-      Gegenüber einem drei Jahre alten Wagen spart der Neuwagen nichts, solange der
+      Gegenüber einem zwei Jahre alten Wagen spart der Neuwagen nichts, solange der
       ältere nicht mehr als <strong>{eur(schwelleGegenErstes)} im Jahr</strong> zusätzlich
       in der Werkstatt kostet.
     </li>
     <li>
-      Gegenüber einem sieben Jahre alten Wagen liegt die Schwelle bei
+      Gegenüber einem sechs Jahre alten Wagen liegt die Schwelle bei
       {' '}<strong>{eur(schwelleGegenLetztes)} im Jahr</strong>.
     </li>
   </ul>
@@ -318,8 +344,8 @@ const faktor = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits:
   </p>
   <p>
     <strong>Der Kilometerstand.</strong> Für die mittlere Kilometerklasse
-    {' '}{KM_KLASSE} unterstellt die Liste bei Baujahr {ERHEBUNGSJAHR - 7} eine
-    Durchschnittslaufleistung von {ganz(KM_DURCHSCHNITT_BJ2019)} Kilometern.
+    {' '}{KM_KLASSE} unterstellt die Liste bei Baujahr {KM_BAUJAHR} eine
+    Durchschnittslaufleistung von {ganz(KM_DURCHSCHNITT)} Kilometern.
     30.000 Kilometer darunter bedeuten einen Aufschlag von
     {' '}{prozent(KM_KORREKTUR.minder30)}, 30.000 darüber einen Abschlag von
     {' '}{prozent(Math.abs(KM_KORREKTUR.mehr30))}. Zwischen einem wenig und einem viel
@@ -355,7 +381,7 @@ const faktor = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits:
   </ul>
 
   <p class="hinweis">
-    Datengrundlage: ADAC Gebrauchtwagenpreise Alle Marken {STAND} (Stand 04/2026),
+    Datengrundlage: ADAC Gebrauchtwagenpreise Alle Marken {STAND} (Stand {STAND_MONAT}),
     Preisnotierungen der Deutschen Automobil Treuhand, eigene Auswertung von
     {' '}{ganz(FAHRZEUGE_GESAMT)} Fahrzeugzeilen. Die Notierungen gelten für unfallfreie,
     verkehrssichere Fahrzeuge mit mindestens zwölf Monaten Hauptuntersuchung und

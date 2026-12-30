@@ -19,7 +19,7 @@
 
 import { tariflicheEinkommensteuer } from './einkommensteuer.js';
 
-export const RECHTSSTAND = '2026-01-01';
+export const RECHTSSTAND = '2027-01-01';
 
 /** § 23 Abs. 3 Satz 5 EStG: steuerfrei bei einem Gesamtgewinn von weniger als diesem Betrag. */
 export const FREIGRENZE = 1000;

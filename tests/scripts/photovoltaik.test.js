@@ -2,48 +2,52 @@ import { describe, it, expect } from 'vitest';
 import {
   berechnePhotovoltaik,
   verguetungProKwh,
+  verguetungImZahlungsjahr,
   VERGUETUNGSDAUER_JAHRE,
   VERGUETUNG_GUELTIG_BIS,
+  LEISTUNGSGRENZE_KW,
 } from '../../public/scripts/photovoltaik.js';
 
-// Anzulegende Werte für Gebäudeanlagen nach § 48 Abs. 2 EEG 2023 in der ab
-// 1. August 2026 geltenden Höhe (§ 49 Abs. 1 EEG: Absenkung um 1 % zum
-// 1. Februar und 1. August jedes Jahres). Quelle: Bundesnetzagentur,
-// Fördersätze für Solaranlagen, abgerufen am 12.08.2026.
-describe('verguetungProKwh – Teileinspeisung nach § 48 Abs. 2 EEG', () => {
-  it('vergütet Anlagen bis 10 kWp mit 7,70 ct/kWh', () => {
-    expect(verguetungProKwh(8)).toBeCloseTo(0.077, 6);
-    expect(verguetungProKwh(10)).toBeCloseTo(0.077, 6);
+// EEG 2027 (Gesetz vom 21.12.2026, BGBl. 2026 I Nr. 426, in Kraft seit
+// 01.01.2027), Solaranlagen unter 20 kW ausschließlich an oder auf Gebäuden,
+// Inbetriebnahme vom 1. Januar bis 31. Juli 2027:
+//   § 48 Abs. 2 Nr. 1: anzulegender Wert 2027 und 2028 je 8 ct, 2029 7,5 ct,
+//                      danach 7,4 ct je kWh
+//   § 53 Abs. 2:       Abzug 2027 und 2028 je 1 ct, 2029 0,5 ct, danach 0,4 ct
+//   Einspeisevergütung also in jedem Zahlungsjahr 7,0 ct je kWh.
+//   § 21 Abs. 1 Nr. 1: Einspeisevergütung nur unter 20 kW.
+//   § 49:              Absenkung um 1 % erst für Inbetriebnahmen ab 1.8.2027.
+describe('verguetungImZahlungsjahr – § 48 Abs. 2 Nr. 1 und § 53 Abs. 2 EEG 2027', () => {
+  it('ergibt 2027 und 2028 8 ct minus 1 ct = 7,0 ct', () => {
+    expect(verguetungImZahlungsjahr(2027)).toBeCloseTo(0.08 - 0.01, 10);
+    expect(verguetungImZahlungsjahr(2028)).toBeCloseTo(0.08 - 0.01, 10);
+  });
+  it('ergibt 2029 7,5 ct minus 0,5 ct = 7,0 ct', () => {
+    expect(verguetungImZahlungsjahr(2029)).toBeCloseTo(0.075 - 0.005, 10);
+  });
+  it('ergibt ab 2030 7,4 ct minus 0,4 ct = 7,0 ct', () => {
+    expect(verguetungImZahlungsjahr(2030)).toBeCloseTo(0.074 - 0.004, 10);
+    expect(verguetungImZahlungsjahr(2046)).toBeCloseTo(0.07, 10);
+  });
+});
+
+describe('verguetungProKwh – Einspeisevergütung nach EEG 2027', () => {
+  it('vergütet Gebäudeanlagen unter 20 kWp mit 7,0 ct/kWh', () => {
+    expect(verguetungProKwh(8)).toBeCloseTo(0.07, 10);
+    expect(verguetungProKwh(15)).toBeCloseTo(0.07, 10);
+    expect(verguetungProKwh(19.5)).toBeCloseTo(0.07, 10);
   });
 
-  it('mischt oberhalb von 10 kWp anteilig nach installierter Leistung', () => {
-    // § 48 Abs. 2 Satz 2 EEG: Der anzulegende Wert ist der nach der
-    // installierten Leistung gewichtete Durchschnitt der Stufenwerte.
-    // 15 kWp = 10 kWp × 7,70 ct + 5 kWp × 6,66 ct, geteilt durch 15 kWp
-    expect(verguetungProKwh(15)).toBeCloseTo((10 * 0.077 + 5 * 0.0666) / 15, 8);
-    // 40 kWp = 10 × 7,70 + 30 × 6,66
-    expect(verguetungProKwh(40)).toBeCloseTo((10 * 0.077 + 30 * 0.0666) / 40, 8);
-    // 100 kWp = 10 × 7,70 + 30 × 6,66 + 60 × 5,44
-    expect(verguetungProKwh(100)).toBeCloseTo(
-      (10 * 0.077 + 30 * 0.0666 + 60 * 0.0544) / 100,
-      8,
-    );
+  it('kennt ab 20 kWp keine feste Einspeisevergütung mehr (§ 21 Abs. 1 EEG 2027)', () => {
+    expect(LEISTUNGSGRENZE_KW).toBe(20);
+    expect(verguetungProKwh(20)).toBeNull();
+    expect(verguetungProKwh(40)).toBeNull();
   });
 
-  it('sinkt monoton mit der Anlagengröße', () => {
-    expect(verguetungProKwh(15)).toBeLessThan(verguetungProKwh(10));
-    expect(verguetungProKwh(50)).toBeLessThan(verguetungProKwh(15));
-  });
-
-  it('wendet auf eine 15-kWp-Anlage nicht den Satz der kleinsten Stufe an', () => {
-    // Der häufigste Fehler: ein einziger Satz für die gesamte Einspeisung.
-    expect(verguetungProKwh(15)).toBeLessThan(0.077);
-  });
-
-  it('liefert für unbrauchbare Eingaben den Satz der untersten Stufe', () => {
-    expect(verguetungProKwh(0)).toBeCloseTo(0.077, 6);
-    expect(verguetungProKwh(-5)).toBeCloseTo(0.077, 6);
-    expect(verguetungProKwh(NaN)).toBeCloseTo(0.077, 6);
+  it('liefert für unbrauchbare Eingaben den Satz der kleinen Anlage', () => {
+    expect(verguetungProKwh(0)).toBeCloseTo(0.07, 10);
+    expect(verguetungProKwh(-5)).toBeCloseTo(0.07, 10);
+    expect(verguetungProKwh(NaN)).toBeCloseTo(0.07, 10);
   });
 });
 
@@ -52,8 +56,8 @@ describe('Geltungsdauer der Förderung', () => {
     expect(VERGUETUNGSDAUER_JAHRE).toBe(20);
   });
 
-  it('nennt das Ende des Gültigkeitszeitraums der Sätze', () => {
-    expect(VERGUETUNG_GUELTIG_BIS).toBe('31. Dezember 2026');
+  it('nennt das Ende des Inbetriebnahmezeitraums der Sätze (§ 49 EEG 2027)', () => {
+    expect(VERGUETUNG_GUELTIG_BIS).toBe('31. Juli 2027');
   });
 });
 
@@ -75,27 +79,31 @@ describe('berechnePhotovoltaik – Ertrag und Erlöse', () => {
   it('bewertet Eigenverbrauch mit dem Strompreis, Einspeisung mit dem EEG-Satz', () => {
     const r = berechnePhotovoltaik(basis);
     expect(r.einsparungStrom).toBe(706.8); // 2280 kWh × 0,31 €
-    expect(r.einspeiseerloese).toBe(409.64); // 5320 kWh × 0,0770 €
+    expect(r.einspeiseerloese).toBe(372.4); // 5320 kWh × 0,070 €
   });
 
   it('zieht Betriebskosten ab – Versicherung, Wartung, Zählermiete, Rücklage', () => {
     const r = berechnePhotovoltaik(basis);
     expect(r.betriebskosten).toBe(140); // 1,0 % von 14.000 €
-    expect(r.jahresueberschuss).toBe(976.44); // 706,80 + 409,64 − 140
+    expect(r.jahresueberschuss).toBe(939.2); // 706,80 + 372,40 − 140
   });
 
   it('lässt die Betriebskostenquote überschreiben', () => {
     const r = berechnePhotovoltaik({ ...basis, betriebskostenAnteil: 0 });
     expect(r.betriebskosten).toBe(0);
-    expect(r.jahresueberschuss).toBe(1116.44);
+    expect(r.jahresueberschuss).toBe(1079.2);
   });
 
   it('weist den angewandten Vergütungssatz aus', () => {
-    expect(berechnePhotovoltaik(basis).verguetungCentProKwh).toBe(7.7);
+    expect(berechnePhotovoltaik(basis).verguetungCentProKwh).toBe(7);
     expect(berechnePhotovoltaik({ ...basis, leistungKwp: 15 })).toHaveProperty(
       'verguetungCentProKwh',
-      7.35,
+      7,
     );
+  });
+
+  it('lehnt Anlagen ab 20 kWp ab, statt eine Vergütung zu erfinden', () => {
+    expect(() => berechnePhotovoltaik({ ...basis, leistungKwp: 20 })).toThrow(/20 kWp/);
   });
 });
 
@@ -107,10 +115,10 @@ describe('berechnePhotovoltaik – Amortisation', () => {
     eigenverbrauchAnteil: 0.3,
   };
 
-  it('amortisiert die Beispielanlage nach 15 Jahren', () => {
+  it('amortisiert die Beispielanlage nach 16 Jahren', () => {
     // Kumulierter Überschuss mit 0,5 % Degradation pro Jahr:
-    // nach 14 Jahren 13.173 €, nach 15 Jahren 14.073 € > 14.000 €
-    expect(berechnePhotovoltaik(basis).amortJahre).toBe(15);
+    // nach 15 Jahren 13.533,51 €, nach 16 Jahren 14.394,55 € > 14.000 €
+    expect(berechnePhotovoltaik(basis).amortJahre).toBe(16);
   });
 
   it('meldet keine Amortisation, wenn sie in 30 Jahren nicht eintritt', () => {
@@ -135,9 +143,9 @@ describe('berechnePhotovoltaik – Überschuss über 25 Jahre', () => {
 
   it('rechnet die Einspeisevergütung nur für 20 Jahre', () => {
     // Einsparung 25 Jahre: 706,80 € × 23,5558 (Degressionssumme) = 16.649 €
-    // Einspeisung 20 Jahre: 409,64 € × 19,0778 = 7.815 €
+    // Einspeisung 20 Jahre: 372,40 € × 19,0779 = 7.105 €
     // abzüglich 25 × 140 € Betriebskosten und 14.000 € Investition
-    expect(berechnePhotovoltaik(basis).ueberschuss25j).toBeCloseTo(6964.42, 1);
+    expect(berechnePhotovoltaik(basis).ueberschuss25j).toBeCloseTo(6253.96, 1);
   });
 
   it('bleibt unter dem Wert, den 25 Jahre Vergütung ergäben', () => {

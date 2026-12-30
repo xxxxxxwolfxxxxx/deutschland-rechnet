@@ -98,7 +98,7 @@ describe('Technische Grenzen neben der Fahrerlaubnis', () => {
   });
 
   it('meldet eine überschrittene zulässige Masse der Kombination', () => {
-    // Feld F.3 liegt oft unter der Summe aus F.1 und Anhänger-zGM.
+    // Die Kombinationsmasse (CoC Ziffer 16.4) liegt oft unter der Summe aus F.1 und Anhänger-zGM.
     const r = berechneBootstrailer({
       zugfahrzeugKg: 2100, anhaengerKg: 1300, kombinationMaxKg: 3300,
     });

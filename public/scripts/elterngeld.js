@@ -1,6 +1,7 @@
 // Elterngeld nach dem BEEG
 //
-// Rechtsstand: 2026-01-01
+// Rechtsstand: 2027-01-01 – BEEG unverändert. Die Elterngeldreform
+// (Kabinettsentwurf, geplant ab 1.11.2027) ist noch nicht verabschiedet.
 // Primärquellen:
 // - § 1 BEEG   https://www.gesetze-im-internet.de/beeg/__1.html
 // - § 2 BEEG   https://www.gesetze-im-internet.de/beeg/__2.html
@@ -38,7 +39,7 @@ import {
 } from './lohnsteuer.js';
 import { PFLEGE_ARBEITNEHMER_GRUNDSATZ } from './sozialversicherung.js';
 
-export const ELTERNGELD_STAND = '2026-01-01';
+export const ELTERNGELD_STAND = '2027-01-01';
 
 /** § 2 Abs. 1 Satz 2 BEEG. */
 export const HOECHSTBETRAG = 1800;

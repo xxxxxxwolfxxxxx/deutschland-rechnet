@@ -1,6 +1,7 @@
 // Wertgebühren der Gerichte und Anwälte
 //
-// Quellen (abgerufen am 14.09.2026, Fassung BGBl. 2025 I Nr. 109):
+// Quellen (abgerufen am 14.09.2026, Fassung BGBl. 2025 I Nr. 109; § 34 GKG und
+// § 13 RVG am 29.12.2026 unverändert, keine Gebührenänderung zum 01.01.2027):
 // - § 34 Abs. 1 GKG: https://www.gesetze-im-internet.de/gkg_2004/__34.html
 // - § 28 Abs. 1 FamGKG: https://www.gesetze-im-internet.de/famgkg/__28.html
 // - § 13 Abs. 1 RVG: https://www.gesetze-im-internet.de/rvg/__13.html

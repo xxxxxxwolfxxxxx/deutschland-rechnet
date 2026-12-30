@@ -2,7 +2,7 @@
 import RechnerArtikel from '../RechnerArtikel.astro';
 import { berechneArbeitslosengeld } from '../../../public/scripts/arbeitslosengeld.js';
 import { berechneNettoGehalt } from '../../../public/scripts/brutto-netto.js';
-import { BBG_RV_AV_MONAT, BBG_KV_PV_MONAT } from '../../../public/scripts/sozialversicherung.js';
+import { BBG_RV_AV_MONAT, BBG_KV_PV_MONAT, SV_STAND } from '../../../public/scripts/sozialversicherung.js';
 
 // Alle Zahlen dieses Artikels laufen durch dieselben Module, die auch der
 // Arbeitslosengeld-Rechner auf dieser Seite lädt: arbeitslosengeld.js für das
@@ -10,18 +10,22 @@ import { BBG_RV_AV_MONAT, BBG_KV_PV_MONAT } from '../../../public/scripts/sozial
 // Netto" (den der ALG-Rechner nicht ausgibt, den ein Leser aber braucht, um
 // die 60-Prozent-Aussage der Seite zu prüfen). Die Beitragsbemessungsgrenzen
 // kommen aus sozialversicherung.js, das seinerseits die Sozialversicherungs-
-// rechengrößen-Verordnung 2026 als Quelle nennt.
+// rechengrößen-Verordnung 2027 als Quelle nennt.
 //
 // Modellannahme für den Vergleichswert "echtes Netto": Steuerklasse I,
 // kinderlos, Bundesland Nordrhein-Westfalen, keine Kirchensteuer. Andere
 // Steuerklassen oder Kirchensteuer verschieben die genauen Prozentzahlen
-// etwas, ändern aber nichts an den beiden strukturellen Knicks, die dieser
-// Artikel zeigt – die entstehen allein auf der Arbeitslosengeld-Seite der
-// Rechnung, nicht auf der Netto-Seite.
+// etwas, ändern aber nichts an der Lage der beiden Knicke: Sie liegen an den
+// beiden Beitragsbemessungsgrenzen, also an festen Bruttobeträgen. Der erste
+// (Kranken- und Pflegeversicherung) entsteht auf der Netto-Seite der Rechnung,
+// der zweite (Renten- und Arbeitslosenversicherung) auf der
+// Arbeitslosengeld-Seite, weil § 151 SGB III dort das Bemessungsentgelt kappt.
 const STEUERKLASSE = 1;
 const BUNDESLAND = 'NW';
 const VERSICHERUNGSMONATE = 24;
 const ALTER = 40;
+
+const SV_JAHR = SV_STAND.slice(0, 4);
 
 const minus = (s: string) => s.replace(/^-/, '−');
 const eurZahl = (n: number, d = 0) =>
@@ -62,7 +66,7 @@ const tabelleAufstieg = stufenAufstieg.map((b) => ({
 }));
 
 // --- Tabelle 2: von der ersten bis zur zweiten Beitragsbemessungsgrenze ---
-const stufenAbstieg = [BBG_KV_PV_MONAT, 6000, 7000, 8000, BBG_RV_AV_MONAT];
+const stufenAbstieg = [BBG_KV_PV_MONAT, 7000, 7500, 8000, BBG_RV_AV_MONAT];
 const tabelleAbstieg = stufenAbstieg.map((b) => ({
   brutto: b,
   quote: quoteVonNetto(b),
@@ -87,7 +91,7 @@ const peakBrutto = BBG_KV_PV_MONAT;
 const peakQuote = quoteVonNetto(peakBrutto);
 
 // --- Selbstprüfung 1: Der Deckel friert das Arbeitslosengeld tatsächlich ein.
-// Wer 15.000 statt 8.450 Euro brutto verdient, muss denselben Betrag erhalten,
+// Wer 15.000 Euro statt BBG_RV_AV_MONAT brutto verdient, muss denselben Betrag erhalten,
 // weil § 151 Abs. 1 SGB III das Bemessungsentgelt bei der Beitragsbemessungs-
 // grenze kappt und alles Weitere darauf aufbaut.
 const algBei15000 = algMonat(15000);
@@ -129,14 +133,14 @@ const quellen = [
   { titel: '§ 153 SGB III – Leistungsentgelt', url: 'https://www.gesetze-im-internet.de/sgb_3/__153.html' },
   { titel: '§ 154 SGB III – Tage des Anspruchszeitraums', url: 'https://www.gesetze-im-internet.de/sgb_3/__154.html' },
   {
-    titel: 'Sozialversicherungsrechengrößen-Verordnung 2026 (SVBezGrV 2026) – Beitragsbemessungsgrenzen',
-    url: 'https://www.gesetze-im-internet.de/svbezgrv_2026/',
+    titel: 'BMAS – Sozialversicherungs-Rechengrößenverordnung 2027 (Beitragsbemessungsgrenzen)',
+    url: 'https://www.bmas.de/DE/Service/Gesetze-und-Gesetzesvorhaben/sozialversicherungs-rechengroessenverordnung-2027.html',
   },
 ];
 ---
 <RechnerArtikel
-  titel="Warum die 60-Prozent-Regel nur bis 5.812,50 Euro brutto stimmt"
-  lead={`Bei einem Bruttogehalt von 3.000 Euro liegt das Arbeitslosengeld bei ${proz(quoteBei3000)} des tatsächlichen Nettogehalts – nah an der bekannten Faustregel. Ab ${eur(BBG_KV_PV_MONAT, 2)} brutto beginnt dieser Anteil zu sinken, und ab ${eur(BBG_RV_AV_MONAT, 0)} brutto steht das Arbeitslosengeld ganz still: Bei 15.000 Euro brutto beträgt es exakt denselben Betrag wie bei ${eur(BBG_RV_AV_MONAT, 0)} – ${eur(algAmDeckel)} im Monat, nur noch ${proz(quoteBei15000)} des echten Nettos.`}
+  titel={`Warum die 60-Prozent-Regel nur bis ${eurZahl(BBG_KV_PV_MONAT, BBG_KV_PV_MONAT % 1 === 0 ? 0 : 2)} Euro brutto stimmt`}
+  lead={`Bei einem Bruttogehalt von 3.000 Euro liegt das Arbeitslosengeld bei ${proz(quoteBei3000)} des tatsächlichen Nettogehalts – nah an der bekannten Faustregel. Ab ${eur(BBG_KV_PV_MONAT, 0)} brutto beginnt dieser Anteil zu sinken, und ab ${eur(BBG_RV_AV_MONAT, 0)} brutto steht das Arbeitslosengeld ganz still: Bei 15.000 Euro brutto beträgt es exakt denselben Betrag wie bei ${eur(BBG_RV_AV_MONAT, 0)} – ${eur(algAmDeckel)} im Monat, nur noch ${proz(quoteBei15000)} des echten Nettos.`}
   datum="2026-09-28"
   quellen={quellen}
 >
@@ -160,16 +164,16 @@ const quellen = [
     Brutto-Netto-Rechner dieser Seite verwendet: Steuerklasse I, kinderlos,
     Nordrhein-Westfalen, ohne Kirchensteuer. Andere Steuerklassen verschieben
     die genauen Prozentwerte etwas – die beiden Knicke, um die es hier geht,
-    bleiben davon unberührt, weil sie auf der Arbeitslosengeld-Seite der
-    Rechnung entstehen, nicht auf der Netto-Seite.
+    bleiben davon unberührt, weil sie an den beiden
+    Beitragsbemessungsgrenzen liegen, also an festen Bruttobeträgen.
   </p>
 
-  <h3>Bis {eur(BBG_KV_PV_MONAT, 2)} brutto: die Faustregel trifft fast genau</h3>
+  <h3>Bis {eur(BBG_KV_PV_MONAT, 0)} brutto: die Faustregel trifft fast genau</h3>
   <p>
     Bei kleinen und mittleren Einkommen liegt das Arbeitslosengeld erstaunlich
     nah an 60 Prozent des echten Nettos – nicht, weil das Gesetz das so
     vorschreibt, sondern weil die feste 20-Prozent-Pauschale in diesem Bereich
-    zufällig ungefähr dem entspricht, was ein lediger, kinderloser Angestellte
+    zufällig ungefähr dem entspricht, was ein lediger, kinderloser Angestellter
     tatsächlich an Sozialabgaben zahlt.
   </p>
   <table>
@@ -189,9 +193,9 @@ const quellen = [
     </tbody>
   </table>
   <p class="ra-hinweis">
-    Der letzte Wert der Tabelle, {eur(BBG_KV_PV_MONAT, 2)}, ist keine runde
+    Der letzte Wert der Tabelle, {eur(BBG_KV_PV_MONAT, 0)}, ist keine runde
     Zahl – es ist die Beitragsbemessungsgrenze der Kranken- und
-    Pflegeversicherung für 2026, und genau dort liegt der höchste gemessene
+    Pflegeversicherung für {SV_JAHR}, und genau dort liegt der höchste gemessene
     Anteil dieses Artikels: {proz(peakQuote)}.
   </p>
   <p>
@@ -203,7 +207,7 @@ const quellen = [
 
   <h3>Der erste Knick: eine Beitragsbemessungsgrenze, die das Arbeitslosengeld gar nicht kennt</h3>
   <p>
-    Oberhalb von {eur(BBG_KV_PV_MONAT, 2)} brutto steigen die echten
+    Oberhalb von {eur(BBG_KV_PV_MONAT, 0)} brutto steigen die echten
     Kranken- und Pflegeversicherungsbeiträge nicht mehr – diese
     Beitragsbemessungsgrenze deckelt sie. Ihr tatsächliches Nettogehalt wächst
     von da an also schneller als vorher, weil ein wachsender Teil jedes
@@ -222,7 +226,7 @@ const quellen = [
     <tbody>
       {tabelleAbstieg.map((z) => (
         <tr>
-          <th scope="row" class="num">{eur(z.brutto, 2)}</th>
+          <th scope="row" class="num">{eur(z.brutto, 0)}</th>
           <td class="num">{proz(z.quote)}</td>
         </tr>
       ))}
@@ -230,7 +234,7 @@ const quellen = [
   </table>
   <p>
     Die Selbstprüfung im Quellcode dieses Artikels rechnet diesen Abschnitt in
-    50-Euro-Schritten durch: Zwischen {eur(BBG_KV_PV_MONAT, 2)} und
+    50-Euro-Schritten durch: Zwischen {eur(BBG_KV_PV_MONAT, 0)} und
     {' '}{eur(BBG_RV_AV_MONAT, 0)} brutto sinkt der Anteil durchgehend, ohne
     zwischenzeitlichen Wiederanstieg. Von {proz(peakQuote)} am Höchststand
     fällt er auf {proz(tabelleAbstieg[tabelleAbstieg.length - 1].quote)} an der
@@ -240,7 +244,7 @@ const quellen = [
   <h3>Der zweite Knick: Ab {eur(BBG_RV_AV_MONAT, 0)} brutto steht das Arbeitslosengeld still</h3>
   <p>
     {eur(BBG_RV_AV_MONAT, 0)} im Monat ist die Beitragsbemessungsgrenze der
-    Renten- und Arbeitslosenversicherung 2026. Anders als bei der ersten Grenze
+    Renten- und Arbeitslosenversicherung {SV_JAHR}. Anders als bei der ersten Grenze
     endet hier nicht nur ein Beitrag – hier endet die Bemessungsgrundlage für
     das Arbeitslosengeld selbst. § 151 Abs. 1 SGB III legt nur beitragspflichtiges
     Entgelt zugrunde, und oberhalb dieser Grenze ist gar kein Entgelt mehr
@@ -279,7 +283,7 @@ const quellen = [
   <h3>Zwei Grenzen, ein Effekt – aber unterschiedliche Ursachen</h3>
   <p>
     Wichtig ist der Unterschied zwischen den beiden Knicken. Die
-    Kranken- und Pflegeversicherungsgrenze bei {eur(BBG_KV_PV_MONAT, 2)} wirkt
+    Kranken- und Pflegeversicherungsgrenze bei {eur(BBG_KV_PV_MONAT, 0)} wirkt
     nur indirekt: Sie verändert das echte Nettogehalt, mit dem hier verglichen
     wird, während die 20-Prozent-Pauschale des Arbeitslosengelds unverändert
     bleibt. Die Renten- und Arbeitslosenversicherungsgrenze bei
@@ -304,7 +308,7 @@ const quellen = [
     Kirchensteuer. Wer kirchensteuerpflichtig ist oder in einem Bundesland mit
     abweichender Pflegeversicherungs-Tragung wohnt (das betrifft nur Sachsen),
     bekommt ein etwas anderes echtes Netto und damit eine etwas andere Quote –
-    die beiden hier gezeigten Knicke bei {eur(BBG_KV_PV_MONAT, 2)} und
+    die beiden hier gezeigten Knicke bei {eur(BBG_KV_PV_MONAT, 0)} und
     {' '}{eur(BBG_RV_AV_MONAT, 0)} brutto verschieben sich dadurch nicht, weil
     sie unabhängig von der Steuerklasse an denselben Bruttobeträgen liegen.
     Nicht eingerechnet sind außerdem die fiktive Bemessung nach § 152 SGB III,

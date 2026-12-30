@@ -3,6 +3,8 @@ import {
   BRENNSTOFFE,
   CO2_FESTPREIS_EURO_JE_TONNE,
   CO2_PREISKORRIDOR_2026,
+  CO2_PREISKORRIDOR_2027,
+  CO2_PREIS_JAHR,
   CO2_PREIS_AKTUELL,
   UMSATZSTEUERSATZ,
   MIETERANTEIL_STUFEN,
@@ -30,8 +32,13 @@ describe('CO2-Preis nach § 10 Abs. 2 BEHG', () => {
   it('kennt den Preiskorridor 2026 von 55 bis 65 Euro', () => {
     expect(CO2_PREISKORRIDOR_2026).toEqual({ min: 55, max: 65 });
   });
-  it('rechnet mit dem Mindestpreis des Korridors', () => {
-    expect(CO2_PREIS_AKTUELL).toBe(CO2_PREISKORRIDOR_2026.min);
+  it('kennt den Preiskorridor 2027 von 55 bis 65 Euro (§ 10 Abs. 2 BEHG i. d. F. vom 30.11.2026)', () => {
+    expect(CO2_PREISKORRIDOR_2027).toEqual({ min: 55, max: 65 });
+  });
+  it('rechnet 2027 mit dem Mindestpreis des Korridors', () => {
+    expect(CO2_PREIS_JAHR).toBe(2027);
+    expect(CO2_PREIS_AKTUELL).toBe(55);
+    expect(CO2_PREIS_AKTUELL).toBe(CO2_PREISKORRIDOR_2027.min);
   });
 });
 

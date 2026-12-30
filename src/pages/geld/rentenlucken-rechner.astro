@@ -46,7 +46,7 @@ const guideHtml = `
 
 const faqs = [
   { q: 'Wie hoch wird meine gesetzliche Rente?', a: 'Das steht in Ihrer Renteninformation, die Versicherte ab 27 jährlich erhalten (§ 109 SGB VI). Eine allgemeine Quote vom heutigen Einkommen gibt es nicht.' },
-  { q: 'Wie viel Steuer zahle ich auf die Rente?', a: `Steuerpflichtig ist der Besteuerungsanteil nach dem Jahr des Rentenbeginns – ${pz(besteuerungsanteil(2026))} bei Beginn 2026, ${pz(besteuerungsanteil(2040))} bei 2040, 100 % ab 2058. Ob tatsächlich Steuer anfällt, hängt von der Höhe aller Einkünfte ab.` },
+  { q: 'Wie viel Steuer zahle ich auf die Rente?', a: `Steuerpflichtig ist der Besteuerungsanteil nach dem Jahr des Rentenbeginns – ${pz(besteuerungsanteil(2027))} bei Beginn 2027, ${pz(besteuerungsanteil(2040))} bei 2040, 100 % ab 2058. Ob tatsächlich Steuer anfällt, hängt von der Höhe aller Einkünfte ab.` },
   { q: 'Welche Beiträge gehen von der Rente ab?', a: 'Kranken- und Pflegeversicherung. Rentner tragen die Hälfte des Krankenversicherungsbeitrags einschließlich Zusatzbeitrag und den vollen Pflegeversicherungsbeitrag.' },
   { q: 'Wie viel muss ich sparen, um die Lücke zu schließen?', a: `Im Beispiel mit ${eur(bsp.lueckeMonat)} Lücke, 20 Jahren Bezug und 3 % Rendite ${eur(bsp.sparrate ?? 0)} im Monat über 30 Jahre. Tragen Sie Ihre eigenen Annahmen ein – das Ergebnis reagiert stark auf Rendite und Dauer.` },
 ];

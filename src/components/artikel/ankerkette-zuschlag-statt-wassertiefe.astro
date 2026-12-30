@@ -221,7 +221,7 @@ const titel = `Bei ${meter(TIEFE_FLACH, 0)} Wasser sind ${verh(fKetteMaessig)} i
       url: 'https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Gezeiten/gezeiten_node.html',
     },
     {
-      titel: 'BSH: Das deutsche Seekartennull (SKN) – Bezugsfläche der Kartentiefen, seit 2013 auf LAT',
+      titel: 'BSH: Das deutsche Seekartennull (SKN) – Bezugsfläche der Kartentiefen (Nordsee: LAT)',
       url: 'https://www.bsh.de/DE/THEMEN/Vermessung_und_Kartographie/Seekartennull/Deutsches_Seekartennull/deutsches-seekartennull_node.html',
     },
   ]}
@@ -378,11 +378,9 @@ const titel = `Bei ${meter(TIEFE_FLACH, 0)} Wasser sind ${verh(fKetteMaessig)} i
 
   <p>
     Auf {proz(10, 0)} fällt der Zuschlag erst bei {meter(10, 0)} Wasser, auf
-    {' '}{proz(5, 0)} erst bei {meter(20, 0)}. Ankerplätze in dieser Tiefe sind
-    für Sportboote die Ausnahme; die Eingabefelder oben sind
-    mit {meter(5, 0)} vorbelegt. Anders gesagt: In dem Tiefenbereich, in dem
-    tatsächlich geankert wird, ist der Zuschlag nie vernachlässigbar. Er
-    verschwindet genau dort, wo man ohnehin nicht ankert.
+    {' '}{proz(5, 0)} erst bei {meter(20, 0)}. Die Eingabefelder oben sind
+    mit {meter(5, 0)} vorbelegt. Anders gesagt: Auf flachen Ankerplätzen ist der
+    Zuschlag nie vernachlässigbar.
   </p>
 
   <h3>Mit Tide kippt die Rechnung vollends</h3>
@@ -410,14 +408,16 @@ const titel = `Bei ${meter(TIEFE_FLACH, 0)} Wasser sind ${verh(fKetteMaessig)} i
 
   <p class="ra-hinweis">
     Dieselbe Richtung, nur kleiner: Kartentiefen sind nicht die Tiefe zum
-    Zeitpunkt des Ankerns. Sie beziehen sich auf das Seekartennull, das in den
-    Karten des BSH seit 2013 auf dem niedrigsten astronomisch möglichen
-    Gezeitenwasserstand liegt. Die wirkliche Tiefe ist deshalb meist größer als
-    die gedruckte — ein Sicherheitspolster gegen Grundberührung, aber eben auch
+    Zeitpunkt des Ankerns. Sie beziehen sich auf das Seekartennull, das in der
+    Nordsee auf dem niedrigsten astronomisch möglichen Gezeitenwasserstand (LAT)
+    liegt. Dort ist die wirkliche Tiefe deshalb meist größer als die gedruckte —
+    ein Sicherheitspolster gegen Grundberührung, aber eben auch
     eine Größe, die man nicht ungeprüft als Wassertiefe in ein Formular tippt.
     Wie viel ein Echolot vom Geber bis zur Oberfläche hinzurechnet, hängt
     zusätzlich von seiner Konfiguration ab; belastbar quantifizieren lässt sich
-    das hier nicht.
+    das hier nicht. In der Ostsee bezieht sich das Seekartennull dagegen auf den
+    mittleren Wasserstand; bei Niedrigwasser durch ablandigen Wind kann die
+    Tiefe dort auch geringer sein als gedruckt.
   </p>
 
   <h3>Was der Schwojkreis von alldem übrig lässt</h3>

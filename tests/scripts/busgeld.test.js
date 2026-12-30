@@ -11,14 +11,16 @@ import {
 } from '../../public/scripts/busgeld.js';
 
 // Alle Regelsätze stammen aus der Anlage zur Bußgeldkatalog-Verordnung
-// (BKatV) in der seit dem 9. November 2021 geltenden Fassung sowie aus
+// (BKatV) in der seit dem 18. August 2026 geltenden Fassung (Art. 4 der
+// Verordnung vom 12.08.2026, BGBl. 2026 I Nr. 236; die hier abgebildeten
+// Regelsätze sind seit dem 9. November 2021 unverändert) sowie aus
 // Tabelle 1 und Tabelle 2 des Anhangs. Punkte nach § 28 Abs. 3 Nr. 3 StVG
 // in Verbindung mit Anlage 13 FeV: ein Punkt ab 60 Euro Geldbuße, zwei
 // Punkte, wenn die Tat mit einem Fahrverbot geahndet wird.
 
 describe('Stand des Bußgeldkatalogs', () => {
   it('nennt die Fassung, auf der die Regelsätze beruhen', () => {
-    expect(BKAT_STAND).toBe('9. November 2021');
+    expect(BKAT_STAND).toBe('18. August 2026');
   });
 });
 

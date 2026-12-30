@@ -1,6 +1,6 @@
 // Rentenpunkte (Entgeltpunkte) nach § 70 Abs. 1 SGB VI
 //
-// Rechtsstand: 2026-07-01
+// Rechtsstand: 2027-01-01 (Rentenwert seit 2026-07-01)
 //
 // Rechengrößen, Kappung an der Beitragsbemessungsgrenze und Rentenwert stehen
 // in rentenwerte.js. Vorher rechnete dieses Modul mit dem Durchschnittsentgelt

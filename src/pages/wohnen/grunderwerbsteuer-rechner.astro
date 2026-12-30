@@ -62,7 +62,7 @@ const zuletztGeaendert = [...laender]
   <CalculatorShell
     calculator={calc}
     intro={`Die Grunderwerbsteuer ist der größte Einzelposten der Kaufnebenkosten und der einzige, den Sie nicht verhandeln können. Sie ist Ländersache: Die Sätze reichen von ${proz(guenstigste.satz)} in ${guenstigste.name} bis ${proz(teuerste.satz)}. Bei ${eur(BEISPIEL)} Kaufpreis liegen dazwischen ${eur(beispielTeuer - beispielGuenstig)}.`}
-    sourceNote={`Steuersätze ${proz(guenstigste.satz)} bis ${proz(teuerste.satz)} je Bundesland, geprüft am 10.08.2026.`}
+    sourceNote={`Steuersätze ${proz(guenstigste.satz)} bis ${proz(teuerste.satz)} je Bundesland, geprüft am 10.08.2026; am 29.12.2026 keine Änderung zum 1. Januar 2027 gefunden.`}
     explanation={`Die Grunderwerbsteuer fällt nach § 1 GrEStG beim Kauf eines inländischen Grundstücks an. Ausgenommen sind nach § 3 GrEStG unter anderem Erbschaft und Schenkung, der Erwerb durch den Ehegatten oder durch Verwandte in gerader Linie und Grundstücke bis 2.500 €. Den Satz legt jedes Bundesland per eigenem Gesetz fest – einen bundeseinheitlichen Satz gibt es nicht. Bemessungsgrundlage ist die Gegenleistung, in der Regel der Kaufpreis; fest verbundene Gebäudeteile zählen dazu, bewegliches Zubehör nicht. Nach § 15 GrEStG ist die Steuer einen Monat nach Bekanntgabe des Steuerbescheids fällig. Erst nach Zahlung erteilt das Finanzamt die Unbedenklichkeitsbescheinigung, ohne die das Grundbuchamt den Eigentümerwechsel nicht einträgt.`}
     faqs={[
       {
@@ -87,7 +87,7 @@ const zuletztGeaendert = [...laender]
       },
       {
         q: 'Wie aktuell sind die Sätze in diesem Rechner?',
-        a: `Geprüft am 10.08.2026 gegen die jeweiligen Landesquellen. Zuletzt geändert haben ${zuletztGeaendert.map(l => `${l.name} (${proz(l.satz)} seit ${new Date(l.gueltigSeit).toLocaleDateString('de-DE', { month: '2-digit', year: 'numeric' })})`).join(', ')}. Jede Auswahl im Rechner zeigt das Gültigkeitsdatum mit an.`,
+        a: `Geprüft am 10.08.2026 gegen die jeweiligen Landesquellen; zum 1. Januar 2027 hat nach erneuter Prüfung am 29.12.2026 kein Land seinen Satz geändert. Zuletzt geändert haben ${zuletztGeaendert.map(l => `${l.name} (${proz(l.satz)} seit ${new Date(l.gueltigSeit).toLocaleDateString('de-DE', { month: '2-digit', year: 'numeric' })})`).join(', ')}. Jede Auswahl im Rechner zeigt das Gültigkeitsdatum mit an.`,
       },
     ]}
   >

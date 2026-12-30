@@ -24,7 +24,7 @@ const komma = (n: number) => n.toLocaleString('de-DE', { minimumFractionDigits: 
     calculator={calc}
     intro="Ob Sie Ihr Boot zum Wasser ziehen dürfen, entscheiden drei Grenzen, nicht eine: die Fahrerlaubnisklasse, die zulässige Anhängelast des Zugfahrzeugs und die zulässige Gesamtmasse der Kombination. Der Rechner prüft alle drei – und dazu, ob das Gespann die Bedingung für Tempo 100 erfüllt."
     sourceNote="§§ 6 und 6a Fahrerlaubnis-Verordnung (FeV), zuletzt geändert am 12.05.2026. Tempo 100 nach der Neunten Verordnung über Ausnahmen von den Vorschriften der StVO, zuletzt geändert am 19.12.2025. Ohne Gewähr – im Zweifel entscheidet die Fahrerlaubnisbehörde."
-    explanation="Anhänger bis 750 kg zGM sind mit Klasse B immer erlaubt, unabhängig vom Zugfahrzeug. Darüber gilt: Zugfahrzeug-zGM plus Anhänger-zGM dürfen zusammen 3.500 kg nicht überschreiten. Bis 4.250 kg genügt die Schlüsselzahl 96 (Fahrerschulung ohne Prüfung), darüber ist BE nötig; BE deckt Anhänger bis 3.500 kg zGM ohne Begrenzung der Kombination ab. Die Klasse sagt jedoch nichts darüber, ob das Zugfahrzeug den Trailer technisch ziehen darf – dafür zählen die Felder O.1 und F.3 der Zulassungsbescheinigung."
+    explanation="Anhänger bis 750 kg zGM sind mit Klasse B immer erlaubt, unabhängig vom Zugfahrzeug. Darüber gilt: Zugfahrzeug-zGM plus Anhänger-zGM dürfen zusammen 3.500 kg nicht überschreiten. Bis 4.250 kg genügt die Schlüsselzahl 96 (Fahrerschulung ohne Prüfung), darüber ist BE nötig; BE deckt Anhänger bis 3.500 kg zGM ohne Begrenzung der Kombination ab. Die Klasse sagt jedoch nichts darüber, ob das Zugfahrzeug den Trailer technisch ziehen darf – dafür zählen Feld O.1 der Zulassungsbescheinigung und die Kombinationsmasse aus dem CoC-Papier (Ziffer 16.4)."
     faqs={[
       {
         q: "Zählt das tatsächliche Gewicht oder die zulässige Gesamtmasse?",
@@ -36,7 +36,7 @@ const komma = (n: number) => n.toLocaleString('de-DE', { minimumFractionDigits: 
       },
       {
         q: "Reicht die Führerscheinklasse als Prüfung aus?",
-        a: "Nein. Zusätzlich müssen die zulässige Anhängelast des Zugfahrzeugs (Feld O.1 für gebremste Anhänger) und die zulässige Gesamtmasse der Kombination (Feld F.3) eingehalten werden. Feld F.3 liegt bei vielen Pkw unter der Summe aus eigener zGM und Anhängelast – wer nur die Führerscheinrechnung macht, übersieht genau diese Grenze."
+        a: "Nein. Zusätzlich müssen die zulässige Anhängelast des Zugfahrzeugs (Feld O.1 für gebremste Anhänger) und die zulässige Gesamtmasse der Kombination eingehalten werden. Letztere steht nicht in der Zulassungsbescheinigung, sondern im CoC-Papier unter Ziffer 16.4, und liegt bei vielen Pkw unter der Summe aus eigener zGM und Anhängelast – wer nur die Führerscheinrechnung macht, übersieht genau diese Grenze."
       },
       {
         q: "Kann ich die zGM meines Trailers herabsetzen lassen?",
@@ -67,7 +67,7 @@ const komma = (n: number) => n.toLocaleString('de-DE', { minimumFractionDigits: 
           <input type="number" id="anhaengelast" min="0" max="5000" value="1500" step="50" />
         </div>
         <div class="calc-group">
-          <label for="kombinationmax">Zul. Masse der Kombination (Feld F.3, kg)</label>
+          <label for="kombinationmax">Zul. Masse der Kombination (CoC Ziffer 16.4, kg)</label>
           <input type="number" id="kombinationmax" min="0" max="15000" value="0" step="50" />
         </div>
       </div>

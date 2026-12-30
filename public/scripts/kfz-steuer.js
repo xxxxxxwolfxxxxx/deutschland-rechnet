@@ -2,7 +2,8 @@
 //
 // Quelle: Kraftfahrzeugsteuergesetz (KraftStG) in der Fassung der Bekanntmachung
 // vom 26.09.2002, zuletzt geändert durch Art. 1 des Gesetzes vom 22.12.2025
-// (BGBl. 2025 I Nr. 342), abgerufen am 14.08.2026 über
+// (BGBl. 2025 I Nr. 342), abgerufen am 14.08.2026 und für 2027 erneut geprüft
+// am 29.12.2026 (keine Änderung zum 1.1.2027; § 3d unverändert) über
 // https://www.gesetze-im-internet.de/kraftstg/xml.zip
 //
 // Die Bemessungsgrundlage hängt ausschließlich am Tag der ERSTZULASSUNG

@@ -12,38 +12,38 @@ import {
   berechneSozialabgaben,
 } from '../../public/scripts/sozialversicherung.js';
 
-// Alle Werte aus der Sozialversicherungsrechengrößen-Verordnung 2026 und den
-// Beitragssätzen des GKV-Spitzenverbands (Stand 1. Januar 2026). Vorher standen
+// Alle Werte aus der Sozialversicherungsrechengrößen-Verordnung 2027 (BMAS)
+// und den Beitragssätzen zum 1. Januar 2027. Vorher standen
 // sie doppelt in brutto-netto.js und steuerklassen.js, beide mit veralteten
-// Zahlen: BBG Rente 7.750 statt 8.450, BBG Kranken 5.712,50 statt 5.812,50,
-// Zusatzbeitrag 1,1 statt 2,9 Prozent.
-describe('Rechengrößen 2026', () => {
-  it('trägt den Rechtsstand 2026', () => {
-    expect(SV_STAND).toBe('2026-01-01');
+// Zahlen (Stand 2026): BBG Rente 7.750 statt 8.450, BBG Kranken 5.712,50 statt
+// 5.812,50, Zusatzbeitrag 1,1 statt 2,9 Prozent.
+describe('Rechengrößen 2027', () => {
+  it('trägt den Rechtsstand 2027', () => {
+    expect(SV_STAND).toBe('2027-01-01');
   });
 
-  it('Beitragsbemessungsgrenze Kranken- und Pflegeversicherung: 5.812,50 € im Monat', () => {
-    expect(BBG_KV_PV_MONAT).toBe(5812.5);
-    expect(BBG_KV_PV_JAHR).toBe(69750);
+  it('Beitragsbemessungsgrenze Kranken- und Pflegeversicherung: 6.375 € im Monat', () => {
+    expect(BBG_KV_PV_MONAT).toBe(6375);
+    expect(BBG_KV_PV_JAHR).toBe(76500);
     expect(BBG_KV_PV_JAHR).toBe(BBG_KV_PV_MONAT * 12);
   });
 
-  it('Beitragsbemessungsgrenze Renten- und Arbeitslosenversicherung: 8.450 € im Monat', () => {
-    expect(BBG_RV_AV_MONAT).toBe(8450);
-    expect(BBG_RV_AV_JAHR).toBe(101400);
+  it('Beitragsbemessungsgrenze Renten- und Arbeitslosenversicherung: 8.850 € im Monat', () => {
+    expect(BBG_RV_AV_MONAT).toBe(8850);
+    expect(BBG_RV_AV_JAHR).toBe(106200);
     expect(BBG_RV_AV_JAHR).toBe(BBG_RV_AV_MONAT * 12);
   });
 
-  it('Versicherungspflichtgrenze: 6.450 € im Monat', () => {
-    expect(VERSICHERUNGSPFLICHTGRENZE_MONAT).toBe(6450);
+  it('Versicherungspflichtgrenze: 7.012,50 € im Monat', () => {
+    expect(VERSICHERUNGSPFLICHTGRENZE_MONAT).toBe(7012.5);
   });
 
   it('Beitragssätze entsprechen den Gesetzen', () => {
     expect(BEITRAGSSAETZE.krankenversicherungAllgemein).toBe(0.146); // § 241 SGB V
     expect(BEITRAGSSAETZE.krankenversicherungErmaessigt).toBe(0.14); // § 243 SGB V
-    expect(BEITRAGSSAETZE.zusatzbeitragDurchschnitt).toBe(0.029); // BMG-Bekanntmachung
+    expect(BEITRAGSSAETZE.zusatzbeitragDurchschnitt).toBe(0.029); // BMG, festgelegt am 30.10.2026 für 2027
     expect(BEITRAGSSAETZE.pflegeversicherung).toBe(0.036); // § 55 SGB XI i. V. m. PflegeBeitrAnpV
-    expect(BEITRAGSSAETZE.pflegeZuschlagKinderlose).toBe(0.006); // § 55 Abs. 3 Satz 1 SGB XI
+    expect(BEITRAGSSAETZE.pflegeZuschlagKinderlose).toBe(0.009); // § 55 Abs. 3 Satz 1 SGB XI i. d. F. des PNOG ab 1.1.2027
     expect(BEITRAGSSAETZE.pflegeAbschlagJeKind).toBe(0.0025); // § 55 Abs. 3 Satz 4 SGB XI
     expect(BEITRAGSSAETZE.rentenversicherung).toBe(0.186); // § 158 SGB VI
     expect(BEITRAGSSAETZE.arbeitslosenversicherung).toBe(0.026); // § 341 Abs. 2 SGB III
@@ -67,8 +67,8 @@ describe('pflegeArbeitnehmerSatz', () => {
     expect(pflegeArbeitnehmerSatz({ kinder: 1 })).toBeCloseTo(0.018, 6);
   });
 
-  it('kinderlos: 2,4 % – der Zuschlag trifft nur den Arbeitnehmer', () => {
-    expect(pflegeArbeitnehmerSatz({ kinder: 0 })).toBeCloseTo(0.024, 6);
+  it('kinderlos: 2,7 % – der Zuschlag trifft nur den Arbeitnehmer', () => {
+    expect(pflegeArbeitnehmerSatz({ kinder: 0 })).toBeCloseTo(0.027, 6);
   });
 
   it.each([
@@ -91,8 +91,8 @@ describe('pflegeArbeitnehmerSatz', () => {
     expect(pflegeArbeitnehmerSatz({ kinder: 1, bundesland: 'SN' })).toBeCloseTo(0.023, 6);
   });
 
-  it('Sachsen kinderlos: 2,9 %', () => {
-    expect(pflegeArbeitnehmerSatz({ kinder: 0, bundesland: 'SN' })).toBeCloseTo(0.029, 6);
+  it('Sachsen kinderlos: 3,2 %', () => {
+    expect(pflegeArbeitnehmerSatz({ kinder: 0, bundesland: 'SN' })).toBeCloseTo(0.032, 6);
   });
 
   it('nur Sachsen weicht ab, kein anderes Bundesland', () => {

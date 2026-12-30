@@ -95,7 +95,7 @@ const eur = (b: number) => b.toLocaleString('de-DE', { maximumFractionDigits: 0 
 ---
 <RechnerArtikel
   titel="Zwei am Abend sind 0,8 am Morgen"
-  lead={`Promille-Tabellen beantworten die falsche Frage. Wie viel jemand getrunken hat, lässt sich überschlagen; wie lange es dauert, bis der Alkohol wieder weg ist, wird dagegen systematisch unterschätzt. Der Körper baut rund ${promille(ABBAU_PRO_STUNDE)} Promille pro Stunde ab – acht Stunden Schlaf schaffen also nicht mehr als ${promille(SCHLAFSTUNDEN * ABBAU_PRO_STUNDE)} Promille.`}
+  lead={`Promille-Tabellen beantworten die falsche Frage. Wie viel jemand getrunken hat, lässt sich überschlagen; wie lange es dauert, bis der Alkohol wieder weg ist, wird dagegen systematisch unterschätzt. Der Körper baut rund ${promille(ABBAU_PRO_STUNDE)} Promille pro Stunde ab – acht Stunden Schlaf schaffen im Mittel also nur rund ${promille(SCHLAFSTUNDEN * ABBAU_PRO_STUNDE)} Promille.`}
   datum="2026-08-15"
   quellen={[
     { titel: '§ 24a StVG – 0,5-Promille-Grenze', url: 'https://www.gesetze-im-internet.de/stvg/__24a.html' },
@@ -145,7 +145,7 @@ const eur = (b: number) => b.toLocaleString('de-DE', { maximumFractionDigits: 0 
 
   <p class="tabellenhinweis">
     Spitzenwert unmittelbar nach der Aufnahme, ohne Abbau. Ein halber Liter Bier
-    und ein Achtel Wein enthalten fast dieselbe Menge reinen Alkohol – die
+    und 0,2 Liter Wein enthalten fast dieselbe Menge reinen Alkohol – die
     Getränkeart ist für die Rechnung ohne Bedeutung, nur die Menge zählt.
   </p>
 
@@ -246,7 +246,7 @@ const eur = (b: number) => b.toLocaleString('de-DE', { maximumFractionDigits: 0 
 
   <p>
     Die 0,5 ist die bekannteste Zahl, aber weder die erste noch die einzige.
-    Vier Schwellen liegen übereinander: Drei stehen im Gesetz, die vierte hat
+    Vier Schwellen liegen übereinander: Drei stehen in Gesetz oder Verordnung, die vierte hat
     die Rechtsprechung entwickelt.
   </p>
 

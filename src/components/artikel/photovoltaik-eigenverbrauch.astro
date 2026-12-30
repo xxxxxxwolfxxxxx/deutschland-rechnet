@@ -6,6 +6,9 @@ import {
   SPEZIFISCHER_ERTRAG,
   VERGUETUNGSDAUER_JAHRE,
   VERGUETUNG_GUELTIG_BIS,
+  LEISTUNGSGRENZE_KW,
+  ANZULEGENDER_WERT,
+  ABZUG,
 } from '../../../public/scripts/photovoltaik.js';
 import {
   STROMPREIS_EURO_PRO_KWH,
@@ -104,6 +107,17 @@ const sensitivitaet = [0.2, 0.3, 0.4].map((gz) => ({
   gz,
   reihe: beiVerbrauch(HAUSHALT_KWH, gz),
 }));
+// Der Text behauptet: In der ersten Zeile liegen alle Anlagen außer der
+// kleinsten im Minus, in der zweiten nur die größte, in der dritten keine.
+const minus = (s: (typeof sensitivitaet)[number]) => s.reihe.map((a) => a.ueberschuss25j < 0);
+const [z20, z30, z40] = sensitivitaet.map(minus);
+if (
+  z20.join() !== 'false,true,true,true' ||
+  z30.join() !== 'false,false,false,true' ||
+  z40.some(Boolean)
+) {
+  throw new Error('PV-Artikel: Vorzeichen in der Sensitivitaetstabelle passen nicht mehr zum Text.');
+}
 
 // Der Gegenfall: wächst der Verbrauch, dreht sich das Bild.
 const verbrauchsstufen = [4_000, 6_000, 9_000, 12_000].map((v) => ({
@@ -118,11 +132,20 @@ const nachAblauf = groessen.map((a) => ({
   rest: a.einsparungStrom - a.betriebskosten,
 }));
 
-// --- Die Vergütungsstufen selbst ---
-const stufenBeispiele = [5, 10, 15, 30].map((kwp) => ({
-  kwp,
-  cent: verguetungProKwh(kwp) * 100,
+// --- Der Satz je Zahlungsjahr: anzulegender Wert minus Abzug ---
+const satzJahre = ANZULEGENDER_WERT.map((zeile, i) => ({
+  label: i === 0 ? `${zeile.abJahr} und ${ANZULEGENDER_WERT[1].abJahr - 1}` : i === ANZULEGENDER_WERT.length - 1 ? `ab ${zeile.abJahr}` : String(zeile.abJahr),
+  wert: zeile.euroProKwh * 100,
+  abzug: ABZUG[i].euroProKwh * 100,
 }));
+// Der Text behauptet: Die beiden Größen gleichen sich aus, der Satz ist in
+// jedem Zahlungsjahr derselbe – und das ist der Satz, mit dem der Artikel rechnet.
+if (
+  ABZUG.some((z, i) => z.abJahr !== ANZULEGENDER_WERT[i].abJahr) ||
+  satzJahre.some((z) => Math.abs(z.wert - z.abzug - verguetungReferenz * 100) > 1e-9)
+) {
+  throw new Error('PV-Artikel: Einspeisevergütung ist nicht mehr in jedem Zahlungsjahr gleich.');
+}
 
 const eur = (b: number) =>
   b.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + ' €';
@@ -142,9 +165,7 @@ const zahl = (b: number, stellen = 1) =>
   lead={`Zwei Haushalte kaufen dieselbe Anlage zum selben Preis und montieren sie auf dasselbe Dach. Nach 25 Jahren trennt sie ${eur(quotenSpanne)}. Der Unterschied liegt nicht in der Technik, sondern darin, wie viel des erzeugten Stroms im Haus bleibt – und diese Größe wird beim Kauf meist gar nicht besprochen.`}
   datum="2026-08-14"
   quellen={[
-    { titel: '§ 48 EEG 2023 – anzulegende Werte für Solaranlagen', url: 'https://www.gesetze-im-internet.de/eeg_2014/__48.html' },
-    { titel: '§ 49 EEG 2023 – Absenkung der anzulegenden Werte', url: 'https://www.gesetze-im-internet.de/eeg_2014/__49.html' },
-    { titel: '§ 25 EEG 2023 – Dauer des Zahlungsanspruchs', url: 'https://www.gesetze-im-internet.de/eeg_2014/__25.html' },
+    { titel: 'EEG 2027 – Gesetz vom 21.12.2026, BGBl. 2026 I Nr. 426 (§§ 21, 25, 48, 49, 53, 104)', url: 'https://www.recht.bund.de/bgbl/1/2026/426/VO.html' },
     { titel: 'Bundesnetzagentur – Fördersätze für Solaranlagen', url: 'https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/ErneuerbareEnergien/EEG_Foerderung/start.html' },
     { titel: STROMPREIS_QUELLE, url: STROMPREIS_QUELLE_URL },
   ]}
@@ -201,8 +222,9 @@ const zahl = (b: number, stellen = 1) =>
   </p>
 
   <p>
-    Bei {prozent(quoteNiedrig.quote)} Eigenverbrauch trägt sich die Anlage
-    innerhalb von 30 Jahren nicht – über 25 Jahre steht ein Minus von
+    Bei {prozent(quoteNiedrig.quote)} Eigenverbrauch {quoteNiedrig.amortJahre === null
+      ? 'trägt sich die Anlage innerhalb von 30 Jahren nicht'
+      : `ist die Anlage erst nach ${jahrenDativ(quoteNiedrig.amortJahre)} bezahlt`} – über 25 Jahre steht ein Minus von
     {' '}{eur(Math.abs(quoteNiedrig.ueberschuss25j))}. Bei
     {' '}{prozent(quoteHoch.quote)} ist sie nach {jahrenDativ(quoteHoch.amortJahre)}
     bezahlt und wirft {eur(quoteHoch.ueberschuss25j)} ab. Zwischen beiden liegen
@@ -317,9 +339,11 @@ const zahl = (b: number, stellen = 1) =>
   </div>
   <p class="tabellenhinweis">
     Überschuss nach 25 Jahren, hervorgehoben ist je Zeile der beste Wert. Die
-    Rangfolge bleibt in allen drei Fällen dieselbe – nur bei
-    {' '}{prozent(sensitivitaet[0].gz)} rutschen die beiden größeren Anlagen ins
-    Minus.
+    Rangfolge bleibt in allen drei Fällen dieselbe. Bei
+    {' '}{prozent(sensitivitaet[0].gz)} rutschen alle Anlagen außer der kleinsten
+    ins Minus, bei {prozent(sensitivitaet[1].gz)} nur die
+    {' '}{groessen[groessen.length - 1].kwp}-kWp-Anlage, bei
+    {' '}{prozent(sensitivitaet[2].gz)} keine.
   </p>
 
   <h3>Wann groß trotzdem richtig ist</h3>
@@ -373,42 +397,55 @@ const zahl = (b: number, stellen = 1) =>
   <h3>Zwei Regeln, an denen sich Überschlagsrechnungen verrechnen</h3>
 
   <p>
-    Die Einspeisevergütung wird häufig als ein einziger Satz behandelt, der über
-    die gesamte Lebensdauer läuft. Beides trifft nicht zu.
+    Die Einspeisevergütung wird häufig als fester Satz behandelt, der für jede
+    Anlagengröße und über die gesamte Lebensdauer gezahlt wird. Beides trifft
+    nicht zu.
   </p>
 
   <p>
-    Erstens ist der anzulegende Wert nach § 48 Abs. 2 EEG gestaffelt, und die
-    Stufen wirken nicht als Alles-oder-nichts. Überschreitet eine Anlage die
-    Grenze von 10 kWp, bekommt sie nicht für die gesamte Leistung den niedrigeren
-    Satz: Nach Satz 2 ist der anzulegende Wert der nach installierter Leistung
-    gewichtete Durchschnitt. Eine {stufenBeispiele[2].kwp}-kWp-Anlage erhält also
-    für die ersten 10 kWp den höheren und nur für die restlichen den niedrigeren
-    Satz.
+    Erstens gibt es die feste Vergütung für neue Anlagen nur noch bis zu einer
+    Größe. Seit dem EEG 2027 erhalten Anlagen an oder auf Gebäuden mit weniger
+    als {LEISTUNGSGRENZE_KW} kWp einen einheitlichen Satz; die früheren Stufen bis
+    10, 40 und 100 kWp gelten nur noch für Anlagen, die bis Ende 2026 in Betrieb
+    gegangen sind. Ab {LEISTUNGSGRENZE_KW} kWp zahlt der Netzbetreiber keine feste
+    Vergütung mehr, sondern den Marktwert des Solarstroms, höchstens 10 Cent,
+    abzüglich eines Abschlags (§ 21 Abs. 1 und § 23b EEG). Der Satz für kleine
+    Anlagen setzt sich je Zahlungsjahr aus zwei gesetzlichen Größen zusammen, die
+    sich gegenseitig ausgleichen:
   </p>
 
   <div class="table-wrap">
     <table>
-      <caption class="visually-hidden">Anzulegender Wert je Anlagengröße</caption>
+      <caption class="visually-hidden">Einspeisevergütung je Zahlungsjahr</caption>
       <thead>
         <tr>
-          <th scope="col">Anlagengröße</th>
-          {stufenBeispiele.map((s) => <th scope="col" class="num">{s.kwp} kWp</th>)}
+          <th scope="col">Zahlungsjahr</th>
+          {satzJahre.map((z) => <th scope="col" class="num">{z.label}</th>)}
         </tr>
       </thead>
       <tbody>
         <tr>
-          <th scope="row">anzulegender Wert</th>
-          {stufenBeispiele.map((s) => <td class="num">{ct(s.cent)}</td>)}
+          <th scope="row">anzulegender Wert (§ 48 Abs. 2)</th>
+          {satzJahre.map((z) => <td class="num">{ct(z.wert)}</td>)}
+        </tr>
+        <tr>
+          <th scope="row">Abzug (§ 53 Abs. 2)</th>
+          {satzJahre.map((z) => <td class="num">−{ct(z.abzug)}</td>)}
+        </tr>
+        <tr>
+          <th scope="row">Einspeisevergütung</th>
+          {satzJahre.map((z) => <td class="num">{ct(z.wert - z.abzug)}</td>)}
         </tr>
       </tbody>
     </table>
   </div>
   <p class="tabellenhinweis">
-    Teileinspeisung (Überschusseinspeisung) bei Anlagen an oder auf Gebäuden.
-    Sätze der Bundesnetzagentur für Inbetriebnahmen bis {VERGUETUNG_GUELTIG_BIS}.
-    Das EEG 2023 gilt nur bis zu diesem Tag; eine Nachfolgeregelung war bei
-    Redaktionsschluss noch nicht beschlossen.
+    Teileinspeisung (Überschusseinspeisung) bei Anlagen unter {LEISTUNGSGRENZE_KW} kWp
+    an oder auf Gebäuden, Inbetriebnahme vom 1. Januar bis {VERGUETUNG_GUELTIG_BIS};
+    danach sinkt der anzulegende Wert nach § 49 EEG halbjährlich um 1 Prozent.
+    Die Zahlung nach neuem Recht steht unter dem Vorbehalt der beihilferechtlichen
+    Genehmigung der EU-Kommission (§ 104 EEG), die am 29. Dezember 2026 noch nicht
+    vorlag.
   </p>
 
   <p>

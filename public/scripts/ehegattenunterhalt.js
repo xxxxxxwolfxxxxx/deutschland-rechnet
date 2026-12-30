@@ -1,5 +1,5 @@
 // Ehegattenunterhalt – Trennungsunterhalt (§ 1361 BGB) und nachehelicher
-// Unterhalt (§§ 1569 ff. BGB), Stand 01.01.2026
+// Unterhalt (§§ 1569 ff. BGB), Stand 01.01.2027
 //
 // Die verbreitete "3/7-Regel" ist überholt. Sie stammt aus der Zeit, als dem
 // Erwerbstätigen ein Bonus von 1/7 seines Einkommens vorweg zustand; daraus
@@ -23,14 +23,15 @@
 //   - Der Kindesunterhalt geht im Rang vor (§ 1609 BGB) und wird mit seinem
 //     Zahlbetrag abgezogen, BEVOR der Bonus gebildet wird.
 //
-// Quellen, abgerufen am 14.08.2026:
+// Quellen, abgerufen am 29.12.2026:
 //   Unterhaltsrechtliche Leitlinien der Familiensenate in Nordrhein-Westfalen
-//     Stand 01.01.2026, Nr. 15.2 (Halbteilung und Erwerbstätigenbonus), Nr. 21
-//     https://www.olg-hamm.nrw.de/infos/Leitlinien-NRW/LL-NRW-2026.pdf
+//     Stand 01.01.2027, Nr. 15.2 (Halbteilung und Erwerbstätigenbonus), Nr. 21
+//     https://www.olg-duesseldorf.nrw.de/infos/Duesseldorfer_Tabelle/Tabelle-2027/Leitlinien-NRW-2027.pdf
+//   Düsseldorfer Tabelle Stand 01.01.2027, Anm. B II (Selbstbehalte)
+//     https://www.olg-duesseldorf.nrw.de/infos/Duesseldorfer_Tabelle/Tabelle-2027/DT_2027.pdf
 //   Unterhaltsrechtliche Leitlinien der Familiensenate in Süddeutschland
-//     Stand 01.01.2026, Nr. 15.2, Nr. 21.4
-//     https://www.justiz.bayern.de/media/pdf/lebenslagen/suedl_2026.pdf
-//   Unterhaltsgrundsätze des OLG Frankfurt Stand 01.01.2026, Nr. 15.2, Nr. 21.4
+//     Stand 01.01.2027, Nr. 15.2, Nr. 21.4
+//     https://www.justiz.bayern.de/media/pdf/lebenslagen/suedl_2027.pdf
 //
 // NICHT abgebildet: Vorsorgeunterhalt (Alters- und Krankenvorsorge als
 // eigener Bedarfsposten), Wohnvorteil, Begrenzung und Befristung nach
@@ -41,10 +42,10 @@
 export const ERWERBSTAETIGENBONUS = 0.1;
 
 // Mindestselbstbehalt gegenüber getrennt lebenden und geschiedenen Ehegatten,
-// darin 580 € Warmmiete. Nr. 21.4 der Leitlinien.
+// darin 625 € Warmmiete. Nr. 21.4 der Leitlinien.
 export const SELBSTBEHALT_EHEGATTE = {
-  erwerbstaetig: 1600,
-  nichtErwerbstaetig: 1475,
+  erwerbstaetig: 1645,
+  nichtErwerbstaetig: 1520,
 };
 
 // Oberhalb des höchsten Einkommens der Düsseldorfer Tabelle (11.200 €) trägt

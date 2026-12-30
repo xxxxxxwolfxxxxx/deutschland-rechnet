@@ -1,6 +1,7 @@
 // Anfahrtskosten für Umzug, Dienstfahrt oder Abholung
 //
-// Rechtsstand: 2026-01-01
+// Rechtsstand: 2027-01-01 (30 Cent nach § 5 Abs. 2 BRKG unverändert, geprüft am
+// 29.12.2026)
 // Primärquelle: § 9 Abs. 1 Satz 3 Nr. 4a Satz 2 EStG i. V. m. § 5 Abs. 2 BRKG
 //   https://www.gesetze-im-internet.de/estg/__9.html
 //   https://www.gesetze-im-internet.de/brkg_2005/__5.html (abgerufen am 14.09.2026)

@@ -154,15 +154,15 @@ if (Math.abs(diffNaiv) > 200) {
   <h3>Warum der Kaufpreis nicht ganz mitzieht</h3>
   <p>
     Der Kaufpreis wächst mit {fmt(kaufpreisFaktor, 2)}-fach etwas langsamer als
-    das Darlehen mit seinem Faktor {fmt(darlehenFaktorFormel, 2)}. Zwei Gründe
-    dafür stehen im Modul. Erstens ist das Eigenkapital mit {eur(EIGENKAPITAL)}
+    das Darlehen mit seinem Faktor {fmt(darlehenFaktorFormel, 2)}. Der Grund
+    steht im Modul: Das Eigenkapital ist mit {eur(EIGENKAPITAL)}
     in allen drei Fällen ein fester Euro-Betrag, der nicht mit dem Zins
     mitwächst – bei niedrigem Zins macht es einen kleineren Anteil des
-    gesamten Budgets aus als bei hohem Zins, verwässert den Effekt also nicht,
-    aber es skaliert eben nicht mit.
+    gesamten Budgets aus als bei hohem Zins und dämpft den Effekt deshalb.
   </p>
   <p>
-    Zweitens sind die Kaufnebenkosten keine feste Quote vom Kaufpreis. Die
+    Die Kaufnebenkosten wirken dagegen leicht in die Gegenrichtung, denn sie
+    sind keine feste Quote vom Kaufpreis. Die
     Grunderwerbsteuer in Nordrhein-Westfalen ist zwar ein glatter Satz
     (§ 11 GrEStG), aber Notar- und Grundbuchgebühren folgen der gestaffelten
     Tabelle B des GNotKG (§ 34 GNotKG) und wachsen unterproportional mit dem
@@ -171,9 +171,10 @@ if (Math.abs(diffNaiv) > 200) {
     aus, beim hohen Zins – Kaufpreis {eur(hoch.kaufpreis)} – sind es
     {proz(ngHoch, 2)}. Die gesamten Nebenkosten liegen entsprechend bei
     {proz(nkNiedrig.gesamtProzent, 1)} des Kaufpreises im einen und
-    {proz(nkHoch.gesamtProzent, 1)} im anderen Fall. Der Unterschied ist klein,
-    zieht den Kaufpreis-Faktor aber in dieselbe Richtung wie das feste
-    Eigenkapital: leicht unter den reinen Darlehensfaktor.
+    {proz(nkHoch.gesamtProzent, 1)} im anderen Fall. Beim teureren Haus bleibt
+    so ein etwas größerer Teil des Budgets für den Kaufpreis. Das hebt den
+    Kaufpreis-Faktor leicht an, gleicht die Wirkung des festen Eigenkapitals
+    aber bei Weitem nicht aus.
   </p>
 
   <h3>Wie der Kaufpreis überhaupt gefunden wird</h3>

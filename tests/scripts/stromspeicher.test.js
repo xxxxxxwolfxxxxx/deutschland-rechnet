@@ -99,18 +99,21 @@ describe('berechneStromspeicher – Grenzen der Speichernutzung', () => {
   });
 });
 
-describe('berechneStromspeicher – Einspeisevergütung nach Bundesnetzagentur', () => {
+describe('berechneStromspeicher – Einspeisevergütung nach EEG 2027', () => {
   it('übernimmt den Satz aus dem Photovoltaik-Modul statt eines eigenen Werts', () => {
     expect(berechneStromspeicher(basis).verguetungCentProKwh).toBe(
       Math.round(verguetungProKwh(10) * 100 * 100) / 100,
     );
-    expect(berechneStromspeicher(basis).verguetungCentProKwh).toBe(7.7);
+    expect(berechneStromspeicher(basis).verguetungCentProKwh).toBe(7);
   });
 
-  it('mischt den Satz oberhalb von 10 kWp anteilig', () => {
+  it('wendet unter 20 kWp einen einheitlichen Satz an (§ 48 Abs. 2, § 53 Abs. 2 EEG 2027)', () => {
     const r = berechneStromspeicher({ ...basis, pvLeistung: 15 });
-    expect(r.verguetungCentProKwh).toBe(7.35);
-    expect(r.verguetungCentProKwh).toBeLessThan(7.7);
+    expect(r.verguetungCentProKwh).toBe(7);
+  });
+
+  it('lehnt PV-Anlagen ab 20 kWp ab, weil es dort keine feste Vergütung mehr gibt', () => {
+    expect(() => berechneStromspeicher({ ...basis, pvLeistung: 20 })).toThrow(/20 kWp/);
   });
 
   it('rechnet nicht mehr mit dem Satz von 8,1 ct/kWh', () => {
@@ -122,16 +125,16 @@ describe('berechneStromspeicher – Einspeisevergütung nach Bundesnetzagentur',
 describe('berechneStromspeicher – Wirtschaftlichkeit', () => {
   it('bewertet die Entladung mit dem Strompreis und die Ladung mit der Vergütung', () => {
     // Jede entladene kWh ersetzt Netzstrom (38 ct). Dafür wurden 1 / 0,92 kWh
-    // geladen, die sonst für 7,70 ct eingespeist worden wären.
+    // geladen, die sonst für 7,0 ct eingespeist worden wären.
     const r = berechneStromspeicher(basis);
-    expect(r.ersparnis).toBeCloseTo(1150 * 0.38 - (1150 / 0.92) * 0.077, 2);
-    expect(r.ersparnis).toBe(340.75);
+    expect(r.ersparnis).toBeCloseTo(1150 * 0.38 - (1150 / 0.92) * 0.07, 2);
+    expect(r.ersparnis).toBe(349.5);
   });
 
   it('führt die Ersparnis als Differenz der beiden Jahresbilanzen', () => {
     const r = berechneStromspeicher(basis);
-    expect(r.ohneSpeicher).toBe(1186); // 1.500 × 38 ct + 8.000 × 7,70 ct
-    expect(r.mitSpeicher).toBe(1526.75); // 2.650 × 38 ct + 6.750 × 7,70 ct
+    expect(r.ohneSpeicher).toBe(1130); // 1.500 × 38 ct + 8.000 × 7,0 ct
+    expect(r.mitSpeicher).toBe(1479.5); // 2.650 × 38 ct + 6.750 × 7,0 ct
     expect(r.ersparnis).toBeCloseTo(r.mitSpeicher - r.ohneSpeicher, 2);
   });
 
@@ -148,15 +151,15 @@ describe('berechneStromspeicher – Wirtschaftlichkeit', () => {
     expect(r.netzstromkosten).toBe(1900);
   });
 
-  it('amortisiert den Beispielspeicher nach 14,7 Jahren', () => {
+  it('amortisiert den Beispielspeicher nach 14,3 Jahren', () => {
     const r = berechneStromspeicher(basis);
     expect(r.investition).toBe(5000);
-    expect(r.amortisation).toBe(14.7); // 5.000 € / 340,75 €
+    expect(r.amortisation).toBe(14.3); // 5.000 € / 349,50 € = 14,31
   });
 
   it('verkürzt die Amortisation bei höherem Strompreis', () => {
     const teuer = berechneStromspeicher({ ...basis, strompreis: 42 });
-    expect(teuer.amortisation).toBe(12.9); // 5.000 € / 386,75 €
+    expect(teuer.amortisation).toBe(12.6); // 5.000 € / (1.150 × 0,42 − 1.250 × 0,07 = 395,50 €) = 12,64
     expect(teuer.amortisation).toBeLessThan(berechneStromspeicher(basis).amortisation);
   });
 
@@ -174,7 +177,7 @@ describe('spanneJeEntladenerKwh', () => {
 
   it('ergibt mal Wirkungsgrad und Ladetagen den Grenzertrag je kWh Kapazität', () => {
     const r = berechneStromspeicher({ ...basis, speicher: 1, speicherkosten: 0 });
-    expect(r.ersparnis).toBeCloseTo((SPEICHER_WIRKUNGSGRAD * SPEICHER_NUTZTAGE * spanneJeEntladenerKwh(38, 7.7)) / 100, 2);
+    expect(r.ersparnis).toBeCloseTo((SPEICHER_WIRKUNGSGRAD * SPEICHER_NUTZTAGE * spanneJeEntladenerKwh(38, 7)) / 100, 2);
   });
 });
 
@@ -193,8 +196,8 @@ describe('vergleicheSpeichergroessen – Grenzertrag und Empfehlung', () => {
     const letzte = zeilen[zeilen.length - 1].grenzertragJeKwh;
     expect(letzte).toBeLessThan(erste);
     // Bis 8 kWh wächst die Ersparnis linear: je kWh Kapazität 250 Ladungen,
-    // davon 92 % als Netzstrom zu 38 ct, alle als entgangene Vergütung zu 7,70 ct.
-    expect(zeilen[1].grenzertragJeKwh).toBeCloseTo(250 * (0.92 * 0.38 - 0.077), 1);
+    // davon 92 % als Netzstrom zu 38 ct, alle als entgangene Vergütung zu 7,0 ct.
+    expect(zeilen[1].grenzertragJeKwh).toBeCloseTo(250 * (0.92 * 0.38 - 0.07), 1);
   });
 
   it('empfiehlt die größte Stufe, die ihren Preis über die Nutzungsdauer hereinholt', () => {

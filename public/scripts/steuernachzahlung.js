@@ -1,6 +1,6 @@
 // Steuernachzahlung oder Erstattung
 //
-// Rechtsstand: 2026-01-01, Wortlaut der Normen abgerufen am 16.09.2026
+// Rechtsstand: 2027-01-01, Wortlaut der Normen abgerufen am 16.09.2026
 // Rechtsgrundlagen:
 // - § 39b Abs. 2 EStG     einbehaltene Lohnsteuer (lohnsteuer.js)
 // - § 38b Abs. 1 EStG     zulässige Steuerklassen und Kombinationen

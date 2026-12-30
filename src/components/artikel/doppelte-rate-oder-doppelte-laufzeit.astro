@@ -75,9 +75,13 @@ const basis5 = rateVergleich.find((z) => z.r === 5)!;
 const zeit5 = zeitVergleich.find((z) => z.r === 5)!;
 const zeit9 = zeitVergleich.find((z) => z.r === 9)!;
 const zeit3 = zeitVergleich.find((z) => z.r === 3)!;
+// Titel und Eintrag in ratgeber.ts nennen „versechsfacht bei 5 % Rendite“.
+if (zeit5.faktorGewinn === null || Math.round(zeit5.faktorGewinn) !== 6) {
+  throw new Error('ETF-Sparplan-Artikel: Titel „versechsfacht bei 5 % Rendite“ stimmt nicht mehr.');
+}
 ---
 <RechnerArtikel
-  titel="Doppelte Rate verdoppelt das Ergebnis – doppelte Laufzeit versechsfacht den Gewinn"
+  titel="Doppelte Rate verdoppelt das Ergebnis – doppelte Laufzeit versechsfacht bei 5 % Rendite den Gewinn"
   lead={`Wer die monatliche Sparrate verdoppelt, verdoppelt Endkapital und Gewinn – exakt, nicht ungefähr. Wer stattdessen doppelt so lange spart, bekommt bei ${zahl(5)} % Rendite nicht das Doppelte, sondern das ${faktor(zeit5.faktorKapital)} Kapital und das ${faktor(zeit5.faktorGewinn!)} Gewinn. Der Unterschied liegt daran, wie Zinseszins in der Rechnung des Sparplan-Rechners auf Rate und Zeit jeweils wirkt.`}
   datum="2026-09-23"
 >

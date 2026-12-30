@@ -15,16 +15,16 @@ const basis = {
 describe('berechneRente – Entgeltpunkte', () => {
   it('rechnet die künftigen Jahre mit dem Entgelt bis zum Rentenbeginn hoch', () => {
     const r = berechneRente(basis);
-    // 21 Jahre zu 45.600 € gegen ein Durchschnittsentgelt von 51.944 €
+    // 21 Jahre zu 45.600 € gegen ein Durchschnittsentgelt von 53.452 €
     expect(r.restjahre).toBe(21);
-    expect(r.zukuenftigeEntgeltpunkte).toBe(18.4359);
-    expect(r.gesamtEntgeltpunkte).toBe(46.9359);
+    expect(r.zukuenftigeEntgeltpunkte).toBe(17.9151);
+    expect(r.gesamtEntgeltpunkte).toBe(46.4151);
   });
 
   it('kappt künftige Entgeltpunkte an der Beitragsbemessungsgrenze', () => {
     const r = berechneRente({ ...basis, bruttoMonat: 20000 });
-    // 240.000 € im Jahr, angerechnet werden nur 101.400 € – also 1,9521 Punkte je Jahr
-    expect(r.zukuenftigeEntgeltpunkte).toBe(40.9941);
+    // 240.000 € im Jahr, angerechnet werden nur 106.200 € – also 1,9868 Punkte je Jahr
+    expect(r.zukuenftigeEntgeltpunkte).toBe(41.7228);
     expect(r.ueberBeitragsbemessungsgrenze).toBe(true);
   });
 

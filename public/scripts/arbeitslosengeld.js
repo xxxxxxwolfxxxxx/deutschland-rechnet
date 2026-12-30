@@ -1,6 +1,6 @@
 // Arbeitslosengeld nach dem SGB III
 //
-// Rechtsstand: 2026-01-01
+// Rechtsstand: 2027-01-01
 // Primärquellen:
 // - § 147 SGB III  https://www.gesetze-im-internet.de/sgb_3/__147.html
 // - § 149 SGB III  https://www.gesetze-im-internet.de/sgb_3/__149.html
@@ -33,7 +33,7 @@ import { STEUERKLASSEN } from './lohnsteuer.js';
 import { BBG_RV_AV_MONAT } from './sozialversicherung.js';
 import { leistungsentgeltTag, TAGE_JE_MONAT, TAGE_JE_JAHR } from './leistungsentgelt.js';
 
-export const ALG_STAND = '2026-01-01';
+export const ALG_STAND = '2027-01-01';
 
 export { TAGE_JE_MONAT, TAGE_JE_JAHR };
 

@@ -1,19 +1,23 @@
 // Sozialversicherung – Beitragssätze und Rechengrößen
 //
-// Rechtsstand: 2026-01-01
+// Rechtsstand: 2027-01-01
 //
 // Primärquellen:
 // - Beitragsbemessungsgrenzen, Bezugsgröße, Versicherungspflichtgrenze:
-//   Sozialversicherungsrechengrößen-Verordnung 2026 (SVBezGrV 2026),
-//   https://www.gesetze-im-internet.de/svbezgrv_2026/
+//   Sozialversicherungsrechengrößen-Verordnung 2027 (SVBezGrV 2027), vom
+//   Bundesrat am 20.11.2026 gebilligt; Werte laut BMAS,
+//   https://www.bmas.de/DE/Service/Gesetze-und-Gesetzesvorhaben/sozialversicherungs-rechengroessenverordnung-2027.html
 // - Krankenversicherung: § 241 SGB V (14,6 %), § 243 SGB V (ermäßigt 14,0 %);
-//   durchschnittlicher Zusatzbeitragssatz 2,9 % nach Bekanntmachung des BMG
+//   durchschnittlicher Zusatzbeitragssatz 2027: 2,9 % (BMG, festgelegt am 30.10.2026,
+//   https://www.bundesgesundheitsministerium.de/presse/pressemitteilungen/zusatzbeitragssatz-gkv-2027-festgelegt)
 // - Pflegeversicherung: § 55 SGB XI i. V. m. der Beitragssatz-Anpassungs-
 //   verordnung (3,6 %), Zuschlag und Abschläge nach § 55 Abs. 3 SGB XI,
-//   Tragung nach § 58 SGB XI
-// - Rentenversicherung: § 158 SGB VI (18,6 %)
+//   Tragung nach § 58 SGB XI. Zuschlag für Kinderlose ab 1.1.2027 0,9 statt
+//   0,6 Prozentpunkte: Pflegeneuordnungsgesetz, Art. 1 Nr. 47 c, Art. 11 Abs. 1
+//   (Gesetzesbeschluss BR-Drs. 727/26, Bundesrat 18.12.2026)
+// - Rentenversicherung: 18,6 % (RVBeitrSBek 2027, BGBl. 2026 I Nr. 375)
 // - Arbeitslosenversicherung: § 341 Abs. 2 SGB III (2,6 %)
-// - Gesamtübersicht: GKV-Spitzenverband, Rechengrößen und Grenzwerte 2026
+// - Gesamtübersicht: BMAS, „Das ändert sich im neuen Jahr“ (21.12.2026)
 //
 // Dies ist die einzige Stelle mit diesen Zahlen. Vorher standen sie doppelt in
 // brutto-netto.js und steuerklassen.js – beide veraltet und untereinander
@@ -21,26 +25,26 @@
 
 import { pruefeBundesland } from './bundeslaender.js';
 
-export const SV_STAND = '2026-01-01';
+export const SV_STAND = '2027-01-01';
 
-/** Beitragsbemessungsgrenze Kranken- und Pflegeversicherung (§ 2 Abs. 2 SVBezGrV 2026). */
-export const BBG_KV_PV_MONAT = 5812.5;
-export const BBG_KV_PV_JAHR = 69750;
+/** Beitragsbemessungsgrenze Kranken- und Pflegeversicherung (SVBezGrV 2027). */
+export const BBG_KV_PV_MONAT = 6375;
+export const BBG_KV_PV_JAHR = 76500;
 
-/** Beitragsbemessungsgrenze allgemeine Renten- und Arbeitslosenversicherung (§ 4, § 5 SVBezGrV 2026). */
-export const BBG_RV_AV_MONAT = 8450;
-export const BBG_RV_AV_JAHR = 101400;
+/** Beitragsbemessungsgrenze allgemeine Renten- und Arbeitslosenversicherung (SVBezGrV 2027). */
+export const BBG_RV_AV_MONAT = 8850;
+export const BBG_RV_AV_JAHR = 106200;
 
-/** Jahresarbeitsentgeltgrenze, ab der Krankenversicherungsfreiheit eintritt (§ 2 Abs. 1 SVBezGrV 2026). */
-export const VERSICHERUNGSPFLICHTGRENZE_MONAT = 6450;
-export const VERSICHERUNGSPFLICHTGRENZE_JAHR = 77400;
+/** Jahresarbeitsentgeltgrenze nach § 6 Abs. 6 SGB V, ab der Krankenversicherungsfreiheit eintritt (SVBezGrV 2027). */
+export const VERSICHERUNGSPFLICHTGRENZE_MONAT = 7012.5;
+export const VERSICHERUNGSPFLICHTGRENZE_JAHR = 84150;
 
 export const BEITRAGSSAETZE = {
   krankenversicherungAllgemein: 0.146,
   krankenversicherungErmaessigt: 0.14,
   zusatzbeitragDurchschnitt: 0.029,
   pflegeversicherung: 0.036,
-  pflegeZuschlagKinderlose: 0.006,
+  pflegeZuschlagKinderlose: 0.009,
   pflegeAbschlagJeKind: 0.0025,
   rentenversicherung: 0.186,
   arbeitslosenversicherung: 0.026,

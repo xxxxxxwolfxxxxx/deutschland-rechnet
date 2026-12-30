@@ -23,11 +23,11 @@ const year = new Date().getFullYear();
   <CalculatorShell
     calculator={calc}
     intro="Die Gewerbesteuer ist eine kommunale Steuer auf gewerbliche Einkünfte, deren Höhe maßgeblich vom Hebesatz der jeweiligen Gemeinde abhängt. Einzelunternehmen und Personengesellschaften profitieren von einem Freibetrag von 24.500 €, während Kapitalgesellschaften (GmbH, AG) ab dem ersten Euro Gewerbeertrag steuerpflichtig sind. Dieser Rechner berechnet Ihre Gewerbesteuer in drei Schritten – Messbetrag, Hebesatz-Multiplikation und mögliche Anrechnung auf die Einkommensteuer – und zeigt die effektive Steuerbelastung Ihres Gewerbebetriebs."
-    sourceNote="Rechtsgrundlage: Gewerbesteuergesetz (GewStG). Der Freibetrag ergibt sich aus § 11 Abs. 1 Nr. 1 GewStG, die Abrundung des Gewerbeertrags auf volle 100 € und die Steuermesszahl von 3,5 % aus § 11 Abs. 1 und 2 GewStG, der Hebesatz aus § 16 GewStG (Mindesthebesatz 200 %, ab dem Erhebungszeitraum 2027 280 % nach § 36 Abs. 5b GewStG). Die Anrechnung auf die Einkommensteuer ist in § 35 EStG geregelt (Anrechnungsfaktor 4,0 seit 2020, bis 2019: 3,8); sie ist nach § 35 Abs. 1 Satz 5 EStG auf die tatsächlich zu zahlende Gewerbesteuer begrenzt."
-    explanation="Die Gewerbesteuer wird in drei Schritten berechnet: Im ersten Schritt wird der Gewerbeertrag ermittelt – das ist der Gewinn aus Gewerbebetrieb, korrigiert um Hinzurechnungen (§ 8 GewStG, z. B. ein Viertel der Zinsen und Finanzierungsanteile von Mieten und Leasingraten, soweit deren Summe 200.000 € übersteigt) und Kürzungen (§ 9 GewStG, z. B. die als Betriebsausgabe gebuchte Grundsteuer für den eigenen Betriebsgrundbesitz). Im zweiten Schritt wird nach Abzug des Freibetrags (24.500 € für Einzelunternehmen und Personengesellschaften, entfällt bei Kapitalgesellschaften) der Steuermessbetrag berechnet: steuerpflichtiger Ertrag × 3,5 % Steuermesszahl. Im dritten Schritt multipliziert die Gemeinde den Messbetrag mit ihrem individuellen Hebesatz – dieser beträgt mindestens 200 %, ab 2027 mindestens 280 % (§ 16 Abs. 4 Satz 2 GewStG), und reicht in großen Städten über 500 %. Einzelunternehmer und Personengesellschafter können gemäß § 35 EStG das 4,0-Fache des Gewerbesteuermessbetrags auf ihre Einkommensteuer anrechnen, was bei Hebesätzen bis etwa 400 % zu einer weitgehenden Neutralisierung der Gewerbesteuer führt."
+    sourceNote="Rechtsgrundlage: Gewerbesteuergesetz (GewStG). Der Freibetrag ergibt sich aus § 11 Abs. 1 Nr. 1 GewStG, die Abrundung des Gewerbeertrags auf volle 100 € und die Steuermesszahl von 3,5 % aus § 11 Abs. 1 und 2 GewStG, der Hebesatz aus § 16 GewStG (Mindesthebesatz seit dem Erhebungszeitraum 2027 280 % nach § 36 Abs. 5b GewStG, bis 2026 200 %). Die Anrechnung auf die Einkommensteuer ist in § 35 EStG geregelt (Anrechnungsfaktor 4,0 seit 2020, bis 2019: 3,8); sie ist nach § 35 Abs. 1 Satz 5 EStG auf die tatsächlich zu zahlende Gewerbesteuer begrenzt."
+    explanation="Die Gewerbesteuer wird in drei Schritten berechnet: Im ersten Schritt wird der Gewerbeertrag ermittelt – das ist der Gewinn aus Gewerbebetrieb, korrigiert um Hinzurechnungen (§ 8 GewStG, z. B. ein Viertel der Zinsen und Finanzierungsanteile von Mieten und Leasingraten, soweit deren Summe 200.000 € übersteigt) und Kürzungen (§ 9 GewStG, z. B. die als Betriebsausgabe gebuchte Grundsteuer für den eigenen Betriebsgrundbesitz). Im zweiten Schritt wird nach Abzug des Freibetrags (24.500 € für Einzelunternehmen und Personengesellschaften, entfällt bei Kapitalgesellschaften) der Steuermessbetrag berechnet: steuerpflichtiger Ertrag × 3,5 % Steuermesszahl. Im dritten Schritt multipliziert die Gemeinde den Messbetrag mit ihrem individuellen Hebesatz – dieser beträgt seit 2027 mindestens 280 %, bis 2026 waren es 200 % (§ 16 Abs. 4 Satz 2 GewStG), und reicht in großen Städten über 500 %. Einzelunternehmer und Personengesellschafter können gemäß § 35 EStG das 4,0-Fache des Gewerbesteuermessbetrags auf ihre Einkommensteuer anrechnen, was bei Hebesätzen bis etwa 400 % zu einer weitgehenden Neutralisierung der Gewerbesteuer führt."
     faqs={[
       { q: "Wer muss Gewerbesteuer zahlen?", a: "Jeder stehende Gewerbebetrieb im Inland (§ 2 Abs. 1 GewStG). Freiberufler nach § 18 EStG – etwa Ärzte, Anwälte, Architekten – unterhalten keinen Gewerbebetrieb und fallen nicht darunter. Für Einzelunternehmen und Personengesellschaften bleiben die ersten 24.500 € Gewerbeertrag durch den Freibetrag steuerfrei; Kapitalgesellschaften haben ihn nicht." },
-      { q: "Was ist der Hebesatz?", a: "Der Hebesatz ist ein Multiplikator, den jede Gemeinde selbst festlegt; er darf 200 % nicht unterschreiten, ab dem Erhebungszeitraum 2027 nicht 280 % (§ 16 Abs. 4 Satz 2, § 36 Abs. 5b GewStG). Angewendet wird er auf den Messbetrag, der 3,5 % des steuerpflichtigen Gewerbeertrags beträgt. Beispiel: Messbetrag 3.500 € × Hebesatz 410 % = 14.350 € Gewerbesteuer. Großstädte haben in der Regel höhere Hebesätze als kleine Gemeinden." },
+      { q: "Was ist der Hebesatz?", a: "Der Hebesatz ist ein Multiplikator, den jede Gemeinde selbst festlegt; er darf seit dem Erhebungszeitraum 2027 280 % nicht unterschreiten, bis 2026 lag die Untergrenze bei 200 % (§ 16 Abs. 4 Satz 2, § 36 Abs. 5b GewStG). Angewendet wird er auf den Messbetrag, der 3,5 % des steuerpflichtigen Gewerbeertrags beträgt. Beispiel: Messbetrag 3.500 € × Hebesatz 410 % = 14.350 € Gewerbesteuer. Großstädte haben in der Regel höhere Hebesätze als kleine Gemeinden." },
       { q: "Wie unterscheiden sich Einzelunternehmen und GmbH?", a: "Einzelunternehmen & Personengesellschaften: Freibetrag 24.500 €, Anrechnung auf Einkommensteuer möglich. GmbH: Kein Freibetrag, Gewerbesteuer nicht auf ESt anrechenbar. Dafür: Die GmbH zahlt auf einbehaltene Gewinne 15 % Körperschaftsteuer (§ 23 Abs. 1 KStG) zuzüglich 5,5 % Solidaritätszuschlag, zusammen 15,825 %; die Gewerbesteuer kommt daneben hinzu. Beim Einzelunternehmer greift der Einkommensteuertarif bis 45 %, dafür aber die Anrechnung nach § 35 EStG." },
       { q: "Kann ich Gewerbesteuer sparen?", a: "Für Einzelunternehmer und Personengesellschafter weniger, als es scheint: Bis zu einem Hebesatz von 400 % deckt die Anrechnung nach § 35 EStG die Gewerbesteuer vollständig ab. Ein niedrigerer Hebesatz senkt dann zwar die Gewerbesteuer, im selben Zug aber die Anrechnung – unterm Strich ändert sich nichts. Spürbar wird der Hebesatz erst oberhalb von 400 %, und für Kapitalgesellschaften, die gar nicht anrechnen können." },
       { q: "Ist Gewerbesteuer auf Einkommensteuer anrechenbar?", a: "Ja! Einzelunternehmen und Personengesellschaften können gemäß § 35 EStG das 4,0-Fache des Gewerbesteuermessbetrags auf die Einkommensteuer anrechnen (max. die tatsächliche ESt-Schuld). Bei Hebesätzen bis ca. 400 % wird die Gewerbesteuer dadurch nahezu vollständig kompensiert. GmbHs können nicht anrechnen, da sie Körperschaftsteuer statt Einkommensteuer zahlen." },
@@ -42,7 +42,7 @@ const year = new Date().getFullYear();
         </div>
         <div class="calc-group">
           <label for="hebesatz">Hebesatz (%)</label>
-          <input type="number" id="hebesatz" min="200" max="900" value="410" step="10" />
+          <input type="number" id="hebesatz" min="280" max="900" value="410" step="10" />
         </div>
         <div class="calc-group">
           <label for="rechtsform">Rechtsform</label>
@@ -78,7 +78,7 @@ const year = new Date().getFullYear();
   <li><strong>Gewerbeertrag:</strong> Ihr jährlicher Gewinn (Einnahmen minus Betriebsausgaben)</li>
   <li><strong>Freibetrag:</strong> Erste 24.500€ sind steuerfrei (nur Einzelunternehmen &amp; Personengesellschaften, nicht GmbH)</li>
   <li><strong>Messbetrag:</strong> Steuerpflichtiger Ertrag × 3,5% = Messbetrag</li>
-  <li><strong>Hebesatz:</strong> Jede Gemeinde multipliziert mit ihrem eigenen Hebesatz, mindestens 200 %, ab 2027 mindestens 280 % (§ 16 Abs. 4 Satz 2 GewStG)</li>
+  <li><strong>Hebesatz:</strong> Jede Gemeinde multipliziert mit ihrem eigenen Hebesatz, seit 2027 mindestens 280 %, bis 2026 200 % (§ 16 Abs. 4 Satz 2 GewStG)</li>
   <li><strong>Gewerbesteuer:</strong> Messbetrag × Hebesatz</li>
 </ol>
 
@@ -93,7 +93,7 @@ Beispiel: 100.000€ Gewinn, Hebesatz 400%. Nach Freibetrag: 75.500€ × 3,5% =
 </Layout>
 
 <script type="module">
-const { berechneGewerbesteuer, NEUTRALER_HEBESATZ } =
+const { berechneGewerbesteuer, NEUTRALER_HEBESATZ, MINDESTHEBESATZ } =
   await import(window.__base + 'scripts/gewerbesteuer.js');
 
 const eur = (n) =>
@@ -164,7 +164,7 @@ function zeigeHebesatzVerlauf() {
   let hier;
   try { hier = berechneGewerbesteuer({ gewerbeertrag, hebesatz, rechtsform }); }
   catch (e) { return; }
-  const reihe = D.reihe(200, 600, 10, (h) => {
+  const reihe = D.reihe(MINDESTHEBESATZ, 600, 10, (h) => {
     const r = berechneGewerbesteuer({ gewerbeertrag, hebesatz: h, rechtsform });
     return { y: r.gewerbesteuer, rest: r.restbelastung };
   });
@@ -176,7 +176,7 @@ function zeigeHebesatzVerlauf() {
       { punkte: reihe.map((p) => ({ x: p.x, y: p.y })), farbe: '#999', gestrichelt: true },
       { punkte: reihe.map((p) => ({ x: p.x, y: p.rest })), farbe: '#c8102e' },
     ],
-    marker: { x: Math.min(600, Math.max(200, hebesatz)), y: hier.restbelastung },
+    marker: { x: Math.min(600, Math.max(MINDESTHEBESATZ, hebesatz)), y: hier.restbelastung },
     xFormat: (n) => n.toLocaleString('de-DE') + ' %', yFormat: eur0,
   });
   D.zeichneLegende(document.getElementById('gw-legende'), [

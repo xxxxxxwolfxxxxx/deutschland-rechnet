@@ -4,7 +4,7 @@ import { berechneNettoGehalt } from '../../../public/scripts/brutto-netto.js';
 import { jahreslohnsteuer, solidaritaetszuschlagJahr } from '../../../public/scripts/lohnsteuer.js';
 import {
   BBG_KV_PV_MONAT, BBG_KV_PV_JAHR, BBG_RV_AV_MONAT, BBG_RV_AV_JAHR,
-  BEITRAGSSAETZE, pflegeArbeitnehmerSatz, krankenkasseArbeitnehmerSatz,
+  BEITRAGSSAETZE, pflegeArbeitnehmerSatz, krankenkasseArbeitnehmerSatz, SV_STAND,
 } from '../../../public/scripts/sozialversicherung.js';
 
 // Alle Zahlen dieses Artikels laufen durch dieselben Module, die auch der
@@ -54,6 +54,9 @@ const marginalSteuer = (von: number, bis: number) => ((steuerJahr(bis) - steuerJ
 
 const grenze1 = BBG_KV_PV_MONAT; // Kranken- und Pflegeversicherung
 const grenze2 = BBG_RV_AV_MONAT; // Renten- und Arbeitslosenversicherung
+// Nachkommastellen nur, wenn die Grenze keine runde Zahl ist (2026 waren es 5.812,50 €).
+const dG1 = grenze1 % 1 === 0 ? 0 : 2;
+const svJahr = SV_STAND.slice(0, 4);
 const fenster = 100;
 
 // Vier 100-Euro-Fenster, je eines unmittelbar vor und nach jeder Grenze.
@@ -83,7 +86,7 @@ const svOben = 0;                                   // oberhalb beider Grenzen
 // dem Gesamtbild.
 const zonenRoh = [
   { von: 4000, bis: 5000, label: '4.000 – 5.000' },
-  { von: 6000, bis: 7000, label: '6.000 – 7.000' },
+  { von: 5000, bis: 6000, label: '5.000 – 6.000' },
   { von: 7000, bis: 8000, label: '7.000 – 8.000' },
   { von: grenze2, bis: 10000, label: `${eurZahl(grenze2, 0)} – 10.000` },
   { von: 10000, bis: 15000, label: '10.000 – 15.000' },
@@ -100,11 +103,23 @@ const netto15000 = netto(15000);
 // Beispiel einer Gehaltserhöhung, die die erste Grenze überspannt: 400 Euro
 // mehr brutto, beginnend deutlich unterhalb und endend deutlich oberhalb von
 // grenze1, damit das Beispiel nicht zufällig genau auf der Grenze landet.
-const beispielVorher = 5700;
-const beispielNachher = 6100;
+const beispielVorher = 6200;
+const beispielNachher = 6600;
 const beispielNettoVorher = netto(beispielVorher);
 const beispielNettoNachher = netto(beispielNachher);
 const beispielAnteil = ((beispielNettoNachher - beispielNettoVorher) / (beispielNachher - beispielVorher)) * 100;
+
+// --- Selbstprüfung 0: Das Beispiel muss die erste Grenze tatsächlich
+// überspannen und die Zonen der Übersichtstabelle dürfen keine Grenze
+// einschließen – sonst stimmen Beispieltext und Tabellenaussage nicht.
+if (!(beispielVorher < grenze1 && beispielNachher > grenze1)) {
+  throw new Error('Brutto-Netto-Artikel: Das Gehaltsbeispiel überspannt die erste Grenze nicht.');
+}
+for (const z of zonenRoh) {
+  if ((z.von < grenze1 && z.bis > grenze1) || (z.von < grenze2 && z.bis > grenze2)) {
+    throw new Error(`Brutto-Netto-Artikel: Die Zone ${z.label} schließt eine Beitragsbemessungsgrenze ein.`);
+  }
+}
 
 // --- Selbstprüfung 1: An der ersten Grenze springt die Nettoquote spürbar
 // nach oben, nicht nur im Rahmen der Rundung.
@@ -152,8 +167,8 @@ for (const [s, sv, n] of summenpruefung) {
 
 const quellen = [
   {
-    titel: 'Sozialversicherungsrechengrößen-Verordnung 2026 (SVBezGrV 2026) – Beitragsbemessungsgrenzen',
-    url: 'https://www.gesetze-im-internet.de/svbezgrv_2026/',
+    titel: 'BMAS – Sozialversicherungs-Rechengrößenverordnung 2027 (Beitragsbemessungsgrenzen)',
+    url: 'https://www.bmas.de/DE/Service/Gesetze-und-Gesetzesvorhaben/sozialversicherungs-rechengroessenverordnung-2027.html',
   },
   { titel: '§ 249 SGB V – Tragung der Krankenversicherungsbeiträge', url: 'https://www.gesetze-im-internet.de/sgb_5/__249.html' },
   { titel: '§ 158 SGB VI – Beitragssatz der Rentenversicherung', url: 'https://www.gesetze-im-internet.de/sgb_6/__158.html' },
@@ -164,8 +179,8 @@ const quellen = [
 ];
 ---
 <RechnerArtikel
-  titel={`Ab ${eur(grenze1, 2)} brutto bleibt vom nächsten Euro plötzlich mehr netto übrig – nicht weniger`}
-  lead={`Unmittelbar unterhalb von ${eur(grenze1, 2)} Bruttogehalt im Monat bleiben von einem zusätzlichen Euro ${proz(nettoVor1)} netto übrig, unmittelbar darüber ${proz(nettoNach1)} – ein Sprung um ${proz(nettoNach1 - nettoVor1)}-Punkte, obwohl der Steuersatz in genau diesem Fenster gleichzeitig von ${proz(steuerVor1)} auf ${proz(steuerNach1)} steigt. Bei ${eur(grenze2, 0)} wiederholt sich das Muster: von ${proz(nettoVor2)} auf ${proz(nettoNach2)}. Der Grund liegt nicht bei der Steuer, sondern dabei, dass die Sozialversicherung in zwei Stufen aufhört, mitzuwachsen.`}
+  titel={`Ab ${eur(grenze1, dG1)} brutto bleibt vom nächsten Euro plötzlich mehr netto übrig – nicht weniger`}
+  lead={`Unmittelbar unterhalb von ${eur(grenze1, dG1)} Bruttogehalt im Monat bleiben von einem zusätzlichen Euro ${proz(nettoVor1)} netto übrig, unmittelbar darüber ${proz(nettoNach1)} – ein Sprung um ${proz(nettoNach1 - nettoVor1)}-Punkte, obwohl der Steuersatz in genau diesem Fenster gleichzeitig von ${proz(steuerVor1)} auf ${proz(steuerNach1)} steigt. Bei ${eur(grenze2, 0)} wiederholt sich das Muster: von ${proz(nettoVor2)} auf ${proz(nettoNach2)}. Der Grund liegt nicht bei der Steuer, sondern dabei, dass die Sozialversicherung in zwei Stufen aufhört, mitzuwachsen.`}
   datum="2026-09-28"
   quellen={quellen}
 >
@@ -177,17 +192,17 @@ const quellen = [
     die hier interessiert – wie viel von einem zusätzlichen Euro Gehalt
     ankommt, nicht wie viel vom ganzen Gehalt –, muss man den Rechner zweimal
     aufrufen und die Differenz bilden. Bei {eur(4000, 0)} brutto zeigt er{' '}
-    {eur(netto4000)} netto, bei {eur(grenze1, 2)} brutto {eur(netto5812)}. Auf den
+    {eur(netto4000)} netto, bei {eur(grenze1, dG1)} brutto {eur(netto5812)}. Auf den
     ersten Blick sieht das nach einer stetigen Kurve aus. Sie ist es nicht: An
     zwei ganz bestimmten Bruttobeträgen knickt sie ab – und zwar nach oben, in
     Richtung eines höheren Netto-Anteils, nicht nach unten.
   </p>
 
-  <h3>Die erste Grenze: {eur(grenze1, 2)} Euro</h3>
+  <h3>Die erste Grenze: {eur(grenze1, dG1)}</h3>
   <p>
-    {eur(grenze1, 2)} im Monat ist die <strong>Beitragsbemessungsgrenze der
-    Kranken- und Pflegeversicherung</strong> für 2026 (§ 2 Abs. 2 SVBezGrV
-    2026). Bis zu diesem Betrag wachsen die Beiträge zur Kranken- und
+    {eur(grenze1, dG1)} im Monat ist die <strong>Beitragsbemessungsgrenze der
+    Kranken- und Pflegeversicherung</strong> für {svJahr}
+    (Sozialversicherungsrechengrößen-Verordnung {svJahr}). Bis zu diesem Betrag wachsen die Beiträge zur Kranken- und
     Pflegeversicherung linear mit dem Bruttogehalt. Jeder zusätzliche Euro
     unterhalb dieser Grenze wird also mit allen vier
     Sozialversicherungszweigen belastet: Kranken-, Pflege-, Renten- und
@@ -210,13 +225,13 @@ const quellen = [
     </thead>
     <tbody>
       <tr>
-        <th scope="row">{eur(grenze1 - fenster, 2)} – {eur(grenze1, 2)}</th>
+        <th scope="row">{eur(grenze1 - fenster, dG1)} – {eur(grenze1, dG1)}</th>
         <td class="num">{proz(steuerVor1)}</td>
         <td class="num">{proz(svUnten)}</td>
         <td class="num">{proz(nettoVor1)}</td>
       </tr>
       <tr>
-        <th scope="row">{eur(grenze1, 2)} – {eur(grenze1 + fenster, 2)}</th>
+        <th scope="row">{eur(grenze1, dG1)} – {eur(grenze1 + fenster, dG1)}</th>
         <td class="num">{proz(steuerNach1)}</td>
         <td class="num">{proz(svMitte)}</td>
         <td class="num">{proz(nettoNach1)}</td>
@@ -232,11 +247,11 @@ const quellen = [
     prüft die Selbstprüfung im Quellcode dieses Artikels.
   </p>
 
-  <h3>Die zweite Grenze: {eur(grenze2, 0)} Euro</h3>
+  <h3>Die zweite Grenze: {eur(grenze2, 0)}</h3>
   <p>
     {eur(grenze2, 0)} im Monat ist die{' '}
     <strong>Beitragsbemessungsgrenze der Renten- und
-    Arbeitslosenversicherung</strong> (§ 4, § 5 SVBezGrV 2026) – deutlich höher
+    Arbeitslosenversicherung</strong> (Sozialversicherungsrechengrößen-Verordnung {svJahr}, § 341 Abs. 4 SGB III) – deutlich höher
     als die erste Grenze, weil Renten- und Arbeitslosenversicherung eine
     eigene, großzügigere Bemessungsgrenze haben. Oberhalb dieses Betrags
     wächst gar kein Sozialversicherungsbeitrag mehr mit dem Bruttogehalt: Die
@@ -265,8 +280,9 @@ const quellen = [
   </table>
   <p>
     Auch hier steigt der Steueranteil weiter an – von {proz(steuerVor2)} auf{' '}
-    {proz(steuerNach2)} –, weil die Lohnsteuer progressiv bleibt, während die
-    Sozialversicherung schon am Anschlag ist. Trotzdem bleibt unter dem Strich
+    {proz(steuerNach2)} –, weil oberhalb der Grenze auch die Vorsorgepauschale
+    nicht mehr mitwächst, die beim Lohnsteuerabzug das zu versteuernde
+    Einkommen mindert. Trotzdem bleibt unter dem Strich
     mehr vom zusätzlichen Euro übrig, weil die wegfallende
     Sozialversicherungslast ({proz(svMitte)}) größer ist als der zusätzliche
     Steueranteil.
@@ -277,7 +293,9 @@ const quellen = [
     Man könnte erwarten, dass ein progressiver Steuertarif solche Sprünge
     glättet: Wer mehr verdient, zahlt schließlich einen höheren Steuersatz.
     Genau das passiert auch – der Grenzsteuersatz aus Lohnsteuer und
-    Solidaritätszuschlag steigt an beiden Grenzen tatsächlich an, nicht ab.
+    Solidaritätszuschlag steigt an beiden Grenzen tatsächlich an, nicht ab –
+    vor allem, weil die Vorsorgepauschale an den Grenzen ebenfalls gedeckelt
+    ist.
     Nur reicht dieser Anstieg nicht annähernd aus, um den Wegfall der
     Sozialversicherungsbeiträge aufzuwiegen: An der ersten Grenze steht einem
     Rückgang der Sozialversicherungslast um {proz(svUnten - svMitte)}-Punkte ein
@@ -326,13 +344,13 @@ const quellen = [
     {eur(beispielNachher, 0)} Euro brutto im Monat steigt – eine Erhöhung um{' '}
     {eur(beispielNachher - beispielVorher, 0)} Euro, die deutlich unterhalb
     beginnt und deutlich oberhalb der ersten Grenze endet –, bekommt nach
-    diesem Modell {eur(beispielNettoVorher)} statt {eur(beispielNettoNachher)}{' '}
+    diesem Modell {eur(beispielNettoNachher)} statt {eur(beispielNettoVorher)}{' '}
     netto, also {eur(beispielNettoNachher - beispielNettoVorher)} mehr im
     Monat. Das sind {proz(beispielAnteil)} der Bruttoerhöhung – mehr, als die
     Faustregel „ungefähr die Hälfte bleibt netto" vermuten lässt, und mehr, als
     dieselbe Erhöhung eine Gehaltsstufe tiefer bringen würde. Der Grund ist
     derselbe wie oben: Ein Teil dieser {eur(beispielNachher - beispielVorher, 0)}{' '}
-    Euro fällt in den Bereich unterhalb von {eur(grenze1, 2)}, ein anderer Teil
+    Euro fällt in den Bereich unterhalb von {eur(grenze1, dG1)}, ein anderer Teil
     in den Bereich darüber, und im zweiten Teil greift die volle
     Sozialversicherung nicht mehr.
   </p>
@@ -342,7 +360,7 @@ const quellen = [
     Der Rechner oben zeigt nur den Arbeitnehmeranteil, weil nur der das
     Nettogehalt bestimmt. Die beiden Beitragsbemessungsgrenzen wirken aber
     ebenso auf den Arbeitgeberanteil: Auch die Lohnnebenkosten für Kranken-
-    und Pflegeversicherung wachsen oberhalb von {eur(grenze1, 2)} nicht mehr
+    und Pflegeversicherung wachsen oberhalb von {eur(grenze1, dG1)} nicht mehr
     mit, und auch der Arbeitgeberanteil zur Renten- und
     Arbeitslosenversicherung ist oberhalb von {eur(grenze2, 0)} gedeckelt – an
     denselben beiden Bruttobeträgen, mit denselben zwei Stufen, nur auf der
@@ -356,7 +374,7 @@ const quellen = [
 
   <h3>Was diese Rechnung voraussetzt</h3>
   <p>
-    Die beiden Beitragsbemessungsgrenzen selbst – {eur(grenze1, 2)} und{' '}
+    Die beiden Beitragsbemessungsgrenzen selbst – {eur(grenze1, dG1)} und{' '}
     {eur(grenze2, 0)} im Monat – gelten unabhängig von Steuerklasse,
     Kirchensteuer oder Kinderzahl; sie sind bundeseinheitliche Rechengrößen
     der Sozialversicherungsrechengrößen-Verordnung. Die genaue Höhe der Sprünge
@@ -367,8 +385,8 @@ const quellen = [
     Pflegeversicherungssatz. Keiner dieser Faktoren verschiebt jedoch die
     Position der beiden Grenzen selbst oder kehrt die Richtung der Sprünge um.
     Nicht eingerechnet sind außerdem individuelle Freibeträge nach § 39a EStG,
-    private Kranken- und Pflegeversicherung sowie der Übergangsbereich der
-    Gleitzone nach § 20 Abs. 2 SGB IV, der bei sehr viel niedrigeren Einkommen
+    private Kranken- und Pflegeversicherung sowie der Übergangsbereich nach
+    § 20 Abs. 2 SGB IV, der bei sehr viel niedrigeren Einkommen
     einen eigenen, gegenläufigen Effekt hat.
   </p>
 </RechnerArtikel>

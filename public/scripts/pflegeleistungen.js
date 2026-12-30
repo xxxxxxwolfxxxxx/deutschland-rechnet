@@ -1,10 +1,19 @@
 // Pflegeversicherung – Leistungsbeträge und Eigenanteile im Heim
 //
-// Rechtsstand der Leistungsbeträge: 2025-01-01. Sie wurden zuletzt durch die
-// Bekanntmachung vom 14.11.2024 (BAnz AT 12.12.2024 B7) nach § 30 Abs. 1 SGB XI
-// angehoben und gelten unverändert fort.
+// Rechtsstand der Leistungsbeträge: 2027-01-01. Pflegegeld, Sachleistung und
+// vollstationäre Leistung sind die Beträge der Bekanntmachung vom 14.11.2024
+// (BAnz AT 12.12.2024 B7) nach § 30 Abs. 1 SGB XI; sie gelten 2027 unverändert.
+// Das Pflegeneuordnungsgesetz (Bundestag 11.12.2026, Bundesrat 18.12.2026,
+// in Kraft 01.01.2027; Beschlussempfehlung BT-Drs. 21/9687,
+// https://dserver.bundestag.de/btd/21/096/2109687.pdf) ändert zum 01.01.2027:
+// - § 45b Abs. 1: Entlastungsbetrag bis 393 € je Kalendervierteljahr, nur
+//   noch Pflegegrad 2 bis 5; wer am 31.12.2026 Pflegegrad 1 hatte, kann ihn
+//   bis 30.06.2028 weiter nutzen (§ 144 Abs. 8).
+// - § 43 Abs. 3 (Zuschuss 131 € im Heim für Pflegegrad 1) entfällt; nur wer ihn
+//   2026 bezogen hat, erhält ihn weiter (§ 144 Abs. 7).
+// Das Pflegegeld steigt erst zum 01.01.2028 um 9 € (Art. 2 Nr. 6a).
 //
-// Primärquellen, abgerufen am 15.08.2026:
+// Primärquellen, abgerufen am 15.08.2026 (Fassung bis 31.12.2026):
 // - Pflegegeld: § 37 Abs. 1 Satz 3 SGB XI
 //   https://www.gesetze-im-internet.de/sgb_11/__37.html
 // - Pflegesachleistung: § 36 Abs. 3 SGB XI
@@ -20,7 +29,7 @@
 
 import { pruefeBundesland } from './bundeslaender.js';
 
-export const PFLEGELEISTUNGEN_STAND = '2025-01-01';
+export const PFLEGELEISTUNGEN_STAND = '2027-01-01';
 
 /**
  * Pflegegeld für selbst beschaffte Pflegehilfen, monatlich (§ 37 Abs. 1 Satz 3).
@@ -52,15 +61,18 @@ export const VOLLSTATIONAER = {
 };
 
 /**
- * Zuschuss für Pflegegrad 1 bei vollstationärer Pflege (§ 43 Abs. 3).
+ * Zuschuss für Pflegegrad 1 bei vollstationärer Pflege (§ 43 Abs. 3 a. F.).
  *
- * Betragsgleich mit dem Entlastungsbetrag, aber eine eigene Leistung mit
- * eigener Anspruchsgrundlage.
+ * Seit 01.01.2027 gestrichen; nur noch Bestandsschutz für Bewohner, die ihn
+ * 2026 bezogen haben (§ 144 Abs. 7 SGB XI n. F.). Neufälle erhalten nichts.
  */
 export const VOLLSTATIONAER_ZUSCHUSS_GRAD1 = 131;
 
-/** Entlastungsbetrag bei häuslicher Pflege, monatlich, alle Pflegegrade (§ 45b Abs. 1 Satz 1). */
-export const ENTLASTUNGSBETRAG = 131;
+/** Entlastungsbetrag bei häuslicher Pflege je Kalendervierteljahr, Pflegegrad 2 bis 5 (§ 45b Abs. 1 Satz 1 n. F.). */
+export const ENTLASTUNGSBETRAG_QUARTAL = 393;
+
+/** Derselbe Entlastungsbetrag auf den Monat umgerechnet. */
+export const ENTLASTUNGSBETRAG = ENTLASTUNGSBETRAG_QUARTAL / 3;
 
 /**
  * Leistungszuschlag auf den Eigenanteil an den pflegebedingten Aufwendungen
@@ -162,10 +174,10 @@ export function berechneHeimEigenanteil({ land = BUND, monateImHeim = 0 } = {}) 
  * Monatliche Leistung der Pflegekasse bei vollstationärer Pflege.
  *
  * @param {number} pflegegrad 1 bis 5
- * @returns {number} Betrag in Euro; Pflegegrad 1 erhält nur den Zuschuss nach § 43 Abs. 3
+ * @returns {number} Betrag in Euro; Pflegegrad 1 erhält seit 2027 nichts mehr
+ *   (Bestandsfälle aus 2026: VOLLSTATIONAER_ZUSCHUSS_GRAD1)
  */
 export function stationaereLeistung(pflegegrad) {
-  if (pflegegrad === 1) return VOLLSTATIONAER_ZUSCHUSS_GRAD1;
   return VOLLSTATIONAER[pflegegrad] ?? 0;
 }
 

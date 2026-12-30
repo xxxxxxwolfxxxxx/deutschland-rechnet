@@ -1,6 +1,6 @@
 // Kirchensteuer-Rechner
 //
-// Rechtsstand: 2026-01-01
+// Rechtsstand: 2027-01-01
 // Rechtsgrundlage: § 51a EStG (Bemessungsgrundlage), Kirchensteuergesetze der
 // Länder und Kirchensteuerbeschlüsse der Landeskirchen und (Erz-)Bistümer.
 //
@@ -16,7 +16,7 @@
 
 import { BUNDESLAENDER } from './bundeslaender.js';
 
-export const KIRCHENSTEUER_STAND = '2026-01-01';
+export const KIRCHENSTEUER_STAND = '2027-01-01';
 
 /**
  * Kirchensteuersatz je Bundesland als Zuschlag auf die Lohn-/Einkommensteuer.

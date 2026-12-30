@@ -1,7 +1,7 @@
 // Einkommensteuer-Rechner: tarifliche und festzusetzende Einkommensteuer,
 // Solidaritätszuschlag und Kirchensteuer aus dem Einkommen.
 //
-// Rechtsstand: Veranlagungszeitraum 2026, Wortlaut abgerufen am 16.09.2026
+// Rechtsstand: Veranlagungszeitraum 2027 (Tarif wie 2026), Wortlaut abgerufen am 16.09.2026
 // auf gesetze-im-internet.de:
 //   § 32a Abs. 1, 5, 6 EStG – Grund- und Splittingtarif (einkommensteuer.js)
 //   § 2 Abs. 5 EStG        – zu versteuerndes Einkommen = Einkommen, vermindert

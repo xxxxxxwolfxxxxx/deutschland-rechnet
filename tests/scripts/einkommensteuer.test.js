@@ -101,4 +101,11 @@ describe('Robustheit', () => {
   it('gibt den Rechtsstand als Datum an', () => {
     expect(TARIF_STAND).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
+
+  it('gilt für 2027 mit dem seit 2026 unveränderten Tarif', () => {
+    // § 32a Abs. 1 EStG kennt für 2027 keine eigene Stufe; das
+    // Einkommensteuerreformgesetz 2027 ist noch nicht verabschiedet.
+    expect(TARIF_STAND).toBe('2027-01-01');
+    expect(GRUNDFREIBETRAG).toBe(12348);
+  });
 });

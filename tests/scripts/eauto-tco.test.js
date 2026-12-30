@@ -61,7 +61,18 @@ describe('vergleicheTco', () => {
       b: ausAdac(corsaElektro, ADAC_STROMPREIS),
     });
     expect(v.differenz).toBeLessThan(0);
-    expect(v.differenz).toBeCloseTo(-(682 - 631) * 60, 0);
+    // ADAC Autokostenübersicht Herbst/Winter 2026: Corsa Electric (50 kWh)
+    // Edition 688 €, Corsa 1.2 DI Turbo Edition 649 € Gesamtkosten im Monat.
+    expect(v.differenz).toBeCloseTo(-(688 - 649) * 60, 0);
+  });
+
+  it('übernimmt die Monatswerte der ADAC-Ausgabe Herbst/Winter 2026 unverändert', () => {
+    expect([corsaBenzin.grundpreis, corsaBenzin.fix, corsaBenzin.werkstatt, corsaBenzin.betrieb, corsaBenzin.wertverlust, corsaBenzin.gesamt])
+      .toEqual([23_340, 139, 77, 164, 269, 649]);
+    expect([corsaElektro.grundpreis, corsaElektro.fix, corsaElektro.werkstatt, corsaElektro.betrieb, corsaElektro.wertverlust, corsaElektro.gesamt])
+      .toEqual([30_440, 127, 64, 107, 390, 688]);
+    expect(BENZINPREIS).toBe(2.23);
+    expect(ADAC_STROMPREIS).toBe(0.44);
   });
 
   it('nennt die Ausgleichsdauer nur, wenn b laufend günstiger und im Wertverlust teurer ist', () => {

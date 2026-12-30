@@ -7,19 +7,19 @@ const base = import.meta.env.BASE_URL;
 // Marktdaten sind keine Rechtsgrößen: Sie stehen hier als datierte, belegte
 // Annahme mit Fundstelle, nicht als scheinbare Tatsache im Fließtext.
 //
-// Quelle: ADAC Autokostenübersicht Frühjahr/Sommer 2026 (Stand 04/2026),
+// Quelle: ADAC Autokostenübersicht Herbst/Winter 2026 (Stand 10/2026),
 // https://assets.adac.de/Autodatenbank/Autokosten/autokostenuebersicht.pdf
 // Methodik: https://assets.adac.de/Autodatenbank/Autokosten/autokosten_grundlagen.pdf
 //
 // Standardannahmen des ADAC: 60 Monate Haltedauer, 15.000 km im Jahr, also
 // 75.000 km gesamt. Alle Beträge sind Euro je MONAT, die letzte Spalte Cent
 // je Kilometer. Finanzierungszinsen sind darin ausdrücklich NICHT enthalten.
-const ADAC_STAND = 'Frühjahr/Sommer 2026';
+const ADAC_STAND = 'Herbst/Winter 2026';
 const ADAC_HALTEDAUER_MONATE = 60;
 const ADAC_KM_PRO_JAHR = 15_000;
 
 // Kraftstoffpreise derselben Erhebung, Dreimonatsdurchschnitt.
-const ADAC_PREISE = { super: 1.92, diesel: 1.92, strom: 0.44 };
+const ADAC_PREISE = { super: 2.23, diesel: 2.31, strom: 0.44 };
 
 type Modell = {
   name: string;
@@ -34,12 +34,22 @@ type Modell = {
 };
 
 const modelle: Modell[] = [
-  { name: 'Dacia Sandero SCe 65 Essential', klasse: 'Kleinwagen', grundpreis: 12_790, fix: 135, werkstatt: 51, betrieb: 152, wertverlust: 147, gesamt: 485, centProKm: 38.8 },
-  { name: 'Opel Corsa 1.2 DI Turbo Edition', klasse: 'Kleinwagen', grundpreis: 22_890, fix: 147, werkstatt: 76, betrieb: 144, wertverlust: 264, gesamt: 632, centProKm: 50.6 },
-  { name: 'VW Golf 1.5 TSI', klasse: 'Kompaktklasse', grundpreis: 29_395, fix: 116, werkstatt: 65, betrieb: 153, wertverlust: 340, gesamt: 674, centProKm: 54.0 },
-  { name: 'Opel Corsa Electric (50 kWh)', klasse: 'Kleinwagen, elektrisch', grundpreis: 29_990, fix: 127, werkstatt: 64, betrieb: 107, wertverlust: 384, gesamt: 682, centProKm: 54.6 },
-  { name: 'Alfa Romeo Giulia 2.2 Diesel Sprint Q4', klasse: 'Mittelklasse', grundpreis: 56_000, fix: 225, werkstatt: 109, betrieb: 160, wertverlust: 654, gesamt: 1148, centProKm: 91.8 },
+  { name: 'Dacia Sandero TCe 100 Essential', klasse: 'Kleinwagen', grundpreis: 13_590, fix: 123, werkstatt: 52, betrieb: 170, wertverlust: 153, gesamt: 498, centProKm: 39.8 },
+  { name: 'Opel Corsa 1.2 DI Turbo Edition', klasse: 'Kleinwagen', grundpreis: 23_340, fix: 139, werkstatt: 77, betrieb: 164, wertverlust: 269, gesamt: 649, centProKm: 51.9 },
+  { name: 'Opel Corsa Electric (50 kWh)', klasse: 'Kleinwagen, elektrisch', grundpreis: 30_440, fix: 127, werkstatt: 64, betrieb: 107, wertverlust: 390, gesamt: 688, centProKm: 55.1 },
+  { name: 'VW Golf 1.5 TSI Trend', klasse: 'Kompaktklasse', grundpreis: 30_210, fix: 116, werkstatt: 66, betrieb: 174, wertverlust: 349, gesamt: 705, centProKm: 56.4 },
+  { name: 'Alfa Romeo Giulia 2.2 Diesel Sprint Q4', klasse: 'Mittelklasse', grundpreis: 56_000, fix: 225, werkstatt: 109, betrieb: 187, wertverlust: 654, gesamt: 1175, centProKm: 94.0 },
 ];
+// Die Tabelle ist nach Gesamtkosten sortiert, und die vier Posten ergeben die
+// ausgewiesene Summe – Tippfehler beim Übertragen aus dem PDF fallen so auf.
+for (const m of modelle) {
+  if (m.fix + m.werkstatt + m.betrieb + m.wertverlust !== m.gesamt) {
+    throw new Error(`autokosten-wertverlust: Posten von ${m.name} ergeben nicht die Summe`);
+  }
+}
+if (!modelle.every((m, i) => i === 0 || m.gesamt >= modelle[i - 1].gesamt)) {
+  throw new Error('autokosten-wertverlust: Modelle nicht nach Gesamtkosten sortiert');
+}
 
 const mitAnteil = modelle.map((m) => ({
   ...m,
@@ -48,17 +58,50 @@ const mitAnteil = modelle.map((m) => ({
 }));
 
 const guenstigstes = mitAnteil[0];
+// Bei wie vielen Modellen ist der Wertverlust wirklich der größte Einzelposten?
+const wertverlustVorn = mitAnteil.filter(
+  (m) => m.wertverlust > Math.max(m.fix, m.werkstatt, m.betrieb),
+).length;
+const maxFaktorWertverlustBetrieb = Math.max(...mitAnteil.map((m) => m.wertverlust / m.betrieb));
 const teuerstes = mitAnteil[mitAnteil.length - 1];
 const golf = mitAnteil.find((m) => m.name.startsWith('VW Golf'))!;
+const anteileWertverlust = mitAnteil.map((m) => m.anteilWertverlust);
+const anteileBetrieb = mitAnteil.map((m) => m.anteilBetrieb);
+const hoechsterWertverlustAnteil = mitAnteil.reduce((a, b) => (b.anteilWertverlust > a.anteilWertverlust ? b : a));
+// Text: Nur beim billigsten liegen die Betriebskosten über dem Wertverlust, und
+// dort hat der Wertverlust den kleinsten Anteil.
+if (wertverlustVorn !== mitAnteil.length - 1 || guenstigstes.betrieb <= guenstigstes.wertverlust
+  || guenstigstes.anteilWertverlust !== Math.min(...anteileWertverlust)) {
+  throw new Error('autokosten-wertverlust: Aussage zum größten Einzelposten stimmt nicht mehr');
+}
+// Text: Bei den teuren Wagen ist der Anteil am größten – die beiden höchsten
+// Anteile gehören zu den beiden Modellen mit dem höchsten Neupreis.
+const nachPreis = [...mitAnteil].sort((x, y) => y.grundpreis - x.grundpreis).slice(0, 2);
+const nachAnteil = [...mitAnteil].sort((x, y) => y.anteilWertverlust - x.anteilWertverlust).slice(0, 2);
+if (!nachPreis.every((m) => nachAnteil.includes(m))) {
+  throw new Error('autokosten-wertverlust: Wertverlustanteil ist nicht bei den teuersten Modellen am größten');
+}
 
 // Derselbe Wagen als Benziner und als Diesel – der aussagekräftigste Vergleich,
 // weil alles außer dem Antrieb gleich bleibt.
-const golfBenziner = { name: 'Golf 1.5 TSI', kw: 85, grundpreis: 29_395, fix: 116, werkstatt: 65, betrieb: 153, wertverlust: 340, gesamt: 674, centProKm: 54.0 };
-const golfDiesel = { name: 'Golf 2.0 TDI', kw: 85, grundpreis: 32_995, fix: 136, werkstatt: 66, betrieb: 129, wertverlust: 386, gesamt: 717, centProKm: 57.3 };
+const golfBenziner = { name: 'Golf 1.5 TSI Trend', kw: 85, grundpreis: 30_210, fix: 116, werkstatt: 66, betrieb: 174, wertverlust: 349, gesamt: 705, centProKm: 56.4 };
+const golfDiesel = { name: 'Golf 2.0 TDI Trend', kw: 85, grundpreis: 33_810, fix: 136, werkstatt: 67, betrieb: 150, wertverlust: 395, gesamt: 748, centProKm: 59.8 };
 const spritVorteilDiesel = golfBenziner.betrieb - golfDiesel.betrieb;
 const fixNachteilDiesel = golfDiesel.fix - golfBenziner.fix;
 const wertverlustNachteilDiesel = golfDiesel.wertverlust - golfBenziner.wertverlust;
 const dieselMehrkosten = golfDiesel.gesamt - golfBenziner.gesamt;
+const dieselAufschlagJeLiter = ADAC_PREISE.diesel - ADAC_PREISE.super;
+// Text: Diesel spart beim Betrieb, ist aber insgesamt teurer, und der Liter
+// Diesel kostet in dieser Erhebung mehr als der Liter Super.
+if (!(spritVorteilDiesel > 0 && dieselMehrkosten > 0 && dieselAufschlagJeLiter > 0)) {
+  throw new Error('autokosten-wertverlust: Diesel-Vergleich widerspricht dem Text');
+}
+const betriebSpanne = Math.max(...mitAnteil.map((m) => m.betrieb)) - Math.min(...mitAnteil.map((m) => m.betrieb));
+const kleinwagen = mitAnteil.filter((m) => m.klasse === 'Kleinwagen');
+// Text: Die Betriebsspanne ist kleiner als der Wertverlustunterschied zwischen zwei Kleinwagen.
+if (!(betriebSpanne < Math.abs(kleinwagen[1].wertverlust - kleinwagen[0].wertverlust))) {
+  throw new Error('autokosten-wertverlust: Betriebsspanne nicht kleiner als Wertverlustunterschied der Kleinwagen');
+}
 
 const eur = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' €';
 const eurExakt = (n: number) =>
@@ -70,9 +113,9 @@ const ganz = (n: number) => n.toLocaleString('de-DE');
 <RechnerArtikel
   titel="Was ein Auto wirklich pro Kilometer kostet – und warum der Sprit der kleinere Posten ist"
   lead={`Beim Autokauf wird über den Verbrauch diskutiert, beim Tanken über den Literpreis geärgert. Der mit Abstand größte Posten steht auf keiner Rechnung: Der Wertverlust macht bei einem ${golf.name} ${prozent(golf.anteilWertverlust)} der monatlichen Kosten aus – gegenüber ${prozent(golf.anteilBetrieb)} für Kraftstoff, Öl und Pflege zusammen.`}
-  datum="2026-08-14"
+  datum="2026-12-29"
   quellen={[
-    { titel: 'ADAC Autokostenübersicht Frühjahr/Sommer 2026 (PDF)', url: 'https://assets.adac.de/Autodatenbank/Autokosten/autokostenuebersicht.pdf' },
+    { titel: 'ADAC Autokostenübersicht Herbst/Winter 2026 (PDF)', url: 'https://assets.adac.de/Autodatenbank/Autokosten/autokostenuebersicht.pdf' },
     { titel: 'ADAC: Grundlagen für die standardisierte Autokostenberechnung (PDF)', url: 'https://assets.adac.de/Autodatenbank/Autokosten/autokosten_grundlagen.pdf' },
     { titel: 'ADAC: Wie viel kostet ein Auto wirklich?', url: 'https://www.adac.de/rund-ums-fahrzeug/auto-kaufen-verkaufen/autokosten/uebersicht/' },
     { titel: 'KraftStG § 9 – Steuersätze (Grundlage der Fixkosten)', url: 'https://www.gesetze-im-internet.de/kraftstg/__9.html' },
@@ -80,7 +123,7 @@ const ganz = (n: number) => n.toLocaleString('de-DE');
 >
   <p>
     Die Frage „Was kostet mich das Auto?" wird fast immer zu klein beantwortet. Wer
-    Tankquittungen zusammenrechnet, erfasst je nach Fahrzeug nur ein Fünftel bis ein
+    Tankquittungen zusammenrechnet, erfasst je nach Fahrzeug nicht einmal ein
     Drittel der tatsächlichen Kosten. Der Rest fällt an, ohne dass jemals eine
     Rechnung im Briefkasten liegt – und genau deshalb wird er übersehen.
   </p>
@@ -143,20 +186,23 @@ const ganz = (n: number) => n.toLocaleString('de-DE');
   </p>
 
   <p>
-    Der Wertverlust ist in jeder Zeile der größte Einzelposten. Sein Anteil wächst mit
-    dem Preis: Beim {guenstigstes.name} sind es
+    Der Wertverlust ist bei {wertverlustVorn} der {mitAnteil.length} Fahrzeuge der größte
+    Einzelposten; nur beim billigsten liegen die Betriebskosten darüber. Sein Anteil
+    ist bei den teuren Wagen am größten: Beim {guenstigstes.name} sind es
     {' '}{prozent(guenstigstes.anteilWertverlust)} der Gesamtkosten, beim
-    {' '}{teuerstes.name} schon {prozent(teuerstes.anteilWertverlust)}. Die
+    {' '}{teuerstes.name} schon {prozent(teuerstes.anteilWertverlust)}, beim
+    {' '}{hoechsterWertverlustAnteil.name} sogar {prozent(hoechsterWertverlustAnteil.anteilWertverlust)}. Die
     Betriebskosten – also das, worüber an der Zapfsäule geflucht wird – liegen
-    dagegen zwischen {prozent(teuerstes.anteilBetrieb)} und
-    {' '}{prozent(guenstigstes.anteilBetrieb)}.
+    dagegen zwischen {prozent(Math.min(...anteileBetrieb))} und
+    {' '}{prozent(Math.max(...anteileBetrieb))}.
   </p>
 
   <h3>Warum ein sparsameres Auto teurer sein kann</h3>
   <p>
     Aus dieser Verteilung folgt etwas Unbequemes: Ein Aufpreis, der sich über
     geringeren Verbrauch amortisieren soll, muss gegen einen Posten anlaufen, der
-    zwei- bis viermal so groß ist wie der Kraftstoff. Das gelingt selten.
+    in der Tabelle bis zum {maxFaktorWertverlustBetrieb.toLocaleString('de-DE', { maximumFractionDigits: 1 })}-Fachen der Betriebskosten
+    erreicht. Das gelingt selten.
   </p>
   <p>
     Der sauberste Beleg ist derselbe Wagen mit zwei Antrieben – gleiche Leistung
@@ -202,10 +248,11 @@ const ganz = (n: number) => n.toLocaleString('de-DE');
     Verstärkt wird das durch die Kraftstoffpreise, mit denen hier gerechnet wird:
     Der ADAC legt derselben Erhebung {eurExakt(ADAC_PREISE.diesel)} je Liter Diesel
     und {eurExakt(ADAC_PREISE.super)} je Liter Super zugrunde, als
-    Dreimonatsdurchschnitt. Solange beide Kraftstoffe gleich viel kosten, entfällt
-    der Preisvorteil an der Zapfsäule, auf dem die Dieselrechnung einmal beruhte –
-    die höhere Kfz-Steuer nach § 9 KraftStG bleibt davon unberührt. Wer an seiner
-    Tankstelle eine größere Spanne sieht, sollte den Vergleich mit den eigenen
+    Dreimonatsdurchschnitt. Diesel ist damit {Math.round(dieselAufschlagJeLiter * 100)} Cent
+    je Liter teurer als Super; der Preisvorteil an der Zapfsäule, auf dem die
+    Dieselrechnung einmal beruhte, ist weg – die höhere Kfz-Steuer nach § 9 KraftStG
+    bleibt davon unberührt. Wer an seiner
+    Tankstelle andere Preise sieht, sollte den Vergleich mit den eigenen
     Preisen nachrechnen; das Verhältnis der vier Kostenblöcke ändert das nicht.
   </p>
   <p>
@@ -237,9 +284,9 @@ const ganz = (n: number) => n.toLocaleString('de-DE');
   <p>
     Die ADAC-Zahlen weisen den Wertverlust als Monatsdurchschnitt über fünf Jahre aus.
     Tatsächlich verläuft er stark degressiv: Am steilsten fällt der Wert im ersten
-    Jahr, danach flacht die Kurve ab. Ein Neuwagen verliert typischerweise bereits mit
-    der Zulassung einen zweistelligen Prozentsatz – er ist ab diesem Moment ein
-    Gebrauchtwagen, unabhängig vom Tachostand.
+    Jahr, danach flacht die Kurve ab. Ein Neuwagen verliert schon mit der Zulassung
+    spürbar an Wert – er ist ab diesem Moment ein Gebrauchtwagen, unabhängig vom
+    Tachostand.
   </p>
   <p>
     Für die Rechnung heißt das: Der ausgewiesene Durchschnitt unterschätzt die ersten
@@ -261,9 +308,9 @@ const ganz = (n: number) => n.toLocaleString('de-DE');
     </li>
     <li>
       <strong>Neu kaufen und lange behalten.</strong> Der steile Anfang wird in Kauf
-      genommen, dafür verteilt er sich über viele Jahre. Ab etwa dem achten Jahr
-      dominiert nicht mehr der Wertverlust, sondern steigen die Werkstattkosten – der
-      Punkt, an dem die Rechnung wieder kippt.
+      genommen, dafür verteilt er sich über viele Jahre. Mit zunehmendem Alter tritt
+      der Wertverlust zurück und die Werkstattkosten steigen – irgendwann kippt die
+      Rechnung wieder.
     </li>
   </ul>
   <p>
@@ -287,7 +334,7 @@ const ganz = (n: number) => n.toLocaleString('de-DE');
     <li>
       <strong>Verbrauchsunterschiede entscheiden selten.</strong> Zwischen dem
       sparsamsten und dem durstigsten Fahrzeug der Tabelle liegen beim Betrieb
-      {' '}{eur(Math.max(...mitAnteil.map(m => m.betrieb)) - Math.min(...mitAnteil.map(m => m.betrieb)))}
+      {' '}{eur(betriebSpanne)}
       im Monat – weniger als der Wertverlustunterschied zwischen zwei Kleinwagen.
     </li>
     <li>
@@ -311,7 +358,7 @@ const ganz = (n: number) => n.toLocaleString('de-DE');
   </ul>
 
   <p class="hinweis">
-    Kostendaten: ADAC Autokostenübersicht {ADAC_STAND} (Stand 04/2026), Standardannahmen
+    Kostendaten: ADAC Autokostenübersicht {ADAC_STAND} (Stand 10/2026), Standardannahmen
     {' '}{ADAC_HALTEDAUER_MONATE} Monate und {ganz(ADAC_KM_PRO_JAHR)} km im Jahr, ohne
     Finanzierungszinsen. Kraftstoffpreise als Dreimonatsdurchschnitt derselben Erhebung.
     Marktpreise schwanken regional und über die Zeit erheblich – die Anteile der

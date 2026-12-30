@@ -3,7 +3,7 @@ import RechnerArtikel from '../RechnerArtikel.astro';
 import { berechneGehaltserhoehung } from '../../../public/scripts/gehaltserhoehung.js';
 import { berechneNettoGehalt } from '../../../public/scripts/brutto-netto.js';
 import { BBG_KV_PV_MONAT, BBG_RV_AV_MONAT } from '../../../public/scripts/sozialversicherung.js';
-import { ZONE_3_OBERGRENZE } from '../../../public/scripts/einkommensteuer.js';
+import { ZONE_3_OBERGRENZE, ZONE_4_OBERGRENZE } from '../../../public/scripts/einkommensteuer.js';
 
 // Der Gehaltserhöhung-Rechner zeigt oben bereits eine "Grenzbelastung" an –
 // diesen Artikel nutzen wir, um zu zeigen, warum dieser Wert regelmäßig höher
@@ -44,7 +44,14 @@ if (!(erhoehung.grenzbelastung > avgAbzugsquote + 5)) {
 }
 
 // --- Reihe über mehrere Bruttogehälter (immer +500 €, Steuerklasse IV) ----
-const REIHE_BRUTTOS = [2500, 3500, 4500, 5500, 5900, 8600];
+const REIHE_BRUTTOS = [2500, 3500, 4500, 5500, 6000, 9000];
+// Der Text setzt voraus: Zeile 5 überschreitet mit +500 € die KV/PV-Grenze,
+// Zeile 4 noch nicht, Zeile 6 liegt schon über der RV/AV-Grenze.
+if (!(REIHE_BRUTTOS[3] + 500 <= BBG_KV_PV_MONAT
+  && REIHE_BRUTTOS[4] < BBG_KV_PV_MONAT && REIHE_BRUTTOS[4] + 500 > BBG_KV_PV_MONAT
+  && REIHE_BRUTTOS[5] >= BBG_RV_AV_MONAT)) {
+  throw new Error('Artikel Gehaltserhöhung: Die Beispielgehälter passen nicht mehr zu den Beitragsbemessungsgrenzen.');
+}
 const reihe = REIHE_BRUTTOS.map((brutto) => {
   const b = berechneNettoGehalt({ bruttoMonat: brutto, steuerklasse: 4 });
   const avg = (1 - b.netto / brutto) * 100;
@@ -127,7 +134,7 @@ if (
   quellen={[
     { titel: '§ 32a Abs. 1 EStG – Einkommensteuertarif', url: 'https://www.gesetze-im-internet.de/estg/__32a.html' },
     { titel: '§ 39b Abs. 2 EStG – Lohnsteuerabzug', url: 'https://www.gesetze-im-internet.de/estg/__39b.html' },
-    { titel: 'Sozialversicherungsrechengrößen-Verordnung 2026, § 2 Abs. 2 – Beitragsbemessungsgrenze KV/PV', url: 'https://www.gesetze-im-internet.de/svbezgrv_2026/' },
+    { titel: 'BMAS – Sozialversicherungs-Rechengrößenverordnung 2027 (Beitragsbemessungsgrenze KV/PV)', url: 'https://www.bmas.de/DE/Service/Gesetze-und-Gesetzesvorhaben/sozialversicherungs-rechengroessenverordnung-2027.html' },
   ]}
 >
   <h3>Zwei Sätze für ein Gehalt</h3>
@@ -154,9 +161,10 @@ if (
   </p>
   <p>
     Drei Dinge bestimmen, wie groß dieser Unterschied im Einzelfall ausfällt: der
-    Einkommensteuertarif nach § 32a EStG, der von 14 % linear bis 42 % ansteigt und
-    erst ab einem zu versteuernden Einkommen von {eur(ZONE_3_OBERGRENZE + 1)} im Jahr
-    konstant bleibt; die Steuerklasse, die über den Lohnsteuerabzug nach § 39b EStG
+    Einkommensteuertarif nach § 32a EStG, dessen Grenzsteuersatz in zwei linearen
+    Abschnitten von 14 % auf 42 % ansteigt, ab einem zu versteuernden Einkommen von{' '}
+    {eur(ZONE_3_OBERGRENZE + 1)} im Jahr bei 42 % bleibt und erst ab{' '}
+    {eur(ZONE_4_OBERGRENZE + 1)} auf 45 % springt; die Steuerklasse, die über den Lohnsteuerabzug nach § 39b EStG
     entscheidet, wie
     dieser Tarif auf den Monat verteilt wird; und die Beitragsbemessungsgrenzen der
     Sozialversicherung, die weiter unten eine eigene Rolle spielen. Die
@@ -189,12 +197,12 @@ if (
     </tbody>
   </table>
   <p>
-    Der Abstand wächst zunächst mit dem Gehalt – bei {eur(reihe[0].brutto)} liegen
-    noch {zahl(reihe[0].grenz - reihe[0].avg, 1)} Prozentpunkte zwischen beiden
-    Werten, bei {eur(reihe[3].brutto)} sind es {zahl(reihe[3].grenz - reihe[3].avg, 1)}.
+    Der Abstand bleibt bis in mittlere Gehälter groß – bei {eur(reihe[0].brutto)} liegen
+    {zahl(reihe[0].grenz - reihe[0].avg, 1)} Prozentpunkte zwischen beiden
+    Werten, bei {eur(reihe[3].brutto)} noch {zahl(reihe[3].grenz - reihe[3].avg, 1)}.
     Bei {eur(reihe[4].brutto)} fällt die Grenzbelastung dagegen wieder auf{' '}
     {proz(reihe[4].grenz)}: Ab {eur(BBG_KV_PV_MONAT)} Monatsbrutto endet die Beitragspflicht
-    zur Kranken- und Pflegeversicherung (§ 2 Abs. 2 SVBezGrV 2026), ein Teil dieser
+    zur Kranken- und Pflegeversicherung (Sozialversicherungsrechengrößen-Verordnung 2027), ein Teil dieser
     Erhöhung liegt bereits darüber und bleibt entsprechend beitragsfrei. Bei{' '}
     {eur(reihe[5].brutto)} greift zusätzlich die höhere Grenze für Renten- und
     Arbeitslosenversicherung von {eur(BBG_RV_AV_MONAT)}: Für eine Erhöhung, die
