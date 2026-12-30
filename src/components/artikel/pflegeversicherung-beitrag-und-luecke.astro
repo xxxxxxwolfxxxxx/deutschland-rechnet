@@ -15,7 +15,7 @@ import {
   PFLEGESACHLEISTUNG,
   VOLLSTATIONAER,
   VOLLSTATIONAER_ZUSCHUSS_GRAD1,
-  ENTLASTUNGSBETRAG,
+  ENTLASTUNGSBETRAG_QUARTAL,
   LEISTUNGSZUSCHLAG_STUFEN,
   HEIMKOSTEN,
   EIGENANTEIL_STAND,
@@ -123,6 +123,7 @@ const datumLang = (iso: string) =>
     { titel: '§ 43 SGB XI – Vollstationäre Pflege', url: 'https://www.gesetze-im-internet.de/sgb_11/__43.html' },
     { titel: '§ 43c SGB XI – Begrenzung des Eigenanteils nach Verweildauer', url: 'https://www.gesetze-im-internet.de/sgb_11/__43c.html' },
     { titel: '§ 45b SGB XI – Entlastungsbetrag', url: 'https://www.gesetze-im-internet.de/sgb_11/__45b.html' },
+    { titel: 'Pflegeneuordnungsgesetz, Beschlussempfehlung BT-Drs. 21/9687 (Leistungsrecht ab 1. Januar 2027)', url: 'https://dserver.bundestag.de/btd/21/096/2109687.pdf' },
     { titel: `vdek: Finanzielle Belastung im Pflegeheim, Bund und Bundesländer, Stand 1. Juli ${eigenanteilStandJahr}`, url: 'https://www.vdek.com/presse/daten/f_pflegeversicherung.html' },
   ]}
 >
@@ -251,7 +252,7 @@ const datumLang = (iso: string) =>
           <td class="num">—</td>
           <td class="num">—</td>
           <td class="num">—</td>
-          <td class="num">{eurGlatt(VOLLSTATIONAER_ZUSCHUSS_GRAD1)}</td>
+          <td class="num">—</td>
         </tr>
         {GRADE.map((g) => (
           <tr>
@@ -268,8 +269,10 @@ const datumLang = (iso: string) =>
 
   <p class="tabellenhinweis">
     Monatliche Beträge, Rechtsstand {datumLang(PFLEGELEISTUNGEN_STAND)}. Pflegegrad 1
-    begründet weder Anspruch auf Pflegegeld noch auf Sachleistungen; im Heim
-    erhält er einen Zuschuss nach § 43 Abs. 3 SGB XI.
+    begründet weder Anspruch auf Pflegegeld noch auf Sachleistungen. Den Zuschuss
+    von {eurGlatt(VOLLSTATIONAER_ZUSCHUSS_GRAD1)} im Heim (§ 43 Abs. 3 SGB XI a. F.)
+    hat das Pflegeneuordnungsgesetz zum 1. Januar 2027 gestrichen; ihn erhält nur
+    noch, wer ihn schon 2026 bezogen hat.
   </p>
 
   <p>
@@ -277,9 +280,11 @@ const datumLang = (iso: string) =>
     {' '}{eurGlatt(maxSachDifferenz)} im Monat. Das ist kein Zuschlag für
     Professionalität, sondern die Logik der Sachleistung: Sie deckt Rechnungen
     ab, das Pflegegeld ist eine Anerkennung für Angehörige. Wer beides mischt,
-    bekommt beides anteilig. Unabhängig davon gibt es in allen Pflegegraden den
-    Entlastungsbetrag von {eurGlatt(ENTLASTUNGSBETRAG)} monatlich nach § 45b
-    SGB XI – zweckgebunden und nur gegen Belege.
+    bekommt beides anteilig. Unabhängig davon gibt es ab Pflegegrad 2 den
+    Entlastungsbetrag von {eurGlatt(ENTLASTUNGSBETRAG_QUARTAL)} je Kalendervierteljahr
+    nach § 45b SGB XI – zweckgebunden und nur gegen Belege. Pflegegrad 1 erhält ihn
+    seit 2027 nur noch, wer schon Ende 2026 eingestuft war, und längstens bis
+    30. Juni 2028.
   </p>
 
   <h3>Der Eigenanteil im Heim</h3>

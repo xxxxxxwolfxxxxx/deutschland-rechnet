@@ -33,8 +33,10 @@ export function berechneRumpfgeschwindigkeit({ wasserlinieM }) {
 
   const knoten = KONSTANTE_METRISCH * Math.sqrt(lwl);
 
-  // Bei etwa 80 % der Rumpfgeschwindigkeit liegt das Verhältnis von Verbrauch
-  // zu Fahrt am günstigsten — das ist die übliche Marschfahrt.
+  // Faustwert für eine sparsame Marschfahrt: etwa 80 % der Rumpfgeschwindigkeit.
+  // Dort liegt die Fahrt noch im flachen Teil der Widerstandskurve; ein exaktes
+  // Verbrauchsoptimum ist das nicht – der Verbrauch je Seemeile sinkt bei
+  // Verdrängern mit weiter abnehmender Fahrt meist noch weiter.
   const gemuetlichKn = knoten * 0.8;
 
   // Ins Gleiten kommt ein Rumpf erst deutlich oberhalb, grob ab dem 1,5-fachen.

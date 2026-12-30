@@ -1,13 +1,21 @@
 // Einkommensteuertarif nach § 32a Abs. 1 EStG
 //
-// Rechtsstand: Veranlagungszeitraum 2026
+// Rechtsstand: Veranlagungszeitraum 2027 (Tarif seit 2026 unverändert)
 // Primärquelle: https://www.gesetze-im-internet.de/estg/__32a.html
+//
+// Stand 29.12.2026: Für 2027 gilt der Tarif unverändert weiter. § 32a Abs. 1
+// EStG nennt die Werte „ab dem Veranlagungszeitraum 2026“ ohne eigene Stufe für
+// 2027. Das Einkommensteuerreformgesetz 2027 (Regierungsentwurf BT-Drs.
+// 21/8235: Grundfreibetrag 12.564 €, Kindergeld 267 €) ist noch nicht
+// verabschiedet; das BMF lässt den Lohnsteuerabzug deshalb vorerst nach den
+// Programmablaufplänen 2026 laufen (Schreiben vom 04.12.2026). Erst nach
+// Verkündung umstellen.
 //
 // Dieses Modul ist die einzige Stelle im Projekt, an der der Tarif steht.
 // Alle Rechner, die Lohn- oder Einkommensteuer brauchen, importieren ihn hier.
 // Keine zweite Kopie anlegen – sonst laufen die Rechner auseinander.
 
-export const TARIF_STAND = '2026-01-01';
+export const TARIF_STAND = '2027-01-01';
 
 /** Grundfreibetrag in Euro (§ 32a Abs. 1 Satz 2 Nr. 1 EStG). */
 export const GRUNDFREIBETRAG = 12348;

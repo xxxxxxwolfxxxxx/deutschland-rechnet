@@ -1,6 +1,6 @@
 // Geburtstermin, Schwangerschaftswoche und Mutterschaftsgeld
 //
-// Rechtsstand: 2026-01-01
+// Rechtsstand: 2027-01-01
 // Primärquellen:
 //   § 3 MuSchG   – Schutzfristen vor und nach der Entbindung
 //     https://www.gesetze-im-internet.de/muschg_2018/__3.html

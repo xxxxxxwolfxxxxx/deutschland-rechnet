@@ -3,6 +3,12 @@ import Layout from '../../layouts/Layout.astro';
 import CalculatorShell from '../../components/CalculatorShell.astro';
 import CalculatorGuide from '../../components/CalculatorGuide.astro';
 import { CALCULATORS, CATEGORIES } from '../../data/calculators';
+import { SELBSTBEHALT_EHEGATTE } from '../../../public/scripts/ehegattenunterhalt.js';
+import { SELBSTBEHALT } from '../../../public/scripts/unterhalt.js';
+import { GRUNDFREIBETRAG, TARIF_STAND } from '../../../public/scripts/einkommensteuer.js';
+const eurGlatt = (b: number) => b.toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' €';
+const SB_ERW = eurGlatt(SELBSTBEHALT_EHEGATTE.erwerbstaetig);
+const SB_NICHT = eurGlatt(SELBSTBEHALT_EHEGATTE.nichtErwerbstaetig);
 const calc = CALCULATORS.find(c => c.slug === 'ehegattenunterhalt-rechner')!;
 const cat = CATEGORIES[calc.category];
 const year = new Date().getFullYear();
@@ -15,12 +21,12 @@ const faqs = [
   { q: 'Gilt eine Obergrenze?', a: 'Für die Quotenberechnung ja. Oberhalb eines Bedarfs, der sich aus dem höchsten Einkommen der Düsseldorfer Tabelle ableitet – bei Erwerbseinkommen 5.040 € monatlich –, greift die Vermutung nicht mehr, dass das gesamte Einkommen für den Lebensunterhalt verbraucht wird. Der Bedarf muss dann konkret dargelegt werden.' },
   { q: 'Wie lange wird Unterhalt gezahlt?', a: 'Trennungsunterhalt endet mit der Rechtskraft der Scheidung. Nachehelicher Unterhalt setzt einen eigenen Unterhaltstatbestand voraus (Kinderbetreuung, Alter, Krankheit, Erwerbslosigkeit) und wird nach § 1578b BGB häufig der Höhe nach begrenzt oder befristet.' },
   { q: 'Wird der Kindesunterhalt vor dem Ehegattenunterhalt abgezogen?', a: 'Ja. Nach § 1609 BGB gehen minderjährige und privilegierte volljährige Kinder im Rang vor. Ihr Zahlbetrag wird vom Einkommen des Pflichtigen abgezogen, bevor der Erwerbstätigenbonus gebildet und der Ehegattenbedarf berechnet wird.' },
-  { q: 'Gilt der Erwerbstätigenbonus auch beim Selbstbehalt?', a: 'Nein. Der Bonus wird nur bei der Ermittlung des Bedarfs abgezogen, nicht bei der Prüfung der Leistungsfähigkeit. Dort wird das volle bereinigte Einkommen dem Selbstbehalt gegenübergestellt – 1.600 € bei Erwerbstätigen, 1.475 € bei Nichterwerbstätigen.' },
+  { q: 'Gilt der Erwerbstätigenbonus auch beim Selbstbehalt?', a: 'Nein. Der Bonus wird nur bei der Ermittlung des Bedarfs abgezogen, nicht bei der Prüfung der Leistungsfähigkeit. Dort wird das volle bereinigte Einkommen dem Selbstbehalt gegenübergestellt – ' + SB_ERW + ' bei Erwerbstätigen, ' + SB_NICHT + ' bei Nichterwerbstätigen.' },
 ];
 ---
 <Layout
   title={`Ehegattenunterhalt-Rechner ${year}`}
-  description="Ehegattenunterhalt berechnen: Trennungsunterhalt und nachehelicher Unterhalt nach dem Halbteilungsgrundsatz mit Erwerbstätigenbonus von 1/10, Vorrang des Kindesunterhalts und Selbstbehalt 2026."
+  description="Ehegattenunterhalt berechnen: Trennungsunterhalt und nachehelicher Unterhalt nach dem Halbteilungsgrundsatz mit Erwerbstätigenbonus von 1/10, Vorrang des Kindesunterhalts und Selbstbehalt 2027."
   canonicalPath="/familie/ehegattenunterhalt-rechner/"
   categoryColor={cat.color}
   categoryLight={cat.colorLight}
@@ -33,8 +39,8 @@ const faqs = [
   <CalculatorShell
     calculator={calc}
     intro="Berechnen Sie Trennungsunterhalt und nachehelichen Unterhalt nach dem Halbteilungsgrundsatz – mit Erwerbstätigenbonus von 1/10, vorrangigem Kindesunterhalt (§ 1609 BGB) und Prüfung der Leistungsfähigkeit."
-    sourceNote="Grundlage: Unterhaltsrechtliche Leitlinien der Familiensenate in Nordrhein-Westfalen Stand 01.01.2026, Nr. 15.2 und Nr. 21; Süddeutsche Leitlinien Stand 01.01.2026, Nr. 15.2 und Nr. 21.4; Frankfurter Unterhaltsgrundsätze Stand 01.01.2026. Erwartet werden bereinigte Nettoeinkommen. Vorsorgeunterhalt, Wohnvorteil und die Begrenzung nach § 1578b BGB bleiben unberücksichtigt. Keine Rechtsberatung."
-    explanation="Der Bedarf jedes Ehegatten beträgt die Hälfte des gemeinsamen unterhaltsrelevanten Einkommens (Halbteilungsgrundsatz). Erwerbseinkommen wird vorab um einen Erwerbstätigenbonus von 1/10 gemindert – Renten, Kapital- und Mieteinkünfte nicht. Der Unterhalt ist die Differenz zwischen diesem Bedarf und dem eigenen bonusbereinigten Einkommen des Berechtigten. Bei beidseitigem Erwerbseinkommen ergibt das 45 % der Einkommensdifferenz. Begrenzt wird der Anspruch durch die Leistungsfähigkeit: Dem Pflichtigen muss der Selbstbehalt von 1.600 € (erwerbstätig) beziehungsweise 1.475 € (nicht erwerbstätig) verbleiben – hier ohne Abzug des Bonus."
+    sourceNote="Grundlage: Unterhaltsrechtliche Leitlinien der Familiensenate in Nordrhein-Westfalen Stand 01.01.2027, Nr. 15.2 und Nr. 21; Süddeutsche Leitlinien Stand 01.01.2027, Nr. 15.2 und Nr. 21.4; Düsseldorfer Tabelle Stand 01.01.2027, Anm. B. Erwartet werden bereinigte Nettoeinkommen. Vorsorgeunterhalt, Wohnvorteil und die Begrenzung nach § 1578b BGB bleiben unberücksichtigt. Keine Rechtsberatung."
+    explanation={`Der Bedarf jedes Ehegatten beträgt die Hälfte des gemeinsamen unterhaltsrelevanten Einkommens (Halbteilungsgrundsatz). Erwerbseinkommen wird vorab um einen Erwerbstätigenbonus von 1/10 gemindert – Renten, Kapital- und Mieteinkünfte nicht. Der Unterhalt ist die Differenz zwischen diesem Bedarf und dem eigenen bonusbereinigten Einkommen des Berechtigten. Bei beidseitigem Erwerbseinkommen ergibt das 45 % der Einkommensdifferenz. Begrenzt wird der Anspruch durch die Leistungsfähigkeit: Dem Pflichtigen muss der Selbstbehalt von ${SB_ERW} (erwerbstätig) beziehungsweise ${SB_NICHT} (nicht erwerbstätig) verbleiben – hier ohne Abzug des Bonus.`}
     faqs={faqs}
   >
     <div class="calc-form">
@@ -110,11 +116,11 @@ const faqs = [
 
 <h3>Berechnungsbeispiele mit Erwerbstätigenbonus 1/10</h3>
 <table><thead><tr><th>Einkommen Pflichtiger</th><th>Einkommen Berechtigter</th><th>Differenz</th><th>Unterhalt (45 %)</th><th>Verbleib Pflichtiger</th></tr></thead><tbody><tr><td>3.000 €</td><td>0 €</td><td>3.000 €</td><td>1.350 €</td><td>1.650 €</td></tr><tr><td>3.500 €</td><td>800 €</td><td>2.700 €</td><td>1.215 €</td><td>2.285 €</td></tr><tr><td>4.000 €</td><td>1.500 €</td><td>2.500 €</td><td>1.125 €</td><td>2.875 €</td></tr><tr><td>5.000 €</td><td>1.800 €</td><td>3.200 €</td><td>1.440 €</td><td>3.560 €</td></tr><tr><td>6.000 €</td><td>2.500 €</td><td>3.500 €</td><td>1.575 €</td><td>4.425 €</td></tr><tr><td>8.000 €</td><td>0 €</td><td>8.000 €</td><td>3.600 €</td><td>4.400 €</td></tr></tbody></table>
-<p><em>Beidseitig Erwerbseinkommen, bereinigtes Netto, ohne Kindesunterhalt. Der Selbstbehalt von 1.600 € ist zusätzlich zu prüfen.</em></p>
+<p><em>Beidseitig Erwerbseinkommen, bereinigtes Netto, ohne Kindesunterhalt. Der Selbstbehalt von ${SB_ERW} ist zusätzlich zu prüfen.</em></p>
 
-<h3>Selbstbehalte 2026 und Rangfolge</h3>
-<p>Der <strong>Selbstbehalt</strong> sichert das Existenzminimum des Pflichtigen. Die Werte wurden zum 1.1.2026 nicht erhöht:</p>
-<table><thead><tr><th>Situation</th><th>Selbstbehalt 2026</th></tr></thead><tbody><tr><td>Gegenüber minderjährigen Kindern (erwerbstätig)</td><td>1.450 €</td></tr><tr><td>Gegenüber minderjährigen Kindern (nicht erwerbstätig)</td><td>1.200 €</td></tr><tr><td>Gegenüber volljährigen Kindern</td><td>1.750 €</td></tr><tr><td>Gegenüber Ehegatten (erwerbstätig)</td><td>1.600 €</td></tr><tr><td>Gegenüber Ehegatten (nicht erwerbstätig)</td><td>1.475 €</td></tr></tbody></table>
+<h3>Selbstbehalte 2027 und Rangfolge</h3>
+<p>Der <strong>Selbstbehalt</strong> sichert das Existenzminimum des Pflichtigen. Die Werte wurden zum 1.1.2027 erhöht:</p>
+<table><thead><tr><th>Situation</th><th>Selbstbehalt 2027</th></tr></thead><tbody><tr><td>Gegenüber minderjährigen Kindern (erwerbstätig)</td><td>${eurGlatt(SELBSTBEHALT.notwendigErwerbstaetig)}</td></tr><tr><td>Gegenüber minderjährigen Kindern (nicht erwerbstätig)</td><td>${eurGlatt(SELBSTBEHALT.notwendigNichtErwerbstaetig)}</td></tr><tr><td>Gegenüber volljährigen Kindern</td><td>${eurGlatt(SELBSTBEHALT.angemessen)}</td></tr><tr><td>Gegenüber Ehegatten (erwerbstätig)</td><td>${SB_ERW}</td></tr><tr><td>Gegenüber Ehegatten (nicht erwerbstätig)</td><td>${SB_NICHT}</td></tr></tbody></table>
 <p>Wichtig: <strong>Kindesunterhalt hat Vorrang</strong> (§ 1609 BGB). Der Zahlbetrag für minderjährige und privilegierte volljährige Kinder wird vom bereinigten Nettoeinkommen abgezogen, <em>bevor</em> der Erwerbstätigenbonus gebildet und der Ehegattenbedarf berechnet wird. Bei der Prüfung der Leistungsfähigkeit bleibt der Bonus dagegen außer Betracht.</p>
 
 <h3>Einkommensbereinigung: Was wird abgezogen?</h3>
@@ -128,7 +134,7 @@ const faqs = [
 <ul><li><strong>Mit 3/7 statt 45 % rechnen:</strong> Der Erwerbstätigenbonus beträgt seit 2022 in den meisten OLG-Bezirken 1/10, nicht 1/7.</li><li><strong>Brutto statt Netto:</strong> Unterhalt wird immer vom bereinigten Nettoeinkommen berechnet.</li><li><strong>Bonus beim Selbstbehalt abziehen:</strong> Bei der Leistungsfähigkeit zählt das volle bereinigte Einkommen.</li><li><strong>Sonderzahlungen vergessen:</strong> Weihnachts- und Urlaubsgeld werden anteilig auf 12 Monate umgelegt.</li><li><strong>Wohnvorteil nicht berücksichtigt:</strong> Die selbst genutzte Immobilie erhöht das unterhaltsrelevante Einkommen.</li><li><strong>Kindesunterhalt nachrangig behandeln:</strong> Er wird vorab abgezogen, nicht danach.</li></ul>
 
 <h3>Steuerliche Aspekte</h3>
-<p>Unterhaltszahlungen an den geschiedenen oder getrennt lebenden Ehegatten lassen sich über das <strong>Realsplitting</strong> (§ 10 Abs. 1a Nr. 1 EStG) bis zu 13.805 € jährlich als Sonderausgaben absetzen. Voraussetzung ist die Zustimmung des Empfängers (Anlage U); dieser versteuert die Zahlungen dann als sonstige Einkünfte. Alternativ kommt ein Abzug als außergewöhnliche Belastung nach § 33a EStG in Betracht – der Höchstbetrag ist an den Grundfreibetrag gekoppelt und beträgt <strong>12.348 € für 2026</strong> (2025: 12.096 €). Seit 2025 sind Unterhaltsleistungen dabei nur noch abziehbar, wenn sie per Überweisung erbracht werden; Barzahlungen erkennt das Finanzamt nicht mehr an.</p>`}
+<p>Unterhaltszahlungen an den geschiedenen oder getrennt lebenden Ehegatten lassen sich über das <strong>Realsplitting</strong> (§ 10 Abs. 1a Nr. 1 EStG) bis zu 13.805 € jährlich als Sonderausgaben absetzen. Voraussetzung ist die Zustimmung des Empfängers (Anlage U); dieser versteuert die Zahlungen dann als sonstige Einkünfte. Alternativ kommt ein Abzug als außergewöhnliche Belastung nach § 33a EStG in Betracht – der Höchstbetrag ist an den Grundfreibetrag gekoppelt und beträgt <strong>${eurGlatt(GRUNDFREIBETRAG)} für ${TARIF_STAND.slice(0, 4)}</strong>. Seit 2025 sind Unterhaltsleistungen dabei nur noch abziehbar, wenn sie per Überweisung erbracht werden; Barzahlungen erkennt das Finanzamt nicht mehr an.</p>`}
     relatedSlugs={['scheidungskosten-rechner', 'unterhaltsrechner']}
   />
 </Layout>

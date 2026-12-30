@@ -16,8 +16,13 @@
 //
 // Die Fahrerlaubnis ist nur eine von drei Grenzen. Ein Gespann kann von der
 // Klasse gedeckt und trotzdem unzulässig sein, wenn die zulässige Anhängelast
-// des Zugfahrzeugs (Feld O.1) oder die zulässige Gesamtmasse der Kombination
-// (Feld F.3) überschritten wird. Beide sind deshalb optionale Eingaben.
+// des Zugfahrzeugs (Feld O.1) oder die technisch zulässige Gesamtmasse der
+// Kombination überschritten wird. Beide sind deshalb optionale Eingaben.
+// Die Kombinationsmasse hat in der deutschen Zulassungsbescheinigung Teil I
+// kein eigenes Feld: Der EU-Code F.3 ist dort nicht belegt (Muster mit F.1,
+// F.2 und O.1, z. B. https://www.adac.de/-/media/adac/pdf/jze/zulassungsbescheinigung-muster-codes.pdf).
+// Der Wert steht in der EG-Übereinstimmungsbescheinigung (CoC) unter
+// Ziffer 16.4 (Anhang IX RL 2007/46/EG), geprüft am 29.12.2026.
 //
 // NICHT abgebildet: Fahrerlaubnisse alten Rechts (Anlage 3 FeV – die vor dem
 // 1.1.1999 erworbene Klasse 3 umfasst B, BE, C1, C1E und CE 79 und ist damit
@@ -63,7 +68,7 @@ function positiv(wert) {
  * @param {number} eingabe.zugfahrzeugKg  zGM des Zugfahrzeugs, Feld F.1
  * @param {number} eingabe.anhaengerKg    zGM des Trailers inklusive Boot, Feld F.1 des Anhängers
  * @param {number} [eingabe.anhaengelastKg=0]  zulässige Anhängelast gebremst, Feld O.1
- * @param {number} [eingabe.kombinationMaxKg=0]  zulässige Gesamtmasse der Kombination, Feld F.3
+ * @param {number} [eingabe.kombinationMaxKg=0]  technisch zulässige Gesamtmasse der Kombination, CoC Ziffer 16.4
  */
 export function berechneBootstrailer({
   zugfahrzeugKg,
@@ -152,7 +157,7 @@ export function berechneBootstrailer({
   }
   if (kombinationUeberschritten) {
     hinweise.push(`Die zulässige Gesamtmasse der Kombination beträgt ${kombinationMax.toLocaleString('de-DE')} kg `
-      + `(Feld F.3) und wird um ${(kombinationKg - kombinationMax).toLocaleString('de-DE')} kg überschritten.`);
+      + `(CoC-Papier, Ziffer 16.4) und wird um ${(kombinationKg - kombinationMax).toLocaleString('de-DE')} kg überschritten.`);
   }
 
   return {

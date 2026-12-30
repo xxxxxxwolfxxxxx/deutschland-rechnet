@@ -15,11 +15,12 @@
 //   Eigenverbrauchsquote = selbst genutzter Strom / Jahresertrag
 //   Autarkiegrad         = selbst genutzter Strom / Jahresstromverbrauch
 //
-// Quellen: Einspeisevergütung nach § 21 Abs. 1 i. V. m. §§ 48, 49, 53 Abs. 1 EEG 2023 (Bundesnetzagentur) über ./photovoltaik.js;
+// Quellen: Einspeisevergütung nach § 21 Abs. 1 Nr. 1 i. V. m. § 48 Abs. 2 und § 53 Abs. 2 EEG 2027 über ./photovoltaik.js
+// (Inbetriebnahme 1.1. bis 31.7.2027, Anlagen unter 20 kWp);
 // spezifischer Ertrag ebenda. Die Nutzungsannahmen für den Speicher sind
 // Planungsgrößen, keine Rechtsgrößen.
 
-import { verguetungProKwh, SPEZIFISCHER_ERTRAG } from './photovoltaik.js';
+import { verguetungProKwh, SPEZIFISCHER_ERTRAG, LEISTUNGSGRENZE_KW } from './photovoltaik.js';
 import { STROMPREIS_CENT_PRO_KWH } from './strompreis.js';
 
 // Anteil des Jahresstromverbrauchs, der ohne Speicher direkt aus der Anlage
@@ -85,6 +86,11 @@ export function berechneStromspeicher({
   const verbrauch = zahl(stromverbrauch);
   const preis = zahl(strompreis) / 100; // Euro je kWh
   const verguetung = verguetungProKwh(leistung);
+  if (verguetung === null) {
+    throw new RangeError(
+      `Für PV-Anlagen ab ${LEISTUNGSGRENZE_KW} kWp gibt es seit 2027 keine feste Einspeisevergütung mehr; der Rechner gilt für Anlagen unter ${LEISTUNGSGRENZE_KW} kWp.`,
+    );
+  }
 
   const jahresertrag = leistung * SPEZIFISCHER_ERTRAG;
 

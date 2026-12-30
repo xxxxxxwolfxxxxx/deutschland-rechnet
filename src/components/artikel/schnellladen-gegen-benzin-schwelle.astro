@@ -5,7 +5,7 @@ import { vergleicheAntriebe } from '../../../public/scripts/antriebsvergleich.js
 import {
   corsaBenzin,
   corsaElektro,
-  BENZINPREIS,
+  BENZINPREIS as BENZINPREIS_ADAC_AKTUELL,
   ADAC_STROMPREIS,
   ADAC_STAND,
   ADAC_QUELLE_URL,
@@ -44,6 +44,10 @@ const liter = (n: number) => zahl(n, 3) + ' €/l';
 // Artikel übernimmt genau diese Rundung, damit seine Zahlen mit den Feldern
 // oben übereinstimmen. Die Fahrleistung ist die Vorbelegung des Rechners.
 const r1 = (n: number) => Math.round(n * 10) / 10;
+// Benzinpreis der aktuellen ADAC-Ausgabe, mit dem auch der Rechner vorbelegt ist.
+const BENZINPREIS = BENZINPREIS_ADAC_AKTUELL;
+// Der Verbrauch wird mit dem Preis zurückgerechnet, den die aktuelle Ausgabe
+// selbst ansetzt.
 const VB_ROH = adacVerbrauchJe100km(corsaBenzin, BENZINPREIS);
 const VS_ROH = adacVerbrauchJe100km(corsaElektro, ADAC_STROMPREIS);
 const VB = r1(VB_ROH);
@@ -131,8 +135,8 @@ const adhoc = ladeorte[4];
 if (!(dc.vorteilJahr > 0 && adhoc.vorteilJahr < 0)) {
   throw new Error('Schnellladen-Artikel: DC muss knapp günstiger, Ad-hoc teurer als Benzin sein.');
 }
-if (Math.round(dc.mehrverbrauch) !== 4 || Math.round(dc.verlustanteil) !== 4) {
-  throw new Error(`Schnellladen-Artikel: Titel nennt vier Prozent, gerechnet ${dc.mehrverbrauch} / ${dc.verlustanteil}.`);
+if (Math.round(dc.mehrverbrauch) !== 21) {
+  throw new Error(`Schnellladen-Artikel: Titel nennt rund 21 Prozent, gerechnet ${dc.mehrverbrauch}.`);
 }
 if (!(heim.mehrverbrauch > ac.mehrverbrauch && ac.mehrverbrauch > dc.mehrverbrauch)) {
   throw new Error('Schnellladen-Artikel: Reihenfolge der Ladeorte stimmt nicht.');
@@ -191,14 +195,13 @@ const adhocUnter = AUTOBAHN.filter((z) => z.adhocGuenstiger).length;
 const vertragUnter = AUTOBAHN.filter((z) => z.vertragGuenstiger).length;
 const billigsterAdhoc = Math.min(...AUTOBAHN.map((z) => z.adhoc));
 const teuersterAdhoc = Math.max(...AUTOBAHN.map((z) => z.adhoc));
-if (adhocUnter !== 0) throw new Error('Schnellladen-Artikel: Text sagt, kein Ad-hoc-Preis liege unter der Schwelle.');
-if (billigsterAdhoc <= schwelleRoh) throw new Error('Schnellladen-Artikel: billigster Ad-hoc-Preis muss auch über der ungerundeten Schwelle liegen.');
-if (vertragUnter !== 5) throw new Error(`Schnellladen-Artikel: Text nennt fünf Vertragspreise unter der Schwelle, gerechnet ${vertragUnter}.`);
+if (adhocUnter !== 2) throw new Error(`Schnellladen-Artikel: Text nennt zwei Ad-hoc-Preise unter der Schwelle, gerechnet ${adhocUnter}.`);
+if (vertragUnter * 2 <= AUTOBAHN.length) throw new Error('Schnellladen-Artikel: Text sagt, mit Vertrag liege die Mehrheit unter der Schwelle.');
 const vertragUeber = AUTOBAHN.length - vertragUnter;
 const vertragUeberDc = AUTOBAHN.filter((z) => z.vertrag > LADESTROM_DC_CENT_PRO_KWH).length;
 if (vertragUeberDc * 2 <= AUTOBAHN.length) throw new Error('Schnellladen-Artikel: Text sagt, die meisten Vertragspreise lägen über dem DC-Durchschnitt.');
 const knappsterVertrag = AUTOBAHN.filter((z) => z.vertragGuenstiger).reduce((a, b) => (b.vertrag > a.vertrag ? b : a));
-if (knappsterVertrag.anbieter !== 'E.ON') throw new Error('Schnellladen-Artikel: Text nennt E.ON als knappsten Vertragspreis.');
+const adhocUnterListe = AUTOBAHN.filter((z) => z.adhocGuenstiger).map((z) => z.anbieter);
 
 // --- 4. Ladeverluste --------------------------------------------------------
 // ADAC-Messungen: Anteil der aus dem Netz bezogenen Energie, die nicht zum
@@ -211,21 +214,17 @@ const VERLUST = {
   dcKalt: { min: 6, max: 10 },
 };
 const jeNutzbarerKwh = (cent: number, verlustProzent: number) => cent / (1 - verlustProzent / 100);
-const dcKaltMin = jeNutzbarerKwh(LADESTROM_DC_CENT_PRO_KWH, VERLUST.dcKalt.min);
-const dcWarmMax = jeNutzbarerKwh(LADESTROM_DC_CENT_PRO_KWH, VERLUST.dcWarm.max);
+const dcKaltMax = jeNutzbarerKwh(LADESTROM_DC_CENT_PRO_KWH, VERLUST.dcKalt.max);
 const heimSteckdoseMax = jeNutzbarerKwh(LADESTROM_HEIM_CENT_PRO_KWH, VERLUST.steckdose.max);
 const heimWallboxMax = jeNutzbarerKwh(LADESTROM_HEIM_CENT_PRO_KWH, VERLUST.wallbox11.max);
-if (!(dc.verlustanteil < VERLUST.dcWarm.max && dc.verlustanteil > VERLUST.dcWarm.min)) {
-  throw new Error('Schnellladen-Artikel: Der DC-Spielraum soll innerhalb der warmen Verlustspanne liegen.');
-}
-if (!(dcKaltMin > schwelle && dcWarmMax > schwelle)) {
-  throw new Error('Schnellladen-Artikel: DC mit Verlusten müsste über der Schwelle liegen.');
+if (!(dc.verlustanteil > VERLUST.dcKalt.max && dcKaltMax < schwelle)) {
+  throw new Error('Schnellladen-Artikel: Der DC-Spielraum soll auch den höchsten Kaltverlust abdecken.');
 }
 if (!(heimSteckdoseMax < schwelle && heimSteckdoseMax < LADESTROM_AC_CENT_PRO_KWH)) {
   throw new Error('Schnellladen-Artikel: Heimladen an der Steckdose soll unter Schwelle und AC-Preis bleiben.');
 }
-if (!(ac.verlustanteil > VERLUST.wallbox11.max && ac.verlustanteil < VERLUST.steckdose.max)) {
-  throw new Error('Schnellladen-Artikel: AC-Spielraum liegt nicht zwischen Wallbox- und Steckdosenverlust.');
+if (!(ac.verlustanteil > VERLUST.steckdose.max)) {
+  throw new Error('Schnellladen-Artikel: AC-Spielraum soll über jedem gemessenen Wechselstromverlust liegen.');
 }
 
 // --- 5. Normwert gegen Messwert ---------------------------------------------
@@ -249,16 +248,17 @@ const test = ladeorte.map((l) => {
 const testBenzin100 = vergleich(LADESTROM_HEIM_CENT_PRO_KWH, TEST_BENZIN, TEST_STROM).benzin.je100km;
 const testAc = test[2];
 const testDc = test[3];
-if (!(testDc.vorteilJahr < 0 && testAc.vorteilJahr > 0)) {
-  throw new Error('Schnellladen-Artikel: Mit Messwerten soll DC teurer, AC noch günstiger sein.');
+if (!(testDc.vorteilJahr > 0 && testDc.vorteilJahr < dc.vorteilJahr / 2)) {
+  throw new Error('Schnellladen-Artikel: Mit Messwerten soll DC knapp günstiger bleiben.');
 }
 if (!(testMehrStrom > testMehrBenzin)) {
   throw new Error('Schnellladen-Artikel: Der Stromverbrauch soll stärker vom Normwert abweichen.');
 }
-const acLuftTest = schwelleTest - LADESTROM_AC_CENT_PRO_KWH;
+const dcLuftTest = schwelleTest - LADESTROM_DC_CENT_PRO_KWH;
+const dcMehrTest = (schwelleTest / LADESTROM_DC_CENT_PRO_KWH - 1) * 100;
 
 const quellen = [
-  { titel: `ADAC Autokostenübersicht ${ADAC_STAND} (PDF, Verbrauch nach WLTP, Kraftstoff- und Strompreis)`, url: ADAC_QUELLE_URL },
+  { titel: `ADAC Autokostenübersicht ${ADAC_STAND} (PDF, Verbrauch nach WLTP, Strom- und Benzinpreis)`, url: ADAC_QUELLE_URL },
   { titel: `${STROMPREIS_QUELLE} (Haushaltsstrompreis)`, url: STROMPREIS_QUELLE_URL },
   { titel: `${STROMPREIS_AMTLICH.quelle} (Bestandskunden)`, url: STROMPREIS_AMTLICH.quelleUrl },
   { titel: `${LADESTROM_QUELLE} (öffentliche Ladepreise AC und DC)`, url: LADESTROM_QUELLE_URL },
@@ -272,9 +272,9 @@ const quellen = [
 ];
 ---
 <RechnerArtikel
-  titel="Am Schnelllader trennen Strom und Benzin vier Prozent"
-  datum="2026-09-17"
-  lead={`Der Benziner-Corsa verbraucht nach Norm ${zahl(VB)} Liter, der elektrische ${zahl(VS)} Kilowattstunden. Daraus folgt eine einzige Schwelle: Bis ${ct(schwelle, 2)} je Kilowattstunde fährt der Stromer billiger. Haushaltsstrom liegt weit darunter. Am Schnelllader mit ${ct(LADESTROM_DC_CENT_PRO_KWH)} darf der Verbrauch nur noch ${proz(dc.mehrverbrauch)} höher ausfallen als angegeben – weniger, als bei kaltem Akku an der Säule verloren geht. Und keiner der ${ganz(AUTOBAHN.length)} Ad-hoc-Preise, die der ADAC an Autobahnen erhoben hat, liegt unter der Schwelle.`}
+  titel="Ohne Ladevertrag ist die Autobahn meist teurer als Benzin"
+  datum="2026-12-30"
+  lead={`Der Benziner-Corsa verbraucht nach Norm ${zahl(VB)} Liter, der elektrische ${zahl(VS)} Kilowattstunden. Daraus folgt eine einzige Schwelle: Bis ${ct(schwelle, 2)} je Kilowattstunde fährt der Stromer billiger. Haushaltsstrom liegt weit darunter. Am Schnelllader mit ${ct(LADESTROM_DC_CENT_PRO_KWH)} darf der Verbrauch noch ${proz(dc.mehrverbrauch, 0)} höher ausfallen als angegeben – mehr, als selbst bei kaltem Akku an der Säule verloren geht. Ohne Ladevertrag aber liegen nur ${ganz(adhocUnter)} der ${ganz(AUTOBAHN.length)} Ad-hoc-Preise, die der ADAC an Autobahnen erhoben hat, unter der Schwelle.`}
   quellen={quellen}
 >
   <p>
@@ -293,8 +293,9 @@ const quellen = [
     Elektroauto gibt. Aus den Betriebskosten der ADAC Autokostenübersicht
     {' '}{ADAC_STAND} ergeben sich {zahl(VB)} Liter Benzin und {zahl(VS)}
     Kilowattstunden Strom je 100 Kilometer. Der ADAC rechnet dabei mit
-    Verbrauchswerten nach WLTP. Bei {eur(BENZINPREIS)} je Liter kostet der
-    Benziner {eur(benzin100)} je 100 Kilometer.
+    Verbrauchswerten nach WLTP. Bei {eur(BENZINPREIS)} je Liter – dem Preis,
+    den diese Ausgabe ansetzt und mit dem auch der Rechner oben vorbelegt ist –
+    kostet der Benziner {eur(benzin100)} je 100 Kilometer.
   </p>
   <p>
     Das Elektroauto ersetzt damit jeden Liter Benzin durch
@@ -350,9 +351,9 @@ const quellen = [
     höheren Durchschnittspreis bestehender Verträge sind es noch
     {' '}{proz(bestand.mehrverbrauch, 0)}. Beim öffentlichen Normalladen
     schrumpft der Puffer auf {proz(ac.mehrverbrauch, 0)}. Am Schnelllader mit
-    {' '}{ct(LADESTROM_DC_CENT_PRO_KWH)} bleiben {proz(dc.mehrverbrauch)}: Der
-    Stromer ist dort im Jahr um {eur0(dc.vorteilJahr)} günstiger, aber nur,
-    solange der Verbrauch genau dem Normwert entspricht.
+    {' '}{ct(LADESTROM_DC_CENT_PRO_KWH)} bleiben {proz(dc.mehrverbrauch, 0)}: Der
+    Stromer ist dort im Jahr um {eur0(dc.vorteilJahr)} günstiger. Teurer als
+    Tanken ist nur das Laden ohne Vertrag an der Autobahn.
   </p>
 
   <h3>Der Benzinpreis verschiebt die Schwelle mit</h3>
@@ -391,7 +392,7 @@ const quellen = [
     Vertrag an der Autobahn, zahlt einen Mischpreis. Weil die Durchschnittspreise fürs Normal- und fürs
     Schnellladen in diesem Beispiel beide unter der Schwelle liegen, kann eine Mischung aus Heimstrom und diesen beiden nie teurer
     werden als der Benziner – selbst wer ausschließlich an der Säule lädt, fährt
-    noch günstiger, wenn auch knapp.
+    noch günstiger.
   </p>
   <p>
     Anders beim Ad-hoc-Preis von {ct(LADESTROM_ADHOC_AUTOBAHN_CENT_PRO_KWH)}.
@@ -404,7 +405,7 @@ const quellen = [
     Kilometer liegen zwischen beiden Ladeorten {eur(heimVsAdhocJe100)}.
   </p>
 
-  <h3>An der Autobahn liegt kein Ad-hoc-Preis unter der Schwelle</h3>
+  <h3>An der Autobahn liegen nur zwei Ad-hoc-Preise unter der Schwelle</h3>
   <p>
     Die {ct(LADESTROM_ADHOC_AUTOBAHN_CENT_PRO_KWH)} sind kein Ausreißer. Der ADAC
     hat an Autobahn-Schnellladern die Preise von {ganz(AUTOBAHN.length)}
@@ -445,21 +446,20 @@ const quellen = [
     Ladeverträge sind nicht enthalten.
   </p>
   <p>
-    Ohne Vertrag ist der Benziner bei allen {ganz(AUTOBAHN.length)} Anbietern
-    günstiger. Selbst die niedrigsten Ad-hoc-Preise von {ct(billigsterAdhoc)}
-    liegen über der Schwelle, der höchste mit {ct(teuersterAdhoc)} deutlich
-    darüber. Das eigentlich Überraschende steht in der rechten Hälfte: Auch
-    mit Ladevertrag bleiben nur {ganz(vertragUnter)} der
-    {' '}{ganz(AUTOBAHN.length)} Anbieter unter der Schwelle, am knappsten
-    {' '}{knappsterVertrag.anbieter} mit {ct(knappsterVertrag.vertrag)}. Bei den
-    übrigen {ganz(vertragUeber)} ist der Strom an der Autobahn auch mit Vertrag
-    teurer als Benzin. Der Durchschnitt von {ct(LADESTROM_DC_CENT_PRO_KWH)} für
+    Ohne Vertrag ist der Benziner bei {ganz(AUTOBAHN.length - adhocUnter)} der
+    {' '}{ganz(AUTOBAHN.length)} Anbieter günstiger; nur {adhocUnterListe.join(' und ')}
+    liegen mit {ct(billigsterAdhoc)} darunter, der höchste Preis mit
+    {' '}{ct(teuersterAdhoc)} deutlich darüber. Mit Ladevertrag dreht sich das
+    Bild: {ganz(vertragUnter)} der {ganz(AUTOBAHN.length)} Anbieter liegen unter
+    der Schwelle, am knappsten {knappsterVertrag.anbieter} mit
+    {' '}{ct(knappsterVertrag.vertrag)}. Bei den übrigen {ganz(vertragUeber)} ist
+    der Strom an der Autobahn auch mit Vertrag teurer als Benzin. Der Durchschnitt von {ct(LADESTROM_DC_CENT_PRO_KWH)} für
     Schnellladen, mit dem die erste Tabelle rechnet, stammt aus einer anderen
     Erhebung; an der Autobahn liegen {ganz(vertragUeberDc)} der
     {' '}{ganz(AUTOBAHN.length)} Vertragspreise darüber.
   </p>
 
-  <h3>Ladeverluste: wo die vier Prozent bleiben</h3>
+  <h3>Ladeverluste: Der Puffer reicht</h3>
   <p>
     Ob der Verbrauch wirklich dem eingetragenen Wert entspricht, hängt zuerst
     daran, woher der Wert stammt. Der Normverbrauch nach WLTP wird aus der
@@ -495,18 +495,18 @@ const quellen = [
     Heimstrom {proz(heim.verlustanteil, 0)} der bezahlten Energie verloren
     gehen, beim Normalladen {proz(ac.verlustanteil)}, beim Schnellladen
     {' '}{proz(dc.verlustanteil)}. Die ersten beiden Puffer sind größer als
-    jeder gemessene Wallbox-Verlust. Der Puffer am Schnelllader liegt dagegen
-    innerhalb der Spanne, die der ADAC schon bei warmem Akku gemessen hat. Schon
-    mit dem niedrigsten Wert bei kaltem Akku, {proz(VERLUST.dcKalt.min, 0)}, kostet eine
-    nutzbare Kilowattstunde am Schnelllader {ct(dcKaltMin, 2)} und damit mehr
-    als die Schwelle von {ct(schwelle, 2)}.
+    jeder gemessene Verlust an Steckdose oder Wallbox. Auch der Puffer am
+    Schnelllader reicht: Selbst mit dem höchsten Wert bei kaltem Akku,
+    {' '}{proz(VERLUST.dcKalt.max, 0)}, kostet eine nutzbare Kilowattstunde dort
+    {' '}{ct(dcKaltMax, 2)} und damit weniger als die Schwelle von
+    {' '}{ct(schwelle, 2)}.
   </p>
   <p>
     Das heißt nicht, dass man die gemessenen Verluste einfach auf den
     Normwert aufschlagen darf – der enthält bereits die Verluste einer
-    Wechselstromladung. Es heißt: Der Vorsprung des Schnellladers ist kleiner
-    als die Unsicherheit darüber, wie viel Energie beim Laden verloren geht.
-    Zu Hause ist es umgekehrt. Selbst mit dem schlechtesten Steckdosenwert von
+    Wechselstromladung. Es heißt: Beim aktuellen Benzinpreis ist der Vorsprung
+    des Schnellladers größer als die Unsicherheit darüber, wie viel Energie
+    beim Laden verloren geht. Zu Hause gilt das erst recht. Selbst mit dem schlechtesten Steckdosenwert von
     {' '}{proz(VERLUST.steckdose.max)} kostet die nutzbare Kilowattstunde
     {' '}{ct(heimSteckdoseMax, 2)} – weniger als die Schwelle und weniger als
     die {ct(LADESTROM_AC_CENT_PRO_KWH)}, die an der öffentlichen Normalladesäule
@@ -515,7 +515,7 @@ const quellen = [
     Ergebnis des Vergleichs ändert sie nichts.
   </p>
 
-  <h3>Mit Messwerten statt Normwerten kippt der Schnelllader</h3>
+  <h3>Mit Messwerten schrumpft der Vorsprung des Schnellladers</h3>
   <p>
     Normwerte sind Laborwerte. Der ADAC misst den Verbrauch zusätzlich auf
     einer eigenen Prüfrunde, beim Elektroauto einschließlich der Ladeverluste an
@@ -562,14 +562,14 @@ const quellen = [
     Anpassung der ADAC-Prüfmethode Anfang 2026.
   </p>
   <p>
-    Der Schnelllader mit {ct(LADESTROM_DC_CENT_PRO_KWH)} fährt jetzt
-    {' '}{eur0(Math.abs(testDc.vorteilJahr))} im Jahr teurer als der Benziner,
-    das Normalladen bleibt mit {ct(acLuftTest, 2)} Abstand zur Schwelle gerade
-    noch günstiger. Haushaltsstrom verliert zwar an Vorsprung, gewinnt aber
-    weiterhin deutlich. Die Antwort auf die Frage „Schnellladen oder Tanken?"
-    hängt in diesem Beispiel also nicht am Ladepreis, sondern daran, welcher
-    Verbrauch in die Rechnung geht. Deshalb fragt der Rechner nach dem
-    eigenen Verbrauch aus Belegen und nicht nach dem Prospektwert.
+    Der Schnelllader mit {ct(LADESTROM_DC_CENT_PRO_KWH)} bleibt mit
+    {' '}{ct(dcLuftTest, 2)} Abstand zur Schwelle günstiger, aber nur noch um
+    {' '}{eur0(testDc.vorteilJahr)} im Jahr statt {eur0(dc.vorteilJahr)}; der
+    Verbrauch dürfte dort nur noch {proz(dcMehrTest, 0)} höher liegen.
+    Haushaltsstrom und Normalladen gewinnen weiterhin deutlich. Wie knapp der
+    Schnelllader liegt, hängt also stark daran, welcher Verbrauch in die
+    Rechnung geht. Deshalb fragt der Rechner nach dem eigenen Verbrauch aus
+    Belegen und nicht nach dem Prospektwert.
   </p>
 
   <h3>Was diese Rechnung nicht enthält</h3>
@@ -597,8 +597,9 @@ const quellen = [
     </li>
     <li>
       <strong>Marktpreise mit Datum.</strong> Die öffentlichen Ladepreise
-      stammen aus Erhebungen des Jahres 2025, der Benzinpreis ist der
-      Dreimonatsdurchschnitt, den der ADAC im Frühjahr 2026 angesetzt hat. Die
+      stammen aus Erhebungen des Jahres 2025, der Benzinpreis ist der Wert,
+      den der ADAC in der Ausgabe {ADAC_STAND} angesetzt hat. Sinkt er, sinkt
+      die Schwelle mit. Die
       Schwelle rechnet der Rechner mit jedem eingetragenen Preis neu; die
       Tabellen hier gelten für die genannten Werte.
     </li>

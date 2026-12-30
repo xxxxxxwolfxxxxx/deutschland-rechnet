@@ -1,5 +1,5 @@
-// Fahrzeugdaten aus der ADAC Autokostenübersicht Frühjahr/Sommer 2026
-// (Stand 04/2026): zwei Varianten desselben Modells, damit sich Benziner und
+// Fahrzeugdaten aus der ADAC Autokostenübersicht Herbst/Winter 2026
+// (Stand 10/2026): zwei Varianten desselben Modells, damit sich Benziner und
 // Elektroauto ohne Ausstattungsunterschied vergleichen lassen.
 // https://assets.adac.de/Autodatenbank/Autokosten/autokostenuebersicht.pdf
 //
@@ -7,27 +7,27 @@
 // Haltedauer. Sie stehen hier an einem Ort, weil der Artikel
 // „Elektroauto gegen Verbrenner“ und der TCO-Rechner sie beide verwenden.
 
-export const ADAC_STAND = 'Frühjahr/Sommer 2026';
+export const ADAC_STAND = 'Herbst/Winter 2026';
 export const ADAC_QUELLE_URL = 'https://assets.adac.de/Autodatenbank/Autokosten/autokostenuebersicht.pdf';
 export const ADAC_HALTEDAUER_MONATE = 60;
 export const ADAC_KM_PRO_JAHR = 15_000;
-export const BENZINPREIS = 1.92;
+export const BENZINPREIS = 2.23;
 export const ADAC_STROMPREIS = 0.44;
 export const ADAC_PFLEGEPAUSCHALE_PRO_JAHR = 250;
 
 export const corsaBenzin = Object.freeze({
   name: 'Opel Corsa 1.2 DI Turbo Edition',
   kurz: 'Corsa Benziner',
-  grundpreis: 22_890,
-  fix: 147, werkstatt: 76, betrieb: 144, wertverlust: 264, gesamt: 632,
+  grundpreis: 23_340,
+  fix: 139, werkstatt: 77, betrieb: 164, wertverlust: 269, gesamt: 649,
   hubraum: 1199, co2: 124,
 });
 
 export const corsaElektro = Object.freeze({
   name: 'Opel Corsa Electric (50 kWh)',
   kurz: 'Corsa Electric',
-  grundpreis: 29_990,
-  fix: 127, werkstatt: 64, betrieb: 107, wertverlust: 384, gesamt: 682,
+  grundpreis: 30_440,
+  fix: 127, werkstatt: 64, betrieb: 107, wertverlust: 390, gesamt: 688,
   gesamtgewicht: 1905,
 });
 

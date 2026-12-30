@@ -2,7 +2,7 @@
 import RechnerArtikel from '../RechnerArtikel.astro';
 import {
   berechneKindesunterhalt,
-  DT_2026,
+  DT_2027,
   KINDERGELD,
   MINDESTUNTERHALT,
   SELBSTBEHALT,
@@ -27,7 +27,7 @@ const unterhalt = (opts: Record<string, unknown>) =>
 // den Effekt und stufen in den unteren Gruppen zurueck. Die Zeile stuende dann
 // unter einer Gruppe, mit deren Saetzen sie gar nicht gerechnet wurde.
 const ANRECHNUNG_MINDERJAEHRIG = KINDERGELD / 2;
-const geburtstag = DT_2026.map((g) => {
+const geburtstag = DT_2027.map((g) => {
   const zahl17 = g.saetze[2] - ANRECHNUNG_MINDERJAEHRIG;
   const zahl18 = g.saetze[3] - KINDERGELD;
   return {
@@ -47,7 +47,7 @@ const alleNegativ = geburtstag.every((g) => g.differenz < 0);
 // Gegenprobe an einem konkreten Fall: In den unteren Gruppen kommt der Wechsel
 // vom notwendigen zum angemessenen Selbstbehalt hinzu und vergroessert den
 // Rueckgang noch.
-const UNTERE_GRUPPE_NETTO = DT_2026[0].bis;
+const UNTERE_GRUPPE_NETTO = DT_2027[0].bis;
 const untenMit17 = unterhalt({ nettoEinkommen: UNTERE_GRUPPE_NETTO, alterKind: 17, anzahlBerechtigte: 2 });
 const untenMit18 = unterhalt({ nettoEinkommen: UNTERE_GRUPPE_NETTO, alterKind: 18, anzahlBerechtigte: 2 });
 const untenDifferenz = untenMit18.zahlbetrag - untenMit17.zahlbetrag;
@@ -87,7 +87,7 @@ const mangelReihe = [
 const spruenge: Array<{ ab: number; von: number; auf: number; delta: number; gruppe: number }> = [];
 {
   let vorher = unterhalt({ nettoEinkommen: 2600, alterKind: MANGEL_KIND_ALTER, anzahlBerechtigte: 2 });
-  for (let e = 2601; e <= DT_2026[DT_2026.length - 1].bis; e++) {
+  for (let e = 2601; e <= DT_2027[DT_2027.length - 1].bis; e++) {
     const jetzt = unterhalt({ nettoEinkommen: e, alterKind: MANGEL_KIND_ALTER, anzahlBerechtigte: 2 });
     if (jetzt.zahlbetrag - vorher.zahlbetrag > 1) {
       spruenge.push({
@@ -106,19 +106,19 @@ const groessterSprung = spruenge.reduce((a, b) => (b.delta > a.delta ? b : a));
 const maxSpruengeAnzahl = spruenge.filter((s) => s.delta === groessterSprung.delta).length;
 // Unterhalb welcher Stelle liegen die Sprungstellen nicht auf den Tabellengrenzen?
 // Dort stuft der Bedarfskontrollbetrag zurueck.
-const TABELLENGRENZEN = new Set(DT_2026.map((g) => g.bis + 1));
+const TABELLENGRENZEN = new Set(DT_2027.map((g) => g.bis + 1));
 const ersterEchterSprung = spruenge.find((s) => TABELLENGRENZEN.has(s.ab)) ?? spruenge[0];
 const krummeSpruenge = spruenge.filter((s) => !TABELLENGRENZEN.has(s.ab)).length;
 
 // --- 4. Eigener Hausstand gegen Elternhaushalt ---------------------------
 const hausstandZahlbetrag = BEDARF_EIGENER_HAUSSTAND - KINDERGELD;
 let hausstandSchwelle: number | null = null;
-for (let e = 2000; e <= DT_2026[DT_2026.length - 1].bis; e++) {
+for (let e = 2000; e <= DT_2027[DT_2027.length - 1].bis; e++) {
   const zuhause = unterhalt({ nettoEinkommen: e, alterKind: 19, anzahlBerechtigte: 1 }).zahlbetrag;
   if (zuhause > hausstandZahlbetrag) { hausstandSchwelle = e; break; }
 }
 const hausstandOben = unterhalt({
-  nettoEinkommen: DT_2026[DT_2026.length - 1].bis,
+  nettoEinkommen: DT_2027[DT_2027.length - 1].bis,
   alterKind: 19,
   anzahlBerechtigte: 1,
 }).zahlbetrag;
@@ -138,13 +138,13 @@ const berechtigteReihe = [1, 2, 3, 4].map((n) => {
 });
 
 const quellen = [
-  { titel: 'Düsseldorfer Tabelle Stand 01.01.2026 nebst Anmerkungen (OLG Düsseldorf)', url: 'https://www.olg-duesseldorf.nrw.de/infos/Duesseldorfer_Tabelle/' },
+  { titel: 'Düsseldorfer Tabelle Stand 01.01.2027 nebst Anmerkungen (OLG Düsseldorf)', url: 'https://www.olg-duesseldorf.nrw.de/infos/Duesseldorfer_Tabelle/Tabelle-2027/DT_2027.pdf' },
   { titel: '§ 1612b BGB – Anrechnung des Kindergeldes', url: 'https://www.gesetze-im-internet.de/bgb/__1612b.html' },
   { titel: '§ 1603 BGB – Leistungsfähigkeit und Selbstbehalt', url: 'https://www.gesetze-im-internet.de/bgb/__1603.html' },
   { titel: '§ 1610 BGB – Maß des Unterhalts', url: 'https://www.gesetze-im-internet.de/bgb/__1610.html' },
   { titel: '§ 66 EStG – Höhe des Kindergeldes', url: 'https://www.gesetze-im-internet.de/estg/__66.html' },
   { titel: 'Mindestunterhaltsverordnung (MinUhV)', url: 'https://www.gesetze-im-internet.de/minuhv/' },
-  { titel: 'Unterhaltsrechtliche Leitlinien der Familiensenate in NRW, Stand 01.01.2026', url: 'https://www.olg-hamm.nrw.de/infos/Leitlinien-NRW/LL-NRW-2026.pdf' },
+  { titel: 'Unterhaltsrechtliche Leitlinien der Familiensenate in NRW, Stand 01.01.2027', url: 'https://www.olg-duesseldorf.nrw.de/infos/Duesseldorfer_Tabelle/Tabelle-2027/Leitlinien-NRW-2027.pdf' },
 ];
 ---
 <RechnerArtikel
@@ -165,7 +165,7 @@ const quellen = [
     gebunden: {eurGlatt(MINDESTUNTERHALT[0])} für Kinder bis fünf Jahre,
     {' '}{eurGlatt(MINDESTUNTERHALT[1])} von sechs bis elf, {eurGlatt(MINDESTUNTERHALT[2])} von
     zwölf bis siebzehn. Die vierte Altersstufe ab 18 Jahren hat keinen eigenen Mindestunterhalt;
-    ihr Satz sind 125 Prozent der zweiten Stufe, also {eurGlatt(DT_2026[0].saetze[3])}. Die
+    ihr Satz sind 125 Prozent der zweiten Stufe, also {eurGlatt(DT_2027[0].saetze[3])}. Die
     Gruppen 2 bis 15 leiten sich als Prozentsätze der ersten ab.
   </p>
 
@@ -289,7 +289,7 @@ const quellen = [
   <p>
     Oberhalb des Mangelfalls ist der Zahlbetrag eine Treppe: Innerhalb einer Einkommensgruppe
     ändert er sich überhaupt nicht, an der Grenze springt er. Für zwei Kinder von sechs bis elf
-    Jahren liegen zwischen {eurGlatt(2600)} und {eurGlatt(DT_2026[DT_2026.length - 1].bis)}
+    Jahren liegen zwischen {eurGlatt(2600)} und {eurGlatt(DT_2027[DT_2027.length - 1].bis)}
     {' '}genau {spruenge.length} solcher Stufen.
   </p>
   <table>
@@ -317,7 +317,7 @@ const quellen = [
   </table>
   <p>
     Auffällig ist, wo die Stufen liegen. Die Gruppengrenzen der Tabelle sind glatte Beträge –
-    {eurGlatt(DT_2026[0].bis)}, {eurGlatt(DT_2026[1].bis)}, {eurGlatt(DT_2026[2].bis)}. Die
+    {eurGlatt(DT_2027[0].bis)}, {eurGlatt(DT_2027[1].bis)}, {eurGlatt(DT_2027[2].bis)}. Die
     ersten {krummeSpruenge} Sprünge fallen aber auf krumme Werte wie
     {' '}{eurGlatt(spruenge[0].ab)}. Der Grund ist der Bedarfskontrollbetrag: Bis dorthin bliebe
     dem Pflichtigen nach Abzug beider Zahlbeträge zu wenig, also wird zurückgestuft. Erst ab
@@ -335,7 +335,7 @@ const quellen = [
   <h3>Der Student mit eigener Wohnung bekommt weniger als der zu Hause</h3>
   <p>
     Ein volljähriges Kind außerhalb des Elternhaushalts hat einen von der Tabelle unabhängigen
-    Regelbedarf von {eurGlatt(BEDARF_EIGENER_HAUSSTAND)}, darin bis {eurGlatt(440)} Warmmiete. Nach
+    Regelbedarf von {eurGlatt(BEDARF_EIGENER_HAUSSTAND)}, darin bis {eurGlatt(510)} Warmmiete. Nach
     Abzug des vollen Kindergelds bleiben {eur(hausstandZahlbetrag)} – im Regelfall unabhängig
     davon, was der unterhaltspflichtige Elternteil verdient. Die Tabelle erlaubt allerdings,
     bei erhöhtem Bedarf oder mit Rücksicht auf die Lebensstellung der Eltern nach oben
@@ -345,7 +345,7 @@ const quellen = [
     Ein gleichaltriges Kind, das bei einem Elternteil wohnt, wird dagegen nach der Tabelle
     berechnet. Ab {eurGlatt(hausstandSchwelle ?? 0)} bereinigtem Netto liegt dessen Zahlbetrag
     über dem Festbetrag. An der Obergrenze der Tabelle,
-    {' '}{eurGlatt(DT_2026[DT_2026.length - 1].bis)}, sind es {eur(hausstandOben)} gegenüber
+    {' '}{eurGlatt(DT_2027[DT_2027.length - 1].bis)}, sind es {eur(hausstandOben)} gegenüber
     {' '}{eur(hausstandZahlbetrag)} – ein Unterschied von
     {' '}{eur(hausstandOben - hausstandZahlbetrag)} zugunsten des Kindes, das nicht ausgezogen
     ist, solange niemand eine Abweichung vom Regelsatz geltend macht.

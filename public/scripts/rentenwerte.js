@@ -1,14 +1,14 @@
 // Gesetzliche Rentenversicherung – Rechengrößen und Rechenregeln
 //
-// Rechtsstand: 2026-07-01
+// Rechtsstand: 2027-01-01 (aktueller Rentenwert seit 2026-07-01, gilt bis 30.06.2027)
 //
 // Primärquellen:
 // - Aktueller Rentenwert: § 1 RWBestV 2026 (42,52 € ab 1. Juli 2026),
 //   https://www.gesetze-im-internet.de/rwbestv_2026/
-// - Vorläufiges Durchschnittsentgelt 2026: § 3 Abs. 2 SVBezGrV 2026
-//   i. V. m. § 69 Abs. 2 Satz 1 Nr. 2 SGB VI (51.944 €)
-// - Beitragsbemessungsgrenze allgemeine Rentenversicherung: § 4 Abs. 1 Nr. 1
-//   SVBezGrV 2026 (101.400 € im Jahr) – kommt aus sozialversicherung.js
+// - Vorläufiges Durchschnittsentgelt 2027: SVBezGrV 2027
+//   i. V. m. § 69 Abs. 2 Satz 1 Nr. 2 SGB VI (53.452 €, BMAS)
+// - Beitragsbemessungsgrenze allgemeine Rentenversicherung: SVBezGrV 2027
+//   (106.200 € im Jahr) – kommt aus sozialversicherung.js
 // - Entgeltpunkte: § 63 Abs. 2, § 70 Abs. 1 SGB VI
 // - Beitragsbemessung nur bis zur Beitragsbemessungsgrenze: § 157 SGB VI
 // - Rentenformel: § 64 SGB VI, Rentenartfaktor § 67 SGB VI
@@ -33,12 +33,12 @@ export const RENTEN_STAND = '2026-07-01';
 export const AKTUELLER_RENTENWERT = 42.52;
 
 /**
- * Vorläufiges Durchschnittsentgelt für 2026 (§ 3 Abs. 2 SVBezGrV 2026).
+ * Vorläufiges Durchschnittsentgelt für 2027 (SVBezGrV 2027).
  *
  * § 70 Abs. 1 Satz 2 SGB VI schreibt für das Jahr des Rentenbeginns und das
  * Jahr davor genau diesen vorläufigen Wert vor.
  */
-export const DURCHSCHNITTSENTGELT_VORLAEUFIG = 51944;
+export const DURCHSCHNITTSENTGELT_VORLAEUFIG = 53452;
 
 /** Beitragsbemessungsgrenze der allgemeinen Rentenversicherung im Jahr. */
 export const BBG_RENTE_JAHR = BBG_RV_AV_JAHR;

@@ -6,6 +6,7 @@ import {
   VOLLSTATIONAER,
   VOLLSTATIONAER_ZUSCHUSS_GRAD1,
   ENTLASTUNGSBETRAG,
+  ENTLASTUNGSBETRAG_QUARTAL,
   EIGENANTEIL_STAND,
   HEIMKOSTEN,
   BUND,
@@ -22,7 +23,7 @@ import { BUNDESLAENDER } from '../../public/scripts/bundeslaender.js';
 // und als Pflegegeld bezeichnet.
 describe('Leistungsbeträge nach dem SGB XI', () => {
   it('trägt den Rechtsstand der Leistungsbeträge', () => {
-    expect(PFLEGELEISTUNGEN_STAND).toBe('2025-01-01');
+    expect(PFLEGELEISTUNGEN_STAND).toBe('2027-01-01');
   });
 
   it('Pflegegeld nach § 37 Abs. 1 Satz 3', () => {
@@ -41,8 +42,16 @@ describe('Leistungsbeträge nach dem SGB XI', () => {
     expect(VOLLSTATIONAER).toEqual({ 2: 805, 3: 1319, 4: 1855, 5: 2096 });
   });
 
-  it('Entlastungsbetrag und Zuschuss für Grad 1 betragen je 131 €', () => {
+  // Pflegeneuordnungsgesetz, BT-Drs. 21/9687: § 45b Abs. 1 n. F. gewährt ab
+  // 01.01.2027 bis zu 393 € je Kalendervierteljahr, nur Pflegegrad 2 bis 5.
+  it('Entlastungsbetrag 393 € je Quartal, umgerechnet 131 € im Monat', () => {
+    expect(ENTLASTUNGSBETRAG_QUARTAL).toBe(393);
     expect(ENTLASTUNGSBETRAG).toBe(131);
+  });
+
+  // § 43 Abs. 3 entfällt ab 01.01.2027; die 131 € erhalten nur noch
+  // Bewohner, die den Zuschuss schon 2026 bezogen haben (§ 144 Abs. 7 n. F.).
+  it('Zuschuss für Grad 1 im Heim nur noch als Bestandsschutz', () => {
     expect(VOLLSTATIONAER_ZUSCHUSS_GRAD1).toBe(131);
   });
 
@@ -52,8 +61,8 @@ describe('Leistungsbeträge nach dem SGB XI', () => {
     }
   });
 
-  it('stationaereLeistung gibt für Grad 1 den Zuschuss, sonst den Leistungsbetrag', () => {
-    expect(stationaereLeistung(1)).toBe(131);
+  it('stationaereLeistung gibt für Grad 1 nichts mehr, sonst den Leistungsbetrag', () => {
+    expect(stationaereLeistung(1)).toBe(0);
     expect(stationaereLeistung(2)).toBe(805);
     expect(stationaereLeistung(5)).toBe(2096);
   });

@@ -1,6 +1,6 @@
 // Leistungsentgelt nach § 153 SGB III – das pauschalierte Nettoentgelt
 //
-// Rechtsstand: 2026-01-01
+// Rechtsstand: 2027-01-01
 // Primärquelle: § 153 SGB III
 //   https://www.gesetze-im-internet.de/sgb_3/__153.html
 //

@@ -6,6 +6,7 @@ import {
   ANRECHNUNGSFAKTOR,
   MINDESTHEBESATZ,
   MINDESTHEBESATZ_AB_2027,
+  MINDESTHEBESATZ_BIS_2026,
   NEUTRALER_HEBESATZ,
 } from '../../public/scripts/gewerbesteuer.js';
 
@@ -19,9 +20,10 @@ describe('Konstanten', () => {
     expect(FREIBETRAG).toBe(24500);
     expect(MESSZAHL).toBe(0.035);
     expect(ANRECHNUNGSFAKTOR).toBe(4);
-    expect(MINDESTHEBESATZ).toBe(200);
     // BGBl. 2026 I Nr. 197, anwendbar ab Erhebungszeitraum 2027 (§ 36 Abs. 5b GewStG)
+    expect(MINDESTHEBESATZ).toBe(280);
     expect(MINDESTHEBESATZ_AB_2027).toBe(280);
+    expect(MINDESTHEBESATZ_BIS_2026).toBe(200);
   });
 
   it('der neutrale Hebesatz folgt aus Faktor und Messzahl', () => {
@@ -112,7 +114,7 @@ describe('Kappung auf die tatsächlich zu zahlende Gewerbesteuer', () => {
   });
 
   it('unterhalb von 400 % bleibt nie eine Restbelastung', () => {
-    for (const h of [200, 250, 300, 350, 399]) {
+    for (const h of [280, 300, 350, 399]) {
       const r = berechneGewerbesteuer({ gewerbeertrag: 200000, hebesatz: h, rechtsform: 'einzel' });
       expect(r.restbelastung).toBeCloseTo(0, 10);
     }
@@ -128,6 +130,11 @@ describe('Kappung auf die tatsächlich zu zahlende Gewerbesteuer', () => {
 describe('Eingabeprüfung', () => {
   it('weist einen Hebesatz unter dem Mindestsatz zurück', () => {
     expect(() => berechneGewerbesteuer({ gewerbeertrag: 100000, hebesatz: 150, rechtsform: 'einzel' })).toThrow();
+  });
+
+  it('weist seit 2027 auch 200 bis 279 Prozent zurück (§ 36 Abs. 5b GewStG)', () => {
+    expect(() => berechneGewerbesteuer({ gewerbeertrag: 100000, hebesatz: 279, rechtsform: 'einzel' })).toThrow();
+    expect(() => berechneGewerbesteuer({ gewerbeertrag: 100000, hebesatz: 280, rechtsform: 'einzel' })).not.toThrow();
   });
 
   it('weist negative Erträge zurück', () => {

@@ -95,8 +95,9 @@ const prozent = (b: number) => (b * 100).toLocaleString('de-DE', { maximumFracti
     Wer ein Boot auf dem Trailer bewegen will, stößt auf drei voneinander
     unabhängige Schranken. Erstens die Fahrerlaubnis: Welche Klasse deckt die
     Kombination? Zweitens die Technik des Zugfahrzeugs: die zulässige
-    Anhängelast im Feld O.1 und die zulässige Gesamtmasse der Kombination im
-    Feld F.3. Drittens die Geschwindigkeit: Ohne Tempo-100-Zulassung sind
+    Anhängelast im Feld O.1 und die zulässige Gesamtmasse der Kombination, die
+    nicht in der Zulassungsbescheinigung, sondern im CoC-Papier unter Ziffer 16.4
+    steht. Drittens die Geschwindigkeit: Ohne Tempo-100-Zulassung sind
     außerorts 80 km/h das Maximum.
   </p>
 
@@ -341,7 +342,7 @@ const prozent = (b: number) => (b * 100).toLocaleString('de-DE', { maximumFracti
 
   <p>
     Das eigene Gespann rechnet der Rechner am Anfang dieser Seite durch – samt
-    der technischen Grenzen aus den Feldern O.1 und F.3. Was
+    der technischen Grenzen aus Feld O.1 und CoC-Ziffer 16.4. Was
     das Boot im Betrieb kostet, zeigt der
     {' '}<a href={`${base}boot/spritverbrauch-boot/`}>Spritverbrauchs-Rechner</a>,
     und wie viel Kette am Ankerplatz nötig ist, der

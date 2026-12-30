@@ -1,13 +1,15 @@
 // Kindergeld und Freibeträge für Kinder
 //
-// Rechtsstand: 2026-01-01
+// Rechtsstand: 2027-01-01 – Beträge seit 2026 unverändert. Die Anhebung auf
+// 267 € (Einkommensteuerreformgesetz 2027) ist noch nicht verabschiedet
+// (Stand 29.12.2026).
 // Primärquellen:
 // - § 66 Abs. 1 EStG   https://www.gesetze-im-internet.de/estg/__66.html
 // - § 32 Abs. 6 EStG   https://www.gesetze-im-internet.de/estg/__32.html
 //
 // Bis zum 11.08.2026 stand hier der Betrag des Jahres 2025 (255 Euro).
 
-export const KINDERGELD_STAND = '2026-01-01';
+export const KINDERGELD_STAND = '2027-01-01';
 
 /** § 66 Abs. 1 EStG: für jedes Kind derselbe Betrag, keine Staffelung. */
 export const KINDERGELD_MONAT = 259;

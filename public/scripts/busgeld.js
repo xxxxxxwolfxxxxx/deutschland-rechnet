@@ -1,10 +1,20 @@
 // Bußgeldkatalog: Regelsätze, Punkte und Fahrverbote für die häufigsten
 // Verkehrsverstöße.
 //
-// Datengrundlage ist die Anlage zur Bußgeldkatalog-Verordnung (BKatV) in der
-// seit dem 9. November 2021 geltenden Fassung samt Tabelle 1 und Tabelle 2 des
-// Anhangs, abgerufen am 12.08.2026 unter
+// Datengrundlage ist die Anlage zur Bußgeldkatalog-Verordnung (BKatV) samt
+// Tabelle 1 und Tabelle 2 des Anhangs, abgerufen am 12.08.2026 unter
 // https://www.gesetze-im-internet.de/bkatv_2013/
+//
+// Stand: Fassung seit dem 18. August 2026. Die letzte Änderung (Art. 4 der
+// Verordnung vom 12.08.2026, BGBl. 2026 I Nr. 236, in Kraft am Tag nach der
+// Verkündung am 17.08.2026) betrifft nur die Nummern 169, 172 und 173; die hier
+// abgebildeten Nummern 11, 12, 50 bis 55, 132, 241 und 246 sind seit dem
+// 9. November 2021 betragsgleich. Geprüft am 29.12.2026 gegen
+// https://www.recht.bund.de/bgbl/1/2026/236/VO.html.
+// Art. 3 der Verordnung vom 30.01.2026 (BGBl. 2026 I Nr. 32) tritt am
+// 01.03.2027 in Kraft: Nummer 132 gilt dann ausdrücklich nicht für
+// Elektrokleinstfahrzeuge, Nummer 246.4 auch für deren Führer. Die Beträge
+// ändern sich dadurch nicht.
 //
 // Zwei Dinge lassen sich aus dem Katalog nicht ablesen und werden hier
 // ausdrücklich abgebildet:
@@ -16,7 +26,7 @@
 // 2. Die Punkte stehen gar nicht im Bußgeldkatalog, sondern folgen aus
 //    § 28 Abs. 3 Nr. 3 StVG in Verbindung mit Anlage 13 FeV.
 
-export const BKAT_STAND = '9. November 2021';
+export const BKAT_STAND = '18. August 2026';
 
 // Absolute Fahruntüchtigkeit eines Kraftfahrzeugführers, ab der die Tat keine
 // Ordnungswidrigkeit mehr ist, sondern eine Straftat nach § 316 StGB. Der oft

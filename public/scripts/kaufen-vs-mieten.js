@@ -1,6 +1,6 @@
 // Kaufen oder mieten – Vermögensvergleich über einen Zeitraum
 //
-// Rechtsstand: 2026-01-01
+// Rechtsstand: 2027-01-01 (Grunderwerbsteuer und GNotKG zum 01.01.2027 unverändert)
 //
 // Verglichen wird, wie viel Vermögen beide Wege über den Zeitraum kosten:
 //

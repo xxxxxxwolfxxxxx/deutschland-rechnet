@@ -3,13 +3,15 @@ import Layout from '../../layouts/Layout.astro';
 import CalculatorShell from '../../components/CalculatorShell.astro';
 import ArtikelKindesunterhalt from '../../components/artikel/kindesunterhalt-volljaehrigkeit.astro';
 import { CALCULATORS, CATEGORIES } from '../../data/calculators';
+import { MINDESTUNTERHALT, SELBSTBEHALT, BEDARF_EIGENER_HAUSSTAND } from '../../../public/scripts/unterhalt.js';
+const eurGlatt = (b: number) => b.toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' €';
 const calc = CALCULATORS.find(c => c.slug === 'unterhaltsrechner')!;
 const cat = CATEGORIES[calc.category];
 const year = new Date().getFullYear();
 ---
 <Layout
   title={`Unterhaltsrechner ${year} – Düsseldorfer Tabelle & OLG-Leitlinien`}
-  description="Kindesunterhalt berechnen nach der Düsseldorfer Tabelle 2026 – mit Bedarfskontrollbetrag, Kindergeld-Anrechnung § 1612b BGB, Selbstbehalt und vollständigem Rechenweg."
+  description="Kindesunterhalt berechnen nach der Düsseldorfer Tabelle 2027 – mit Bedarfskontrollbetrag, Kindergeld-Anrechnung § 1612b BGB, Selbstbehalt und vollständigem Rechenweg."
   canonicalPath="/familie/unterhaltsrechner/"
   categoryColor={cat.color}
   categoryLight={cat.colorLight}
@@ -21,15 +23,15 @@ const year = new Date().getFullYear();
   </div>
   <CalculatorShell
     calculator={calc}
-    intro={`Berechnen Sie den monatlichen Kindesunterhalt nach der Düsseldorfer Tabelle 2026 – mit Einstufung nach der Zahl der Unterhaltsberechtigten, Prüfung des Bedarfskontrollbetrags, Kindergeld-Anrechnung nach § 1612b BGB, Selbstbehalt und vollständigem Rechenweg. Die Auswahl des Oberlandesgerichts zeigt, welche Leitlinien für Sie gelten.`}
-    sourceNote={`Grundlage: Düsseldorfer Tabelle Stand 01.01.2026 nebst Anmerkungen (OLG Düsseldorf) und Unterhaltsrechtliche Leitlinien der Familiensenate in Nordrhein-Westfalen Stand 01.01.2026, Nr. 21. Mindestunterhalt nach der Siebten Verordnung zur Änderung der Mindestunterhaltsverordnung vom 15.11.2024. Kindergeld 259 €/Monat (§ 66 Abs. 1 EStG). Erwartet wird ein bereits bereinigtes Nettoeinkommen. Keine Rechtsberatung.`}
-    explanation={`Die Düsseldorfer Tabelle ordnet dem bereinigten Nettoeinkommen eine von 15 Einkommensgruppen zu. Die erste Gruppe entspricht dem gesetzlichen Mindestunterhalt (2026: 486 € / 558 € / 653 € je nach Altersstufe), die folgenden Gruppen steigen bis Gruppe 5 um je 5 % und danach um je 8 % des Mindestunterhalts. Die Tabelle unterstellt zwei Unterhaltsberechtigte – bei einem Berechtigten wird eine Gruppe herauf-, bei dreien eine Gruppe herabgestuft. Anschließend wird geprüft, ob dem Pflichtigen der Bedarfskontrollbetrag seiner Gruppe verbleibt; andernfalls wird zurückgestuft. Vom Tabellenbetrag wird das Kindergeld abgezogen (§ 1612b BGB: bei minderjährigen Kindern zur Hälfte, bei volljährigen voll). Untergrenze ist der Selbstbehalt: 1.450 € für Erwerbstätige und 1.200 € für Nichterwerbstätige gegenüber minderjährigen Kindern, 1.750 € gegenüber sonstigen volljährigen Kindern.`}
+    intro={`Berechnen Sie den monatlichen Kindesunterhalt nach der Düsseldorfer Tabelle 2027 – mit Einstufung nach der Zahl der Unterhaltsberechtigten, Prüfung des Bedarfskontrollbetrags, Kindergeld-Anrechnung nach § 1612b BGB, Selbstbehalt und vollständigem Rechenweg. Die Auswahl des Oberlandesgerichts zeigt, welche Leitlinien für Sie gelten.`}
+    sourceNote={`Grundlage: Düsseldorfer Tabelle Stand 01.01.2027 nebst Anmerkungen (OLG Düsseldorf) und Unterhaltsrechtliche Leitlinien der Familiensenate in Nordrhein-Westfalen Stand 01.01.2027, Nr. 21. Mindestunterhalt nach der Achten Verordnung zur Änderung der Mindestunterhaltsverordnung vom 14.12.2026 (BGBl. 2026 I Nr. 376). Kindergeld 259 €/Monat (§ 66 Abs. 1 EStG). Erwartet wird ein bereits bereinigtes Nettoeinkommen. Keine Rechtsberatung.`}
+    explanation={`Die Düsseldorfer Tabelle ordnet dem bereinigten Nettoeinkommen eine von 15 Einkommensgruppen zu. Die erste Gruppe entspricht dem gesetzlichen Mindestunterhalt (2027: ${MINDESTUNTERHALT.map(eurGlatt).join(' / ')} je nach Altersstufe), die folgenden Gruppen steigen bis Gruppe 5 um je 5 % und danach um je 8 % des Mindestunterhalts. Die Tabelle unterstellt zwei Unterhaltsberechtigte – bei einem Berechtigten wird eine Gruppe herauf-, bei dreien eine Gruppe herabgestuft. Anschließend wird geprüft, ob dem Pflichtigen der Bedarfskontrollbetrag seiner Gruppe verbleibt; andernfalls wird zurückgestuft. Vom Tabellenbetrag wird das Kindergeld abgezogen (§ 1612b BGB: bei minderjährigen Kindern zur Hälfte, bei volljährigen voll). Untergrenze ist der Selbstbehalt: ${eurGlatt(SELBSTBEHALT.notwendigErwerbstaetig)} für Erwerbstätige und ${eurGlatt(SELBSTBEHALT.notwendigNichtErwerbstaetig)} für Nichterwerbstätige gegenüber minderjährigen Kindern, ${eurGlatt(SELBSTBEHALT.angemessen)} gegenüber sonstigen volljährigen Kindern.`}
     faqs={[
       { q: "Was ist der Bedarfskontrollbetrag – und ist das der Selbstbehalt?", a: "Nein, beide sind zu unterscheiden. Der Selbstbehalt ist die absolute Untergrenze, die dem Unterhaltspflichtigen bleiben muss (§ 1603 BGB). Der Bedarfskontrollbetrag liegt darüber und dient der ausgewogenen Verteilung des Einkommens zwischen Pflichtigem und Berechtigten. Verbleibt er nach Abzug der Zahlbeträge nicht, wird in die nächstniedrigere Einkommensgruppe zurückgestuft – so lange, bis er gewahrt ist. Er wirkt also früher und anders als der Selbstbehalt." },
       { q: "Warum ändert sich der Unterhalt, wenn ich die Zahl der Berechtigten ändere?", a: "Die Düsseldorfer Tabelle ist auf zwei Unterhaltsberechtigte zugeschnitten. Bei einer abweichenden Zahl wird nicht das Einkommen gekürzt, sondern die Einstufung verschoben: Bei nur einem Berechtigten erfolgt ein Zuschlag durch Einstufung in die nächsthöhere Gruppe, bei drei Berechtigten ein Abschlag durch Einstufung in die nächstniedrigere. Als Berechtigte zählen alle Unterhaltsberechtigten, also auch ein unterhaltsberechtigter Ehegatte." },
       { q: "Wie wird der Unterhalt bei wechselndem Einkommen berechnet?", a: "Bei schwankendem Einkommen wird das durchschnittliche Nettoeinkommen der letzten 12 Monate zugrunde gelegt. Bei erheblichen und dauerhaften Veränderungen kann eine Anpassung des Unterhalts beantragt werden." },
-      { q: "Was gilt für volljährige Kinder?", a: "Volljährige im Haushalt eines Elternteils fallen in die 4. Altersstufe der Tabelle. Wohnt das volljährige Kind – etwa zum Studium – in einem eigenen Haushalt, gilt statt der Tabelle ein Festbedarf von 990 € monatlich, darin 440 € Warmmiete. In beiden Fällen wird das volle Kindergeld angerechnet. Für den Bedarf des Volljährigen haften zudem beide Elternteile anteilig nach ihren Einkommen (§ 1606 Abs. 3 BGB); dieser Rechner bildet nur die Haftung eines Elternteils ab." },
-      { q: "Wann ist ein volljähriges Kind privilegiert?", a: "Nach § 1603 Abs. 2 Satz 2 BGB sind unverheiratete Kinder bis zur Vollendung des 21. Lebensjahres minderjährigen Kindern gleichgestellt, wenn sie im Haushalt eines Elternteils leben und sich in allgemeiner Schulausbildung befinden. Für sie gilt der niedrigere notwendige Selbstbehalt von 1.450 € statt 1.750 € – der Unterhaltspflichtige muss also mehr leisten." },
+      { q: "Was gilt für volljährige Kinder?", a: `Volljährige im Haushalt eines Elternteils fallen in die 4. Altersstufe der Tabelle. Wohnt das volljährige Kind – etwa zum Studium – in einem eigenen Haushalt, gilt statt der Tabelle ein Festbedarf von ${eurGlatt(BEDARF_EIGENER_HAUSSTAND)} monatlich, darin bis 510 € Warmmiete. In beiden Fällen wird das volle Kindergeld angerechnet. Für den Bedarf des Volljährigen haften zudem beide Elternteile anteilig nach ihren Einkommen (§ 1606 Abs. 3 BGB); dieser Rechner bildet nur die Haftung eines Elternteils ab.` },
+      { q: "Wann ist ein volljähriges Kind privilegiert?", a: `Nach § 1603 Abs. 2 Satz 2 BGB sind unverheiratete Kinder bis zur Vollendung des 21. Lebensjahres minderjährigen Kindern gleichgestellt, wenn sie im Haushalt eines Elternteils leben und sich in allgemeiner Schulausbildung befinden. Für sie gilt der niedrigere notwendige Selbstbehalt von ${eurGlatt(SELBSTBEHALT.notwendigErwerbstaetig)} statt ${eurGlatt(SELBSTBEHALT.angemessen)} – der Unterhaltspflichtige muss also mehr leisten.` },
       { q: "Wie lange zahle ich Unterhalt für mein Kind?", a: "Der Unterhaltsanspruch besteht mindestens bis zum vollendeten 18. Lebensjahr. Bei schulischer oder beruflicher Ausbildung (einschließlich Studium) verlängert sich der Anspruch bis zum Abschluss der ersten berufsqualifizierenden Ausbildung. Eine feste Altersgrenze von 25 Jahren gibt es im Unterhaltsrecht nicht – sie stammt aus dem Kindergeldrecht (§ 32 Abs. 4 EStG)." },
       { q: "Was sind Mehrbedarf und Sonderbedarf beim Kindesunterhalt?", a: "Mehrbedarf ist ein regelmäßig anfallender Bedarf, der über den Tabellenbetrag hinausgeht – etwa Kosten für Kindergarten, Nachhilfe, Musikunterricht oder eine Privatschule (§ 1610 Abs. 2 BGB). Sonderbedarf hingegen ist ein einmaliger, unvorhergesehener und außergewöhnlich hoher Bedarf, z. B. eine Zahnspange oder unerwartete Krankheitskosten (§ 1613 Abs. 2 BGB). Beide Elternteile tragen Mehr- und Sonderbedarf anteilig nach ihren Einkommensverhältnissen – nicht nur der Barunterhaltspflichtige. Sonderbedarf kann bis zu einem Jahr rückwirkend geltend gemacht werden." },
       { q: "Wie wird der Unterhalt beim Wechselmodell berechnet?", a: "Beim echten Wechselmodell (beide Elternteile betreuen das Kind annähernd zu gleichen Teilen) entfällt die klassische Aufteilung in Bar- und Betreuungsunterhalt. Stattdessen haften beide Eltern anteilig nach ihren Einkünften für den gesamten Bedarf des Kindes (BGH, Beschluss vom 11.01.2017, XII ZB 565/15). Der Bedarf wird anhand der zusammengerechneten Einkommen beider Eltern aus der Düsseldorfer Tabelle abgelesen. Dieser Rechner bildet das Residenzmodell ab, nicht das Wechselmodell." }
@@ -168,11 +170,11 @@ const year = new Date().getFullYear();
 </style>
 
 <script type="module">
-const { berechneKindesunterhalt, DT_2026, KINDERGELD } =
+const { berechneKindesunterhalt, DT_2027, KINDERGELD, BEDARF_EIGENER_HAUSSTAND } =
   await import(window.__base + 'scripts/unterhalt.js');
 
 // Zuordnung Bundesland → Oberlandesgericht und geltende Leitlinien, Stand
-// 01.01.2026. Die Bedarfssätze und Selbstbehalte stimmen in allen Leitlinien
+// 01.01.2027. Die Bedarfssätze und Selbstbehalte stimmen in allen Leitlinien
 // überein; sie unterscheiden sich in Einzelheiten der Einkommensbereinigung.
 const OLG = {
   NW:   { olg: 'OLG Düsseldorf, Hamm und Köln', ll: 'Leitlinien NRW' },
@@ -229,19 +231,19 @@ function berechne() {
 
   let html = '';
 
-  html += '<p class="rw-heading">Schritt 1 – Bedarf nach der Düsseldorfer Tabelle 2026</p>';
+  html += '<p class="rw-heading">Schritt 1 – Bedarf nach der Düsseldorfer Tabelle 2027</p>';
   html += '<table class="rechenweg-table"><tbody>';
   html += `<tr><td>Bereinigtes Nettoeinkommen</td><td>${fmt(nettoEinkommen)}</td></tr>`;
   html += `<tr><td>Altersstufe des Kindes</td><td>${r.altersstufe}. Stufe (${r.altersstufeLabel})</td></tr>`;
 
   if (r.einkommensgruppe === null) {
     html += `<tr><td>Volljährig mit eigenem Haushalt</td><td>Festbedarf statt Tabelle</td></tr>`;
-    html += `<tr class="note-row"><td colspan="2">Für volljährige Kinder außerhalb des Elternhaushalts gilt ein einheitlicher Bedarf von 990 €, darin 440 € Warmmiete und bis zu 100 € berufsbedingte Aufwendungen.</td></tr>`;
+    html += `<tr class="note-row"><td colspan="2">Für volljährige Kinder außerhalb des Elternhaushalts gilt ein einheitlicher Bedarf von ${fmtGlatt(BEDARF_EIGENER_HAUSSTAND)}, darin bis 510 € Warmmiete.</td></tr>`;
   } else {
     if (r.einkommensgruppeVorRueckstufung !== r.einkommensgruppe || anzahlBerechtigte !== 2) {
       html += `<tr><td>Einstufung bei ${anzahlBerechtigte} Berechtigten (Tabelle unterstellt 2)</td><td>Gruppe ${r.einkommensgruppeVorRueckstufung}</td></tr>`;
     }
-    html += `<tr><td>Einkommensgruppe</td><td>${r.einkommensgruppe} (bis ${fmtGlatt(DT_2026[r.einkommensgruppe - 1].bis)})</td></tr>`;
+    html += `<tr><td>Einkommensgruppe</td><td>${r.einkommensgruppe} (bis ${fmtGlatt(DT_2027[r.einkommensgruppe - 1].bis)})</td></tr>`;
   }
   html += `<tr class="sum-row"><td>Tabellenbetrag (Bedarf)</td><td>${fmt(r.bedarf)}</td></tr>`;
   if (r.ueberTabelle) {
@@ -298,7 +300,7 @@ function berechne() {
   const hinweisEl = $('olg-hinweis');
   hinweisEl.style.display = 'block';
   hinweisEl.innerHTML = `<strong>${olg.olg} – ${olg.ll}</strong><br>`
-    + `Bedarfssätze und Selbstbehalte stimmen 2026 in allen unterhaltsrechtlichen Leitlinien mit der Düsseldorfer Tabelle überein. `
+    + `Bedarfssätze und Selbstbehalte stimmen 2027 in allen unterhaltsrechtlichen Leitlinien mit der Düsseldorfer Tabelle überein. `
     + `Die Leitlinien unterscheiden sich in Einzelheiten der Einkommensbereinigung – etwa bei Fahrtkosten, Wohnvorteil oder der Behandlung von Überstunden. `
     + `Für den konkreten Fall gilt die jeweils aktuelle Fassung der ${olg.ll}.`;
 }

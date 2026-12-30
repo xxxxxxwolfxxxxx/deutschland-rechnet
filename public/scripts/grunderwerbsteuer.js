@@ -1,4 +1,8 @@
-// Grunderwerbsteuersätze der Bundesländer – Stand 10.08.2026
+// Grunderwerbsteuersätze der Bundesländer – Stand 10.08.2026, für 2027
+// nachgeprüft am 29.12.2026: Kein Land hat seinen Satz zum 1. Januar 2027
+// geändert (Recherche nach Landtagsbeschlüssen und Gesetzesänderungen ohne
+// Treffer; Berlin bestätigt 6 % auf
+// https://www.berlin.de/sen/finanzen/steuern/informationen-fuer-steuerzahler-/artikel.1049925.php).
 //
 // Die Grunderwerbsteuer ist eine Ländersteuer: jedes Bundesland legt seinen
 // Satz per eigenem Gesetz fest, es gibt keine Bundestabelle. Änderungen sind
@@ -37,7 +41,8 @@ export const STEUERSAETZE = Object.fromEntries(
  * Bundesgesetzlicher Steuersatz nach § 11 Abs. 1 GrEStG.
  *
  * Er gilt, solange ein Land nichts Abweichendes bestimmt hat – seit Art. 105
- * Abs. 2a Satz 2 GG dürfen die Länder das, und alle sechzehn haben es getan.
+ * Abs. 2a Satz 2 GG dürfen die Länder das. Fünfzehn Länder haben einen
+ * eigenen, höheren Satz; Bayern erhebt weiterhin den Bundessatz von 3,5 %.
  * Als Rückfallwert ist er trotzdem der einzig begründbare; die vorherigen
  * 5,0 Prozent waren gegriffen.
  */

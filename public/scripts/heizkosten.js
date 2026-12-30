@@ -28,12 +28,21 @@ export const CO2_FESTPREIS_EURO_JE_TONNE = {
 };
 
 // § 10 Abs. 1 Satz 2 BEHG: ab 2026 werden die Zertifikate versteigert.
-// § 10 Abs. 2 Satz 5 BEHG: für 2026 gilt dabei ein Preiskorridor.
+// § 10 Abs. 2 BEHG: für 2026 und 2027 gilt dabei ein Preiskorridor von 55 bis
+// 65 Euro. Den Korridor für 2027 hat das Dritte Gesetz zur Änderung des BEHG
+// vom 30.11.2026 (BGBl. 2026 I Nr. 359, verkündet am 02.12.2026) eingefügt,
+// weil der EU-Emissionshandel für Gebäude und Verkehr (ETS 2) erst 2028
+// beginnt. Quelle: https://www.gesetze-im-internet.de/behg/__10.html und
+// https://www.recht.bund.de/bgbl/1/2026/359/VO.html, abgerufen am 29.12.2026.
 export const CO2_PREISKORRIDOR_2026 = { min: 55, max: 65 };
+export const CO2_PREISKORRIDOR_2027 = { min: 55, max: 65 };
+
+// Jahr, für das der Rechner den CO2-Preis ansetzt.
+export const CO2_PREIS_JAHR = 2027;
 
 // Gerechnet wird mit dem Mindestpreis – der tatsächliche Auktionspreis steht
 // erst nach der Versteigerung fest und kann bis zum Höchstpreis liegen.
-export const CO2_PREIS_AKTUELL = CO2_PREISKORRIDOR_2026.min;
+export const CO2_PREIS_AKTUELL = CO2_PREISKORRIDOR_2027.min;
 
 // § 3 Abs. 3 CO2KostAufG: der ausgewiesene Preisbestandteil enthält die
 // darauf anfallende Umsatzsteuer.

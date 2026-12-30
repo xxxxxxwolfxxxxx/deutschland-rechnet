@@ -17,6 +17,7 @@ import {
   rentnerBeitraege,
 } from '../../../public/scripts/rentenwerte.js';
 import { berechneRente } from '../../../public/scripts/rentenrechner.js';
+import { SV_STAND } from '../../../public/scripts/sozialversicherung.js';
 
 // Alle Zahlen zur Buildzeit aus denselben Modulen, die auch der Rechner laedt.
 const eur = (n: number, d = 2) =>
@@ -31,6 +32,8 @@ const runde2 = (x: number) => Math.round(x * 100) / 100;
 // Das Stichjahr steht nicht im Fliesstext, es kommt aus dem Rechtsstand des
 // Moduls. Sonst laeuft der Artikel beim naechsten Jahreswechsel aus dem Tritt.
 const STICHJAHR = Number(RENTEN_STAND.slice(0, 4));
+// Jahr, für das Durchschnittsentgelt und Beitragsbemessungsgrenze gelten.
+const RECHENJAHR = Number(SV_STAND.slice(0, 4));
 
 // --- Beispielprofil --------------------------------------------------------
 // Ein Jahrgang ab 1964, weil dort beide Altersgrenzen ihren Endstand erreicht
@@ -234,8 +237,7 @@ const quellen = [
   { titel: '§ 76g SGB VI – Zuschlag an Entgeltpunkten für langjährige Versicherung (Grundrente)', url: 'https://www.gesetze-im-internet.de/sgb_6/__76g.html' },
   { titel: '§ 121 SGB VI – Allgemeine Berechnungsgrundsätze, Rundung', url: 'https://www.gesetze-im-internet.de/sgb_6/__121.html' },
   { titel: '§ 1 RWBestV 2026 – Aktueller Rentenwert ab 1. Juli 2026', url: 'https://www.gesetze-im-internet.de/rwbestv_2026/__1.html' },
-  { titel: '§ 3 SVBezGrV 2026 – Vorläufiges Durchschnittsentgelt', url: 'https://www.gesetze-im-internet.de/svbezgrv_2026/__3.html' },
-  { titel: '§ 4 SVBezGrV 2026 – Beitragsbemessungsgrenzen in der Rentenversicherung', url: 'https://www.gesetze-im-internet.de/svbezgrv_2026/__4.html' },
+  { titel: 'BMAS – SVBezGrV 2027: vorläufiges Durchschnittsentgelt und Beitragsbemessungsgrenzen', url: 'https://www.bmas.de/DE/Service/Gesetze-und-Gesetzesvorhaben/sozialversicherungs-rechengroessenverordnung-2027.html' },
   { titel: '§ 249a SGB V – Tragung der Krankenversicherungsbeiträge bei Rentenbezug', url: 'https://www.gesetze-im-internet.de/sgb_5/__249a.html' },
   { titel: '§ 59 SGB XI – Beitragstragung, Pflegebeitrag aus der Rente', url: 'https://www.gesetze-im-internet.de/sgb_11/__59.html' },
 ];
@@ -399,7 +401,10 @@ const quellen = [
     Übergangsregeln für vor 1952 Geborene (§§ 237, 237a SGB VI) – nach § 36 Satz 2
     SGB VI keine Altersrente. Für sie gibt es den Monat davor nicht. Diese
     Jahrgänge sind zugleich die einzigen, für die die oft zitierte „Rente mit 63
-    ohne Abschlag" je gegolten hat.
+    ohne Abschlag" je gegolten hat – allerdings erst seit dem 1. Juli 2014, als
+    § 236b SGB VI in Kraft trat. Der Jahrgang 1950 und die bis Mai 1951
+    Geborenen hatten das 63. Lebensjahr da schon vollendet und konnten die
+    abschlagsfreie Rente nicht mehr mit 63 beginnen.
   </p>
 
   <h3>Die Kehrseite: Das Privileg verfällt in {abstandMonate} Monaten</h3>
@@ -620,7 +625,7 @@ const quellen = [
     ein Jahr kann deshalb höchstens {zahl(MAX_ENTGELTPUNKTE_JAHR, 4)}
     {' '}Entgeltpunkte einbringen – die Grenze geteilt durch das vorläufige
     Durchschnittsentgelt von {eurGlatt(DURCHSCHNITTSENTGELT_VORLAEUFIG)}
-    {' '}(§ 70 Abs. 1 SGB VI, § 3 Abs. 2 und § 4 Abs. 1 SVBezGrV 2026). Wer mehr
+    {' '}(§ 70 Abs. 1 SGB VI, SVBezGrV {RECHENJAHR}). Wer mehr
     verdient, sammelt nicht schneller.
   </p>
 
@@ -629,7 +634,7 @@ const quellen = [
     Alle Beträge stehen in heutigen Werten. Der aktuelle Rentenwert von
     {' '}{eur(AKTUELLER_RENTENWERT)} je Entgeltpunkt gilt seit dem 1. Juli 2026
     (§ 1 RWBestV 2026), das vorläufige Durchschnittsentgelt und die
-    Beitragsbemessungsgrenze für {STICHJAHR}. Alle drei steigen künftig etwa im
+    Beitragsbemessungsgrenze für {RECHENJAHR}. Alle drei steigen künftig etwa im
     Gleichlauf mit den Löhnen. Wer unterstellt, dass sein eigenes Gehalt
     mitwächst, liest die Ergebnisse als heutige Kaufkraft – nicht als späteren
     Zahlbetrag.

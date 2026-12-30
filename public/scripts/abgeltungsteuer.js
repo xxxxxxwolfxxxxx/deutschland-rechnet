@@ -6,7 +6,7 @@
 // Kirchensteuer, und der Satz haengt am Bundesland, nicht am Bekenntnis.
 
 /** Rechtsstand dieser Werte. */
-export const RECHTSSTAND = '2026-01-01';
+export const RECHTSSTAND = '2027-01-01';
 
 /** § 32d Abs. 1 Satz 1 EStG – der Satz ohne Kirchensteuerpflicht. */
 export const ABGELTUNGSTEUERSATZ = 0.25;

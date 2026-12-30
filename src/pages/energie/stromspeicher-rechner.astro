@@ -16,7 +16,7 @@ const calc = CALCULATORS.find(c => c.slug === 'stromspeicher-rechner')!;
 const cat = CATEGORIES[calc.category];
 const year = new Date().getFullYear();
 
-// Einspeisevergütung nach § 21 Abs. 1 i. V. m. §§ 48, 49, 53 Abs. 1 EEG 2023 (Bundesnetzagentur) aus photovoltaik.js, Strompreis aus
+// Einspeisevergütung nach § 21 Abs. 1 Nr. 1, § 48 Abs. 2 und § 53 Abs. 2 EEG 2027 aus photovoltaik.js, Strompreis aus
 // strompreis.js. Speicherpreise stehen hier nicht: Sie kommen aus dem Angebot
 // des Nutzers. Statt eines erfundenen Marktpreises zeigt die Seite, bis zu
 // welchem Preis je kWh sich ein Speicher überhaupt tragen kann.
@@ -58,7 +58,7 @@ const faqs = [
   { q: 'Was ist der Unterschied zwischen Autarkiegrad und Eigenverbrauchsquote?', a: 'Der Autarkiegrad ist der Anteil Ihres Verbrauchs, den Sie selbst decken. Die Eigenverbrauchsquote ist der Anteil des erzeugten Stroms, den Sie selbst nutzen. Bei großer Anlage und kleinem Verbrauch liegen beide weit auseinander.' },
 ];
 
-const guideHtml = `<p>Ein Stromspeicher verdient nicht am Strom, den die Anlage erzeugt, sondern an der Umwidmung: Statt für ${dez(verguetungCent)} ct/kWh Einspeisevergütung nach § 21 Abs. 1 i. V. m. §§ 48, 49, 53 Abs. 1 EEG 2023 (Bundesnetzagentur, Anlagen bis 10 kWp) ins Netz zu gehen, ersetzt die gespeicherte Kilowattstunde am Abend Netzstrom zu ${dez(STROMPREIS_CENT)} ct/kWh (${STROMPREIS_QUELLE}). Die Differenz von ${dez(STROMPREIS_CENT - verguetungCent)} ct/kWh ist der wirtschaftliche Kern eines Speichers. Weil für jede abgegebene Kilowattstunde ${dez(1 / SPEICHER_WIRKUNGSGRAD, 3)} kWh geladen werden müssen, bleiben davon ${dez(spanneCent)} ct.</p>
+const guideHtml = `<p>Ein Stromspeicher verdient nicht am Strom, den die Anlage erzeugt, sondern an der Umwidmung: Statt für ${dez(verguetungCent)} ct/kWh Einspeisevergütung nach § 21 Abs. 1 Nr. 1, § 48 Abs. 2 und § 53 Abs. 2 EEG 2027 (Anlagen unter 20 kWp, Inbetriebnahme bis 31. Juli 2027) ins Netz zu gehen, ersetzt die gespeicherte Kilowattstunde am Abend Netzstrom zu ${dez(STROMPREIS_CENT)} ct/kWh (${STROMPREIS_QUELLE}). Die Differenz von ${dez(STROMPREIS_CENT - verguetungCent)} ct/kWh ist der wirtschaftliche Kern eines Speichers. Weil für jede abgegebene Kilowattstunde ${dez(1 / SPEICHER_WIRKUNGSGRAD, 3)} kWh geladen werden müssen, bleiben davon ${dez(spanneCent)} ct.</p>
 
 <h4>Bis zu welchem Preis sich ein Speicher trägt</h4>
 <p>Speicherpreise unterscheiden sich je Hersteller, Installation und Region stark; der Rechner nennt deshalb keinen Marktpreis, sondern rechnet mit dem Preis Ihres Angebots. Die Tabelle zeigt umgekehrt, wie viel ein Speicher je kWh Kapazität höchstens kosten darf, damit ihn die Ersparnis nach 10 oder 15 Jahren bezahlt hat:</p>
@@ -92,7 +92,7 @@ ${szenarienZeilen}
   <CalculatorShell
     calculator={calc}
     intro="Berechnen Sie, was ein Stromspeicher an Ihrer PV-Anlage im Jahr einspart, wann er sich zum Preis Ihres Angebots bezahlt macht und bis zu welchem Preis er sich überhaupt tragen kann."
-    sourceNote={`Einspeisevergütung nach § 21 Abs. 1 i. V. m. §§ 48, 49, 53 Abs. 1 EEG 2023 (Bundesnetzagentur), Strompreis nach ${STROMPREIS_QUELLE}, Jahresertrag ${SPEZIFISCHER_ERTRAG} kWh/kWp. Planungsannahmen: Wirkungsgrad ${Math.round(SPEICHER_WIRKUNGSGRAD * 100)} %, ${SPEICHER_NUTZTAGE} Ladetage, ${Math.round(DIREKTVERBRAUCH_ANTEIL * 100)} % Direktverbrauch. Der Speicherpreis ist Ihre Eingabe. Ohne Zinsen, Strompreisänderung und Alterung.`}
+    sourceNote={`Einspeisevergütung nach § 21 Abs. 1 Nr. 1, § 48 Abs. 2 und § 53 Abs. 2 EEG 2027 für PV-Anlagen unter 20 kWp (Zahlung unter dem Vorbehalt der EU-Beihilfegenehmigung nach § 104 EEG, Stand 29.12.2026 noch offen), Strompreis nach ${STROMPREIS_QUELLE}, Jahresertrag ${SPEZIFISCHER_ERTRAG} kWh/kWp. Planungsannahmen: Wirkungsgrad ${Math.round(SPEICHER_WIRKUNGSGRAD * 100)} %, ${SPEICHER_NUTZTAGE} Ladetage, ${Math.round(DIREKTVERBRAUCH_ANTEIL * 100)} % Direktverbrauch. Der Speicherpreis ist Ihre Eingabe. Ohne Zinsen, Strompreisänderung und Alterung.`}
     explanation="Ersparnis = zusätzlich selbst genutzte kWh × (Strompreis − Einspeisevergütung). Amortisation = Speicherpreis ÷ Ersparnis. Höchstpreis je kWh = Ersparnis × Jahre ÷ Kapazität."
     faqs={faqs}
   >
@@ -104,7 +104,7 @@ ${szenarienZeilen}
         </div>
         <div class="calc-group">
           <label for="pv_leistung">PV-Leistung (kWp)</label>
-          <input type="number" id="pv_leistung" min="0" max="30" value="10" step="0.5" />
+          <input type="number" id="pv_leistung" min="0" max="19.5" value="10" step="0.5" />
         </div>
         <div class="calc-group">
           <label for="stromverbrauch">Jahresstromverbrauch (kWh)</label>
@@ -142,10 +142,17 @@ const eur0 = (n) => n.toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' 
 const wert = (id) => parseFloat(document.getElementById(id).value) || 0;
 function berechne() {
   const speicher = wert('speicher');
-  const r = berechneStromspeicher({
-    speicher, pvLeistung: wert('pv_leistung'), stromverbrauch: wert('stromverbrauch'),
-    strompreis: wert('strompreis'), speicherkosten: wert('speicherkosten'),
-  });
+  let r;
+  try {
+    r = berechneStromspeicher({
+      speicher, pvLeistung: wert('pv_leistung'), stromverbrauch: wert('stromverbrauch'),
+      strompreis: wert('strompreis'), speicherkosten: wert('speicherkosten'),
+    });
+  } catch (fehler) {
+    document.getElementById('ersparnis').textContent = '—';
+    document.getElementById('details').textContent = fehler.message;
+    return;
+  }
   document.getElementById('ersparnis').textContent = eur(r.ersparnis);
   const teile = [
     `<span>Zusätzlich selbst genutzt: <strong>${r.speicherKwh.toLocaleString('de-DE')} kWh/Jahr</strong></span>`,

@@ -1,6 +1,6 @@
 // Kurzarbeitergeld nach §§ 95 ff. SGB III
 //
-// Rechtsstand: 2026-01-01
+// Rechtsstand: 2027-01-01
 // Primärquellen:
 // - § 96 SGB III   https://www.gesetze-im-internet.de/sgb_3/__96.html
 // - § 104 SGB III  https://www.gesetze-im-internet.de/sgb_3/__104.html
@@ -38,7 +38,7 @@
 import { STEUERKLASSEN } from './lohnsteuer.js';
 import { leistungsentgeltMonat, SOZIALVERSICHERUNGSPAUSCHALE } from './leistungsentgelt.js';
 
-export const KUG_STAND = '2026-01-01';
+export const KUG_STAND = '2027-01-01';
 
 export { SOZIALVERSICHERUNGSPAUSCHALE };
 
@@ -54,7 +54,11 @@ export const RUNDUNGSSTUFE = 20;
 /** § 104 Abs. 1 Satz 1 SGB III – gesetzliche Bezugsdauer. */
 export const BEZUGSDAUER_MONATE = 12;
 
-/** § 1 der Vierten Kurzarbeitergeldbezugsdauerverordnung – verlängerte Bezugsdauer, längstens bis 31.12.2026. */
+/**
+ * § 1 der Vierten Kurzarbeitergeldbezugsdauerverordnung – verlängerte Bezugsdauer,
+ * längstens bis 31.12.2026. Ausgelaufen; seit 1.1.2027 gilt wieder
+ * BEZUGSDAUER_MONATE (Bundesregierung, 21.12.2026).
+ */
 export const BEZUGSDAUER_MONATE_VERLAENGERT = 24;
 
 /** § 2 der Vierten Kurzarbeitergeldbezugsdauerverordnung. */

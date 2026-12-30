@@ -1,6 +1,6 @@
 // Steuerklassenwahl für Ehegatten und eingetragene Lebenspartner
 //
-// Rechtsstand: 2026-01-01
+// Rechtsstand: 2027-01-01
 // Rechtsgrundlagen:
 // - § 39b Abs. 2 EStG   Lohnsteuerabzug je Steuerklasse
 // - § 32a Abs. 5 EStG   Splittingverfahren

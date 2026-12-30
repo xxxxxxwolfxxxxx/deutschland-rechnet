@@ -1,6 +1,6 @@
 // Entfernungspauschale (Pendlerpauschale) nach § 9 Abs. 1 Satz 3 Nr. 4 EStG
 //
-// Rechtsstand: 2026-01-01
+// Rechtsstand: 2027-01-01 (Satz seit 2026 unverändert)
 // Primärquelle: https://www.gesetze-im-internet.de/estg/__9.html
 //
 // Seit 2026 gilt ein einheitlicher Satz von 0,38 Euro je vollem
@@ -10,7 +10,7 @@
 // Maßgeblich ist die einfache Entfernung, nicht Hin- und Rückweg, und nur
 // volle Kilometer der kürzesten Straßenverbindung.
 
-export const ENTFERNUNGSPAUSCHALE_STAND = '2026-01-01';
+export const ENTFERNUNGSPAUSCHALE_STAND = '2027-01-01';
 
 /** Satz je vollem Entfernungskilometer (§ 9 Abs. 1 Satz 3 Nr. 4 Satz 2 EStG). */
 export const ENTFERNUNGSPAUSCHALE_JE_KM = 0.38;

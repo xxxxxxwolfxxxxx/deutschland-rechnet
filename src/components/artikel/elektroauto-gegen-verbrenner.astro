@@ -14,7 +14,7 @@ import {
   LADESTROM_DATENSTAND,
 } from '../../../public/scripts/strompreis.js';
 // Fahrzeugdaten und Kraftstoffpreise aus der ADAC Autokostenuebersicht
-// (Stand 04/2026), zwei Varianten desselben Modells. Sie stehen in
+// (Stand 10/2026), zwei Varianten desselben Modells. Sie stehen in
 // adac-autokosten.js, weil der TCO-Rechner dieselben Werte vorbelegt.
 import {
   ADAC_STAND,
@@ -98,12 +98,21 @@ const befreiungJahreSpaet =
 
 // Restwert: eigene Auswertung der ADAC-Gebrauchtwagenpreise, siehe den Artikel
 // zur Wertverlustkurve. Der Anteil, der von der Preisdifferenz nach acht Jahren
-// noch im Fahrzeug steckt.
-const RESTWERT_NACH_ZWEI_JAHREN = 0.669;
-const JAEHRLICHE_VERLUSTQUOTE = 0.083;
-const RESTWERT_ELEKTRO_ZWEI_JAHRE = 0.630;
-const RESTWERT_VERBRENNER_ZWEI_JAHRE = 0.643;
-const RESTWERT_N = { elektro: 298, verbrenner: 1321 };
+// noch im Fahrzeug steckt. Ausgabe Herbst/Winter 2026/27 (Stand 10/2026),
+// Skript: werkzeuge/adac-gebrauchtwagenpreise/auswerten.py. Die Liste hat keine
+// Kraftstoffspalte; für den Antriebsvergleich zählen nur Zeilen, deren
+// Bezeichnung den Antrieb eindeutig nennt (ohne Hybride und Gas).
+const RESTWERT_NACH_ZWEI_JAHREN = 0.628;
+const JAEHRLICHE_VERLUSTQUOTE = 0.079;
+const RESTWERT_ELEKTRO_ZWEI_JAHRE = 0.595;
+const RESTWERT_VERBRENNER_ZWEI_JAHRE = 0.590;
+const RESTWERT_N = { elektro: 307, verbrenner: 897 };
+const RESTWERT_ABSTAND = Math.abs(RESTWERT_VERBRENNER_ZWEI_JAHRE - RESTWERT_ELEKTRO_ZWEI_JAHRE);
+// Der Text setzt für beide Antriebe dieselbe Quote an und spricht von keinem
+// erkennbaren Wertverfall der Elektroautos.
+if (RESTWERT_ABSTAND > 0.02) {
+  throw new Error('elektroauto-gegen-verbrenner: Restwerte der Antriebe liegen nicht mehr nah beieinander');
+}
 
 const restwertquoteNachHaltedauer =
   RESTWERT_NACH_ZWEI_JAHREN * (1 - JAEHRLICHE_VERLUSTQUOTE) ** (HALTEDAUER_JAHRE - 2);
@@ -122,11 +131,22 @@ const bilanz = ladewege.map((l) => {
 });
 const bilanzHeim = bilanz[0];
 const bilanzAc = bilanz[1];
+const bilanzDc = bilanz[2];
+const bilanzAdhoc = bilanz[3];
+// Text: zu Hause deutlich günstiger, Normalladen noch im Plus, Schnellladen
+// praktisch Gleichstand (unter 300 € über die Haltedauer), ad hoc klar teurer.
+if (!(bilanzHeim.saldo > bilanzAc.saldo && bilanzAc.saldo > 0
+  && Math.abs(bilanzDc.saldo * HALTEDAUER_JAHRE) < 300 && bilanzAdhoc.saldo < 0)) {
+  throw new Error('elektroauto-gegen-verbrenner: Bilanz der Ladewege widerspricht dem Text');
+}
 
 const eur = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' €';
 const eurGenau = (n: number) =>
   n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-const eurVz = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '') + eur(Math.abs(n));
+const eurVz = (n: number) => {
+  const r = Math.round(n);
+  return (r > 0 ? '+' : r < 0 ? '−' : '') + eur(Math.abs(r));
+};
 const zahl = (n: number, stellen = 1) =>
   n.toLocaleString('de-DE', { minimumFractionDigits: stellen, maximumFractionDigits: stellen });
 const prozent = (n: number, stellen = 1) => zahl(n * 100, stellen) + ' %';
@@ -135,13 +155,13 @@ const datum = (iso: string) => new Date(iso).toLocaleDateString('de-DE', { day: 
 ---
 <RechnerArtikel
   titel="Elektroauto gegen Verbrenner: Die Rechnung entscheidet sich an der Steckdose"
-  lead={`Ob sich ein Elektroauto rechnet, hängt weniger vom Auto ab als davon, wo es lädt. Derselbe Opel Corsa kostet als Stromer über ${HALTEDAUER_JAHRE} Jahre ${eur(Math.abs(bilanzHeim.saldo * HALTEDAUER_JAHRE))} weniger, wenn zu Hause geladen wird – und ${eur(Math.abs(bilanz[2].saldo * HALTEDAUER_JAHRE))} mehr, wenn öffentlich schnellgeladen wird. Zwischen beiden Fällen liegt kein Auto, nur eine Steckdose.`}
+  lead={`Ob sich ein Elektroauto rechnet, hängt weniger vom Auto ab als davon, wo es lädt. Derselbe Opel Corsa kostet als Stromer über ${HALTEDAUER_JAHRE} Jahre ${eur(Math.abs(bilanzHeim.saldo * HALTEDAUER_JAHRE))} weniger, wenn zu Hause geladen wird – öffentlich schnellgeladen bleibt davon praktisch nichts übrig (${eurVz(bilanzDc.saldo * HALTEDAUER_JAHRE)}). Zwischen beiden Fällen liegt kein Auto, nur eine Steckdose.`}
   datum="2026-08-14"
   quellen={[
     { titel: 'KraftStG § 3d – Steuerbefreiung für Elektrofahrzeuge', url: 'https://www.gesetze-im-internet.de/kraftstg/__3d.html' },
     { titel: 'KraftStG § 9 – Steuersätze (Abs. 2: halbe Gewichtssteuer)', url: 'https://www.gesetze-im-internet.de/kraftstg/__9.html' },
-    { titel: 'ADAC Autokostenübersicht Frühjahr/Sommer 2026 (PDF)', url: 'https://assets.adac.de/Autodatenbank/Autokosten/autokostenuebersicht.pdf' },
-    { titel: 'ADAC Gebrauchtwagenpreise Frühjahr/Sommer 2026 (PDF, DAT-Notierungen)', url: 'https://assets.adac.de/Autodatenbank/Autokosten/gebrauchtwagenpreise.pdf' },
+    { titel: 'ADAC Autokostenübersicht Herbst/Winter 2026 (PDF)', url: 'https://assets.adac.de/Autodatenbank/Autokosten/autokostenuebersicht.pdf' },
+    { titel: 'ADAC Gebrauchtwagenpreise Herbst/Winter 2026/27 (PDF, DAT-Notierungen)', url: 'https://assets.adac.de/Autodatenbank/Autokosten/gebrauchtwagenpreise.pdf' },
     { titel: `${STROMPREIS_QUELLE} (Haushaltsstrompreis)`, url: 'https://www.bdew.de/service/daten-und-grafiken/bdew-strompreisanalyse/' },
     { titel: `${LADESTROM_QUELLE} (öffentliche Ladepreise)`, url: 'https://www.lichtblick.de/ladesaeulencheck/' },
     { titel: `${LADESTROM_ADHOC_QUELLE} (Ad-hoc-Preis an der Autobahn)`, url: LADESTROM_ADHOC_QUELLE_URL },
@@ -185,9 +205,8 @@ const datum = (iso: string) => new Date(iso).toLocaleDateString('de-DE', { day: 
     Median {prozent(RESTWERT_ELEKTRO_ZWEI_JAHRE)} ihres Neupreises
     ({ganz(RESTWERT_N.elektro)} Fahrzeuge), Verbrenner
     {' '}{prozent(RESTWERT_VERBRENNER_ZWEI_JAHRE)} ({ganz(RESTWERT_N.verbrenner)}
-    {' '}Fahrzeuge). Der Abstand beträgt
-    {' '}{zahl((RESTWERT_VERBRENNER_ZWEI_JAHRE - RESTWERT_ELEKTRO_ZWEI_JAHRE) * 100, 1)}
-    {' '}Prozentpunkte. Die verbreitete Erzählung vom dramatischen Wertverfall der
+    {' '}Fahrzeuge; gezählt nur Modelle, deren Bezeichnung den Antrieb eindeutig nennt).
+    Der Abstand beträgt {zahl(RESTWERT_ABSTAND * 100, 1)} Prozentpunkte. Die verbreitete Erzählung vom dramatischen Wertverfall der
     Elektroautos findet in den Notierungen derzeit keine Entsprechung.
   </p>
 
@@ -359,23 +378,22 @@ const datum = (iso: string) => new Date(iso).toLocaleDateString('de-DE', { day: 
     </li>
     <li>
       <strong>Wer öffentlich normallädt</strong>, landet bei
-      {' '}{eurVz(bilanzAc.saldo * HALTEDAUER_JAHRE)} – praktisch ein Nullsummenspiel,
-      das jede Abweichung bei Rabatt, Fahrleistung oder Strompreis kippen kann.
+      {' '}{eurVz(bilanzAc.saldo * HALTEDAUER_JAHRE)} – deutlich weniger als zu Hause.
     </li>
     <li>
-      <strong>Wer überwiegend schnelllädt</strong>, zahlt drauf: beim öffentlichen
-      Schnellladen mit {zahl(schnellladen.cent, 0)} ct je Kilowattstunde
-      {' '}{eur(Math.abs(bilanz[2].saldo * HALTEDAUER_JAHRE))} über
-      {' '}{HALTEDAUER_JAHRE} Jahre, ohne Ladevertrag an der Autobahn sogar
-      {' '}{eur(Math.abs(bilanz[3].saldo * HALTEDAUER_JAHRE))}.
+      <strong>Wer überwiegend schnelllädt</strong>, landet beim öffentlichen
+      Schnellladen mit {zahl(schnellladen.cent, 0)} ct je Kilowattstunde bei
+      {' '}{eurVz(bilanzDc.saldo * HALTEDAUER_JAHRE)} über {HALTEDAUER_JAHRE} Jahre –
+      praktisch ein Nullsummenspiel, das jede Abweichung bei Rabatt, Fahrleistung
+      oder Strompreis kippen kann. Ohne Ladevertrag an der Autobahn zahlt er
+      {' '}{eur(Math.abs(bilanzAdhoc.saldo * HALTEDAUER_JAHRE))} drauf.
     </li>
   </ul>
   <p>
     Die entscheidende Frage vor dem Kauf lautet damit nicht „Elektro oder Verbrenner",
     sondern: <strong>Habe ich einen eigenen Stellplatz mit Stromanschluss?</strong> Wer
     ihn hat, trifft eine wirtschaftlich klare Entscheidung. Wer zur Miete ohne
-    Stellplatz wohnt, trifft eine, die sich über die Betriebskosten nicht begründen
-    lässt.
+    Stellplatz wohnt, trifft eine, die an den Preisen der öffentlichen Säulen hängt.
   </p>
 
   <h3>Was die Rechnung offen lässt</h3>
@@ -412,7 +430,7 @@ const datum = (iso: string) => new Date(iso).toLocaleDateString('de-DE', { day: 
   </ul>
 
   <p class="hinweis">
-    Fahrzeug- und Kostendaten: ADAC Autokostenübersicht {ADAC_STAND} (Stand 04/2026),
+    Fahrzeug- und Kostendaten: ADAC Autokostenübersicht {ADAC_STAND} (Stand 10/2026),
     Standardannahmen {ADAC_HALTEDAUER_MONATE} Monate und {ganz(KM_PRO_JAHR)} km im Jahr,
     ohne Finanzierungszinsen. Kfz-Steuer berechnet nach KraftStG in der Fassung vom
     {' '}22.12.2025, Stichtag {datum(STICHTAG)}. Ladepreise: {STROMPREIS_QUELLE} und

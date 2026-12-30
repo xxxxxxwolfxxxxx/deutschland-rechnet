@@ -1,6 +1,6 @@
 // Renten-Schnellrechner nach der Rentenformel des § 64 SGB VI
 //
-// Rechtsstand: 2026-07-01
+// Rechtsstand: 2027-01-01 (Rentenwert seit 2026-07-01)
 //
 // Monatsbetrag = persönliche Entgeltpunkte × Rentenartfaktor × aktueller
 // Rentenwert, wobei die persönlichen Entgeltpunkte nach § 66 Abs. 1 SGB VI die

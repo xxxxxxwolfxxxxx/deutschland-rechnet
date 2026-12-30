@@ -44,12 +44,12 @@ const faqs = [
   { q: 'Wie hoch ist der maximale Zuschuss?', a: 'Das Wohngeld ist nicht durch einen festen Höchstbetrag gedeckelt, sondern durch die Formel selbst. Begrenzt wird die berücksichtigungsfähige Miete: Sie zählt höchstens bis zur Summe aus dem Höchstbetrag nach Anlage 1 zum WoGG und der Klimakomponente. Die Höchstbeträge hängen von Haushaltsgröße und Mietenstufe ab und stehen in der Tabelle weiter unten.' },
   { q: 'Muss ich Wohngeld beantragen?', a: 'Ja, Wohngeld wird nicht automatisch gezahlt. Der Antrag geht an die Wohngeldbehörde der Gemeinde oder des Kreises. Wohngeld wird in der Regel für zwölf Monate bewilligt; danach ist ein Weiterleistungsantrag nötig.' },
   { q: 'Was ist die Mietenstufe und wie finde ich meine?', a: 'Die Mietenstufe bildet ab, wie stark das Mietenniveau einer Gemeinde vom Bundesdurchschnitt abweicht (§ 12 Abs. 2 bis 5 WoGG). Es gibt sieben Stufen: Stufe I liegt mehr als 15 Prozent unter dem Durchschnitt, Stufe VII mindestens 35 Prozent darüber. Welche Stufe für Ihre Gemeinde gilt, steht in der Anlage zu § 1 Abs. 3 der Wohngeldverordnung; die Wohngeldbehörde nennt sie Ihnen ebenfalls.' },
-  { q: 'Was sind Heizkostenentlastung und Klimakomponente?', a: `Beides sind Zuschläge, die seit der Reform zum 01.01.2023 fest im Gesetz stehen. Die Klimakomponente nach § 12 Abs. 7 WoGG erhöht den Höchstbetrag für die Miete, die Heizkostenentlastung nach § 12 Abs. 6 WoGG kommt nach § 11 Abs. 1 WoGG zusätzlich auf die zu berücksichtigende Miete – sie unterliegt dem Höchstbetrag also nicht. Für einen Einpersonenhaushalt sind das ${euro(klimakomponente(1))} und ${euro(heizkostenentlastung(1))} im Monat.` },
+  { q: 'Was sind Heizkostenentlastung und Klimakomponente?', a: `Beides sind Zuschläge, die seit der Reform zum 01.01.2023 fest im Gesetz stehen. Die Klimakomponente nach § 12 Abs. 1 WoGG (seit 2027 in Anlage 1, vorher Abs. 7) erhöht den Höchstbetrag für die Miete, die Heizkostenentlastung nach § 12 Abs. 6 WoGG kommt nach § 11 Abs. 1 WoGG zusätzlich auf die zu berücksichtigende Miete – sie unterliegt dem Höchstbetrag also nicht. Für einen Einpersonenhaushalt sind das ${euro(klimakomponente(1))} und ${euro(heizkostenentlastung(1))} im Monat.` },
 ];
 ---
 <Layout
   title={`Wohngeld-Rechner ${year}`}
-  description="Wohngeld 2026 berechnen – Anspruchshöhe nach Haushaltsgröße, Einkommen und Mietstufe nach WoGG."
+  description="Wohngeld 2027 berechnen – Anspruchshöhe nach Haushaltsgröße, Einkommen und Mietstufe nach WoGG."
   canonicalPath="/familie/wohngeld-rechner/"
   categoryColor={cat.color}
   categoryLight={cat.colorLight}
@@ -62,7 +62,7 @@ const faqs = [
   <CalculatorShell
     calculator={calc}
     intro="Mit dem Wohngeld-Rechner prüfen Sie Ihren Anspruch auf Wohngeld. Erfahren Sie, ob Ihnen ein Mietzuschuss oder Lastenzuschuss zusteht und wie hoch dieser ausfallen kann."
-    sourceNote="Berechnung nach § 19 WoGG mit den Anlagen 1 bis 3 in der Fassung vom 01.01.2025 (BGBl. 2024 I Nr. 314)."
+    sourceNote="Berechnung nach § 19 WoGG mit den Beträgen der Anlagen 1 bis 3 vom 01.01.2025 (BGBl. 2024 I Nr. 314). Sie gelten 2027 unverändert, weil die Fortschreibung zum 01.01.2027 ausgesetzt ist (§ 43 Abs. 11 WoGG, BGBl. 2026 I Nr. 423)."
     explanation="Das Wohngeld wird nach der Formel des § 19 Abs. 1 WoGG berechnet. Entscheidend sind die Haushaltsgröße, das Gesamteinkommen nach § 13 WoGG und die zu berücksichtigende Miete nach § 11 WoGG, die durch den Höchstbetrag der Mietenstufe begrenzt wird. Seit der Reform zum 01.01.2023 kommen die Heizkostenentlastung und die Klimakomponente nach § 12 Abs. 6 und 7 WoGG hinzu."
     faqs={faqs}
   >

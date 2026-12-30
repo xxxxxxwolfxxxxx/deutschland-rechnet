@@ -8,7 +8,8 @@ import {
   BEHG_STANDARDWERTE,
   BRENNSTOFFE,
   CO2_PREIS_AKTUELL,
-  CO2_PREISKORRIDOR_2026,
+  CO2_PREISKORRIDOR_2027,
+  CO2_PREIS_JAHR,
   CO2_FESTPREIS_EURO_JE_TONNE,
   UMSATZSTEUERSATZ,
   HEIZKOSTEN_STAND,
@@ -35,7 +36,7 @@ const fFluessig = emissionsfaktor('fluessiggas');
 
 // Preis je Kilogramm CO2 einschliesslich Umsatzsteuer (§ 3 Abs. 3 CO2KostAufG).
 const preisJeKg = (CO2_PREIS_AKTUELL / 1000) * (1 + UMSATZSTEUERSATZ);
-const preisJeKgMax = (CO2_PREISKORRIDOR_2026.max / 1000) * (1 + UMSATZSTEUERSATZ);
+const preisJeKgMax = (CO2_PREISKORRIDOR_2027.max / 1000) * (1 + UMSATZSTEUERSATZ);
 // Arbeitspreis Erdgas je Kilowattstunde in Euro.
 const arbeitspreis = BRENNSTOFFE.gas.arbeitspreisCent / 100;
 
@@ -252,7 +253,7 @@ const grenzfallStufeNachher = stufeNachGesetz(grenzfallNachher * fGas);
 
 // --- 7. Einordnung des CO2-Preises ---------------------------------------
 const preisStart = CO2_FESTPREIS_EURO_JE_TONNE[2021];
-const preisFaktorSeit2021 = CO2_PREIS_AKTUELL / preisStart;
+const preisFaktorSeit2021 = CO2_FESTPREIS_EURO_JE_TONNE[2025] / preisStart;
 const standLesbar = (() => {
   const [j, m] = HEIZKOSTEN_STAND.split('-');
   return new Date(Number(j), Number(m) - 1, 1).toLocaleDateString('de-DE', {
@@ -287,7 +288,7 @@ const quellen = [
     url: 'https://www.gesetze-im-internet.de/co2kostaufg/__8.html',
   },
   {
-    titel: '§ 10 BEHG – Veräußerung der Emissionszertifikate, Preiskorridor 2026',
+    titel: '§ 10 BEHG – Veräußerung der Emissionszertifikate, Preiskorridor 2026 und 2027',
     url: 'https://www.gesetze-im-internet.de/behg/__10.html',
   },
   {
@@ -701,11 +702,11 @@ const quellen = [
   <p>
     Der CO₂-Preis ist eine bewegliche Größe. Seit dem Start bei
     {' '}{eurGlatt(preisStart)} je Tonne im Jahr 2021 hat er sich nach § 10 Abs. 2
-    BEHG auf {eurGlatt(CO2_PREIS_AKTUELL)} im Jahr 2025 erhöht, das
+    BEHG auf {eurGlatt(CO2_FESTPREIS_EURO_JE_TONNE[2025])} im Jahr 2025 erhöht, das
     {' '}{zahl(preisFaktorSeit2021, 1)}-Fache des Startwerts. Seit 2026 werden die
-    Zertifikate nach § 10 Abs. 1 Satz 2 BEHG versteigert, für dieses Jahr gilt ein
-    Preiskorridor zwischen {eurGlatt(CO2_PREISKORRIDOR_2026.min)} und
-    {' '}{eurGlatt(CO2_PREISKORRIDOR_2026.max)}. Alle Beträge hier rechnen mit dem
+    Zertifikate nach § 10 Abs. 1 Satz 2 BEHG versteigert, für {CO2_PREIS_JAHR} gilt ein
+    Preiskorridor zwischen {eurGlatt(CO2_PREISKORRIDOR_2027.min)} und
+    {' '}{eurGlatt(CO2_PREISKORRIDOR_2027.max)}. Alle Beträge hier rechnen mit dem
     Mindestpreis; am Höchstpreis wären sie um
     {' '}{proz((preisJeKgMax / preisJeKg - 1) * 100)} höher. Der Arbeitspreis von
     {' '}{zahl(arbeitspreisCent, 2)} Cent ist eine Marktannahme und auf der

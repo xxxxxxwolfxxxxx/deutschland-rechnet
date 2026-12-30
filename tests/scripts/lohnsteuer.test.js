@@ -126,13 +126,13 @@ describe('vorsorgepauschale', () => {
 
   it('deckelt jeden Teilbetrag an seiner Beitragsbemessungsgrenze', () => {
     const hoch = vorsorgepauschale({ jahresarbeitslohn: 500000, steuerklasse: 1, kinder: 1 });
-    expect(hoch).toBeCloseTo(101400 * 0.093 + 69750 * 0.0845 + 69750 * 0.018, 2);
+    expect(hoch).toBeCloseTo(106200 * 0.093 + 76500 * 0.0845 + 76500 * 0.018, 2);
   });
 
   it('rechnet für Kinderlose mit dem höheren Pflegesatz', () => {
     const ohne = vorsorgepauschale({ jahresarbeitslohn: 36000, steuerklasse: 1, kinder: 0 });
     const mit = vorsorgepauschale({ jahresarbeitslohn: 36000, steuerklasse: 1, kinder: 1 });
-    expect(ohne - mit).toBeCloseTo(36000 * 0.006, 2);
+    expect(ohne - mit).toBeCloseTo(36000 * 0.009, 2);
   });
 
   it('kennt den sächsischen Sonderweg nicht – § 39b nennt den bundeseinheitlichen Satz', () => {
@@ -173,13 +173,13 @@ describe('jahreslohnsteuer', () => {
   it.each([
     [24000, 1, 1, 1093],
     [36000, 1, 1, 3576],
-    [36000, 1, 0, 3517],
+    [36000, 1, 0, 3488],
     [48000, 1, 1, 6382],
     [36000, 2, 1, 2441],
     [36000, 6, 1, 8062],
     [60000, 3, 2, 4954],
     [60000, 5, 1, 15801],
-    [108000, 1, 1, 26729],
+    [108000, 1, 1, 26251],
   ])('%i € Jahreslohn, Steuerklasse %i, %i Kind(er) → %i €', (lohn, sk, kinder, erwartet) => {
     expect(jahreslohnsteuer({ jahresarbeitslohn: lohn, steuerklasse: sk, kinder })).toBe(erwartet);
   });

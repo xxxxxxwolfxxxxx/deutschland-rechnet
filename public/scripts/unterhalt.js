@@ -1,4 +1,4 @@
-// Kindesunterhalt nach der Düsseldorfer Tabelle, Stand 01.01.2026
+// Kindesunterhalt nach der Düsseldorfer Tabelle, Stand 01.01.2027
 //
 // Die Tabelle ist kein Gesetz, sondern eine Leitlinie des OLG Düsseldorf, der
 // die Familiensenate aller Oberlandesgerichte folgen. Ihre erste Einkommens-
@@ -17,16 +17,16 @@
 //   3. Der Selbstbehalt ist die absolute Untergrenze. Er ist NICHT der
 //      Bedarfskontrollbetrag – der greift früher und wirkt anders.
 //
-// Quellen, abgerufen am 14.08.2026:
-//   Düsseldorfer Tabelle Stand 01.01.2026 nebst Anmerkungen, OLG Düsseldorf
-//     https://www.olg-duesseldorf.nrw.de/infos/Duesseldorfer_Tabelle/
+// Quellen, abgerufen am 29.12.2026:
+//   Düsseldorfer Tabelle Stand 01.01.2027 nebst Anmerkungen, OLG Düsseldorf
+//     https://www.olg-duesseldorf.nrw.de/infos/Duesseldorfer_Tabelle/Tabelle-2027/DT_2027.pdf
 //   Unterhaltsrechtliche Leitlinien der Familiensenate in Nordrhein-Westfalen
-//     Stand 01.01.2026, Nr. 21 (Selbstbehalte)
-//     https://www.olg-hamm.nrw.de/infos/Leitlinien-NRW/LL-NRW-2026.pdf
-//   Siebte Verordnung zur Änderung der Mindestunterhaltsverordnung
-//     vom 15.11.2024 (Mindestunterhalt 2026)
+//     Stand 01.01.2027, Nr. 21 (Selbstbehalte)
+//     https://www.olg-duesseldorf.nrw.de/infos/Duesseldorfer_Tabelle/Tabelle-2027/Leitlinien-NRW-2027.pdf
+//   Achte Verordnung zur Änderung der Mindestunterhaltsverordnung
+//     vom 14.12.2026, BGBl. 2026 I Nr. 376 (Mindestunterhalt 2027)
 //   § 1612b BGB (Kindergeldanrechnung), § 1603 BGB (Selbstbehalt),
-//   § 66 Abs. 1 EStG (Kindergeld 259 € ab 01.01.2026)
+//   § 66 Abs. 1 EStG (Kindergeld 259 €, von der Tabelle 2027 zugrunde gelegt)
 //
 // NICHT abgebildet, weil das Formular die nötigen Angaben nicht erhebt:
 //   Mehr- und Sonderbedarf (§§ 1610 Abs. 2, 1613 Abs. 2 BGB), Wechselmodell
@@ -36,24 +36,24 @@
 
 export const KINDERGELD = 259;
 
-// Mindestunterhalt 2026 der ersten drei Altersstufen. Der Satz der vierten
+// Mindestunterhalt 2027 der ersten drei Altersstufen. Der Satz der vierten
 // Stufe ist kein eigener Mindestunterhalt, sondern mit 125 % des Satzes der
-// zweiten Altersstufe abgeleitet: Math.ceil(558 * 1.25) = 698.
-export const MINDESTUNTERHALT = [486, 558, 653];
+// zweiten Altersstufe abgeleitet: Math.ceil(571 * 1.25) = 714.
+export const MINDESTUNTERHALT = [497, 571, 669];
 const BEDARF_VOLLJAEHRIG = Math.ceil(MINDESTUNTERHALT[1] * 1.25);
 
 // Volljährige mit eigenem Hausstand haben einen von der Tabelle unabhängigen
-// Festbedarf, darin 440 € Warmmiete und bis zu 100 € berufsbedingte Kosten.
-export const BEDARF_EIGENER_HAUSSTAND = 990;
+// Festbedarf, darin bis 510 € Warmmiete (Anm. A IV der Tabelle).
+export const BEDARF_EIGENER_HAUSSTAND = 1100;
 
 export const SELBSTBEHALT = {
   // § 1603 Abs. 2 BGB, gegenüber minderjährigen und diesen gleichgestellten
-  // Kindern. Darin 520 € Warmmiete.
-  notwendigErwerbstaetig: 1450,
-  notwendigNichtErwerbstaetig: 1200,
-  // § 1603 Abs. 1 BGB, gegenüber sonstigen volljährigen Kindern. Darin 650 €
+  // Kindern. Darin 560 € Warmmiete.
+  notwendigErwerbstaetig: 1490,
+  notwendigNichtErwerbstaetig: 1240,
+  // § 1603 Abs. 1 BGB, gegenüber sonstigen volljährigen Kindern. Darin 700 €
   // Warmmiete. Für Erwerbstätige und Nichterwerbstätige gleich hoch.
-  angemessen: 1750,
+  angemessen: 1800,
 };
 
 // Zuschlag je Einkommensgruppe auf den Mindestunterhalt: Gruppen 2 bis 5 je
@@ -65,9 +65,9 @@ const OBERGRENZEN = [2100, 2500, 2900, 3300, 3700, 4100, 4500, 4900, 5300, 5700,
 // Der Bedarfskontrollbetrag der ersten Gruppe ist in der Tabelle nicht als
 // eigener Wert ausgewiesen, sondern entspricht dem jeweils einschlägigen
 // Selbstbehalt. Deshalb hier null – er wird zur Laufzeit eingesetzt.
-const KONTROLLBETRAEGE = [null, 1750, 1850, 1950, 2050, 2150, 2250, 2350, 2450, 2550, 2850, 3250, 3750, 4350, 5050];
+const KONTROLLBETRAEGE = [null, 1800, 1900, 2000, 2100, 2200, 2300, 2400, 2500, 2600, 2900, 3300, 3800, 4400, 5100];
 
-export const DT_2026 = OBERGRENZEN.map((bis, i) => ({
+export const DT_2027 = OBERGRENZEN.map((bis, i) => ({
   gruppe: i + 1,
   bis,
   saetze: [...MINDESTUNTERHALT, BEDARF_VOLLJAEHRIG].map(
@@ -138,11 +138,11 @@ export function berechneKindesunterhalt({
     ueberTabelle = einkommen > OBERGRENZEN[OBERGRENZEN.length - 1];
 
     let idx = OBERGRENZEN.findIndex(grenze => einkommen <= grenze);
-    if (idx === -1) idx = DT_2026.length - 1;
+    if (idx === -1) idx = DT_2027.length - 1;
 
     // Anmerkung A der Tabelle: Ab- und Zuschläge bei abweichender Zahl der
     // Berechtigten erfolgen über die Einstufung, nicht über das Einkommen.
-    idx = Math.min(DT_2026.length - 1, Math.max(0, idx + (2 - berechtigte)));
+    idx = Math.min(DT_2027.length - 1, Math.max(0, idx + (2 - berechtigte)));
     einkommensgruppeVorRueckstufung = idx + 1;
 
     // Rückstufung, solange dem Pflichtigen der Bedarfskontrollbetrag nach
@@ -150,14 +150,14 @@ export function berechneKindesunterhalt({
     // Zahlbeträge für alle Berechtigten – bei stark unterschiedlichem Alter
     // der Kinder ist das eine Näherung.
     while (idx > 0) {
-      const zahlbetragTest = Math.max(0, DT_2026[idx].saetze[stufe] - kindergeldAnrechnung);
-      const kontrolle = DT_2026[idx].bedarfskontrollbetrag ?? selbstbehalt;
+      const zahlbetragTest = Math.max(0, DT_2027[idx].saetze[stufe] - kindergeldAnrechnung);
+      const kontrolle = DT_2027[idx].bedarfskontrollbetrag ?? selbstbehalt;
       if (einkommen - zahlbetragTest * berechtigte >= kontrolle) break;
       idx -= 1;
       rueckstufung = true;
     }
 
-    bedarf = DT_2026[idx].saetze[stufe];
+    bedarf = DT_2027[idx].saetze[stufe];
     einkommensgruppe = idx + 1;
   }
 
@@ -188,7 +188,7 @@ export function berechneKindesunterhalt({
     privilegiert,
     anzahlBerechtigte: berechtigte,
     bedarfskontrollbetrag: einkommensgruppe
-      ? (DT_2026[einkommensgruppe - 1].bedarfskontrollbetrag ?? selbstbehalt)
+      ? (DT_2027[einkommensgruppe - 1].bedarfskontrollbetrag ?? selbstbehalt)
       : null,
   };
 }

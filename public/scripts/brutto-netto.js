@@ -1,6 +1,6 @@
 // Brutto-Netto-Rechner
 //
-// Rechtsstand: 2026-01-01
+// Rechtsstand: 2027-01-01
 //
 // Das Modul rechnet selbst nichts aus, was woanders schon steht: Der Tarif
 // kommt aus einkommensteuer.js, der Lohnsteuerabzug aus lohnsteuer.js, die

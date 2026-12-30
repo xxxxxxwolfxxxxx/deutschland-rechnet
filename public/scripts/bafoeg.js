@@ -1,6 +1,10 @@
 // BAföG für Studierende: Bedarf, Anrechnung des Elterneinkommens und des Vermögens
 //
-// Quellen (https://www.gesetze-im-internet.de/baf_g/, abgerufen am 14.09.2026):
+// Quellen (https://www.gesetze-im-internet.de/baf_g/, abgerufen am 14.09.2026,
+// am 29.12.2026 für §§ 13 und 21 unverändert bestätigt). Die BAföG-Novelle
+// (Regierungsentwurf BT-Drs. 21/8405: Wohnpauschale 440 € ab 01.04.2027,
+// Grundbedarf 503 € ab Wintersemester 2027/28) ist am 29.12.2026 weder
+// beschlossen noch verkündet; die Beträge unten gelten bis dahin weiter.
 // - § 13 Abs. 1 Nr. 2, Abs. 2: Grundbedarf 475 €, Wohnen 59 € bei den Eltern, 380 € auswärts
 // - § 13a Abs. 1: Zuschläge 102 € Kranken-, 35 € Pflegeversicherung
 // - § 21 Abs. 1 und 2: Einkommen = positive Einkünfte minus Einkommen- und

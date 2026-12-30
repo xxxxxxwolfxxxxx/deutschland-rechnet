@@ -1,8 +1,14 @@
 // Wohngeld nach dem Wohngeldgesetz (WoGG)
 //
-// Rechtsstand: 2025-01-01 (Dynamisierung nach § 43 WoGG, BGBl. 2024 I Nr. 314).
-// Die Höchstbeträge und Koeffizienten werden alle zwei Jahre angepasst; die
-// nächste Anpassung greift zum 01.01.2027.
+// Beträge mit Stand 2025-01-01 (Dynamisierung nach § 43 WoGG, BGBl. 2024 I
+// Nr. 314). Sie gelten auch 2027 unverändert: Das Gesetz zur Vereinfachung und
+// Fortentwicklung des Wohngeldgesetzes vom 21.12.2026 (BGBl. 2026 I Nr. 423,
+// in Kraft 01.01.2027) setzt die Fortschreibung zum 01.01.2027 aus (§ 43
+// Abs. 11 WoGG n. F.), lässt die Formel (Anlage 2) und die Heizkosten-
+// entlastung (§ 12 Abs. 6) unverändert und führt die Klimakomponente mit
+// unveränderten Beträgen in Anlage 1 (bisher § 12 Abs. 7).
+//   https://www.recht.bund.de/bgbl/1/2026/423/VO.html
+//   Beschlussempfehlung BT-Drs. 21/9694, https://dserver.bundestag.de/btd/21/096/2109694.pdf
 //
 // Primärquellen:
 // - § 11 WoGG   https://www.gesetze-im-internet.de/wogg/__11.html
@@ -182,7 +188,7 @@ export const HEIZKOSTENENTLASTUNG = {
   mehrbetrag: 27.6,
 };
 
-/** Klimakomponente als Zuschlag zu den Höchstbeträgen (§ 12 Abs. 7 WoGG). */
+/** Klimakomponente als Zuschlag zu den Höchstbeträgen (§ 12 Abs. 1, Anlage 1 WoGG; bis 2026 § 12 Abs. 7). */
 export const KLIMAKOMPONENTE = {
   betraege: [19.2, 24.8, 29.6, 34.4, 39.2],
   mehrbetrag: 4.8,
@@ -219,7 +225,7 @@ export function heizkostenentlastung(haushaltsgroesse) {
 }
 
 /**
- * Klimakomponente (§ 12 Abs. 7 WoGG).
+ * Klimakomponente (§ 12 Abs. 1 Satz 2, Anlage 1 WoGG).
  *
  * @param {number} haushaltsgroesse Zahl der zu berücksichtigenden Haushaltsmitglieder
  * @returns {number} Betrag im Monat, in Euro

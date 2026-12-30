@@ -1,12 +1,14 @@
 // Durchschnittlicher Haushaltsstrompreis in Deutschland
 //
-// Primärquelle: BDEW-Strompreisanalyse April 2026 (Datenstand 04/2026,
-// veröffentlicht am 15. April 2026), Folie 4 und Folie 12.
-// https://www.bdew.de/service/daten-und-grafiken/bdew-strompreisanalyse/
-// Abgerufen am 12.08.2026.
+// Primärquelle: BDEW-Strompreisanalyse Oktober 2026 (Datenstand 10/2026,
+// veröffentlicht am 28. Oktober 2026), Folie 9.
+// https://www.bdew.de/media/documents/BDEW_Strompreisanalyse_102026_1.pdf
+// Abgerufen am 29.12.2026. Eine Ausgabe für 2027 liegt noch nicht vor; die
+// Umlagen 2027 sind zwar veröffentlicht, ein Mittelwert aus Umlagen 2027 und
+// Beschaffungs- und Netzkosten 2026 wäre aber keine belegte Zahl.
 //
-// Amtlicher Vergleichswert: Statistisches Bundesamt, Pressemitteilung Nr. 111
-// vom 31. März 2026 (Strompreise für Haushalte im 2. Halbjahr 2025).
+// Amtlicher Vergleichswert: Statistisches Bundesamt, Pressemitteilung Nr. 345
+// vom 30. September 2026 (Strompreise für Haushalte im 1. Halbjahr 2026).
 //
 // Warum es diese Datei gibt: Der Stromkosten-Rechner startete mit 31 ct/kWh im
 // Eingabefeld, nannte in der Beschreibung und in der FAQ 36-40 ct/kWh und
@@ -27,16 +29,16 @@
 //     deshalb heizkosten.js mit einem eigenen, niedrigeren Arbeitspreis.
 
 /** Bezeichnung der Primärquelle für Quellenangaben auf den Seiten. */
-export const STROMPREIS_QUELLE = 'BDEW-Strompreisanalyse April 2026';
+export const STROMPREIS_QUELLE = 'BDEW-Strompreisanalyse Oktober 2026';
 
 export const STROMPREIS_QUELLE_URL =
   'https://www.bdew.de/service/daten-und-grafiken/bdew-strompreisanalyse/';
 
 /** Datenstand der Analyse, nicht das Abrufdatum. */
-export const STROMPREIS_DATENSTAND = 'April 2026';
+export const STROMPREIS_DATENSTAND = 'Oktober 2026';
 
 /** Tag, an dem die Quelle für dieses Modul geprüft wurde (ISO). */
-export const STROMPREIS_ABGERUFEN_AM = '2026-08-12';
+export const STROMPREIS_ABGERUFEN_AM = '2026-12-29';
 
 /** Jahresverbrauch des Musterhaushalts, auf den sich der Preis bezieht. */
 export const STROMPREIS_REFERENZVERBRAUCH_KWH = 3500;
@@ -47,22 +49,22 @@ export const STROMPREIS_REFERENZVERBRAUCH_KWH = 3500;
  * Gesamtpreis einschließlich aller Steuern, Abgaben und Umlagen sowie des
  * anteiligen Grundpreises bei 3.500 kWh Jahresverbrauch.
  */
-export const STROMPREIS_CENT_PRO_KWH = 37.0;
+export const STROMPREIS_CENT_PRO_KWH = 37.3;
 
 /** Derselbe Preis in Euro je kWh – abgeleitet, nicht zweite Zahl. */
 export const STROMPREIS_EURO_PRO_KWH = STROMPREIS_CENT_PRO_KWH / 100;
 
 /**
- * Steuern, Abgaben und Umlagen im Einzelnen, in Cent je kWh (Folie 12).
+ * Steuern, Abgaben und Umlagen im Einzelnen, in Cent je kWh (Folie 9).
  *
  * Die EEG-Umlage fehlt hier nicht versehentlich: Sie wurde zum 1. Juli 2022
  * auf null gesetzt (§ 60 Abs. 1a EEG 2021, seither aus dem EEG gestrichen) und
  * ist kein Bestandteil des Strompreises mehr.
  */
 export const STROMPREIS_UMLAGEN = Object.freeze({
-  mehrwertsteuer: 5.91,
+  mehrwertsteuer: 5.95,
   stromsteuer: 2.05,
-  konzessionsabgabe: 1.665,
+  konzessionsabgabe: 1.666,
   besondereNetznutzung: 1.559,
   offshoreNetzumlage: 0.941,
   kwkgUmlage: 0.446,
@@ -71,31 +73,34 @@ export const STROMPREIS_UMLAGEN = Object.freeze({
 const UMLAGEN_SUMME = Object.values(STROMPREIS_UMLAGEN).reduce((a, b) => a + b, 0);
 
 /**
- * Die drei Blöcke des Strompreises in Cent je kWh (Folie 4 und 12).
+ * Die drei Blöcke des Strompreises in Cent je kWh (Folie 9).
  *
  * Die Summe weicht um wenige Hundertstel vom Gesamtpreis ab; der BDEW weist
  * selbst auf Rundungsdifferenzen zwischen Komponenten und Summe hin.
  */
 export const STROMPREIS_BESTANDTEILE = Object.freeze({
-  beschaffungUndVertrieb: 15.17,
-  netzentgelt: 9.26,
+  beschaffungUndVertrieb: 15.41,
+  netzentgelt: 9.24,
   steuernAbgabenUmlagen: UMLAGEN_SUMME,
 });
 
 /**
  * Amtlicher Vergleichswert des Statistischen Bundesamts.
  *
- * Er liegt deutlich über dem BDEW-Wert, weil er anders erhoben wird: Destatis
+ * Er liegt über dem BDEW-Wert, weil er anders erhoben wird: Destatis
  * erfasst mengengewichtet, was Haushalte in bestehenden Verträgen tatsächlich
- * zahlen, der BDEW dagegen, was am Markt neu abschließbar ist. Die Differenz
- * ist ungefähr das, was ein Haushalt durch einen Tarifwechsel gewinnen kann.
+ * zahlen, der BDEW dagegen, was am Markt neu abschließbar ist. Beide Werte
+ * beziehen sich zudem auf verschiedene Zeiträume (Destatis: 1. Halbjahr 2026,
+ * BDEW: Jahresverlauf 2026 bis Oktober), die Differenz ist deshalb nur ein
+ * grober Anhaltspunkt für den Vorteil eines Tarifwechsels.
  */
 export const STROMPREIS_AMTLICH = Object.freeze({
-  quelle: 'Statistisches Bundesamt, Pressemitteilung Nr. 111 vom 31. März 2026',
-  quelleUrl: 'https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/03/PD26_111_61243.html',
-  zeitraum: '2. Halbjahr 2025',
-  centProKwh: 40.55,
-  verbrauchsband: '2.500 bis 5.000 kWh',
+  quelle: 'Statistisches Bundesamt, Pressemitteilung Nr. 345 vom 30. September 2026',
+  quelleUrl: 'https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/09/PD26_345_61243.html',
+  zeitraum: '1. Halbjahr 2026',
+  // Durchschnitt über alle Verbrauchsgruppen privater Haushalte; die
+  // Pressemitteilung nennt keinen Wert für ein einzelnes Verbrauchsband.
+  centProKwh: 37.97,
 });
 
 // ---------------------------------------------------------------------------

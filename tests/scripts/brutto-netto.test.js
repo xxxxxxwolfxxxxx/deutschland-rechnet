@@ -6,7 +6,7 @@ import { BUNDESLAENDER } from '../../public/scripts/bundeslaender.js';
 const basisNW = { steuerklasse: 1, kinder: 1, bundesland: 'NW', kirchensteuer: false };
 
 // Referenzwerte aus § 39b Abs. 2 EStG, § 32a EStG, SolzG 1995 und den
-// Beitragssätzen 2026. Bis zum 11.08.2026 zog der Rechner den Grundfreibetrag
+// Beitragssätzen 2027 (Tarif 2026 gilt fort, siehe einkommensteuer.js). Bis zum 11.08.2026 zog der Rechner den Grundfreibetrag
 // zusätzlich vom Bruttolohn ab und rechnete die vollen Sozialabgaben statt der
 // Vorsorgepauschale gegen. Bei 3.000 € Brutto kamen so 61,58 € Lohnsteuer im
 // Monat heraus statt 298,00 €.
@@ -15,7 +15,7 @@ describe('Lohnsteuer im Nettolohn', () => {
     [2000, 91.08],
     [3000, 298.0],
     [4000, 531.83],
-    [9000, 2227.42],
+    [9000, 2187.58],
   ])('%i € brutto, Steuerklasse I, ein Kind → %f € Lohnsteuer', (brutto, erwartet) => {
     expect(berechneNettoGehalt({ ...basisNW, bruttoMonat: brutto }).lohnsteuer).toBeCloseTo(erwartet, 2);
   });
@@ -53,7 +53,7 @@ describe('Solidaritätszuschlag', () => {
   });
 
   it('fällt bei 9.000 € brutto an', () => {
-    expect(berechneNettoGehalt({ ...basisNW, bruttoMonat: 9000 }).soli).toBeCloseTo(63.26, 2);
+    expect(berechneNettoGehalt({ ...basisNW, bruttoMonat: 9000 }).soli).toBeCloseTo(58.52, 2);
   });
 
   it('setzt in Steuerklasse III die doppelte Freigrenze an', () => {
@@ -76,7 +76,7 @@ describe('Sozialabgaben im Nettolohn', () => {
   it('Kinderlose zahlen mehr Pflegeversicherung', () => {
     const mit = berechneNettoGehalt({ ...basisNW, bruttoMonat: 3000, kinder: 1 });
     const ohne = berechneNettoGehalt({ ...basisNW, bruttoMonat: 3000, kinder: 0 });
-    expect(ohne.pflegeversicherung).toBeCloseTo(72.0, 2);
+    expect(ohne.pflegeversicherung).toBeCloseTo(81.0, 2);
     expect(mit.pflegeversicherung).toBeCloseTo(54.0, 2);
   });
 

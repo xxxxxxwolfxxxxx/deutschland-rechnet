@@ -10,7 +10,7 @@ import {
 } from '../../../public/scripts/rentenwerte.js';
 import { BEITRAGSSAETZE } from '../../../public/scripts/sozialversicherung.js';
 
-// Alle Zahlen zum Jahr 2026 stammen aus denselben Modulen, die der Rechner
+// Alle Zahlen zum Jahr 2027 stammen aus denselben Modulen, die der Rechner
 // oben laedt. Die historische Reihe steht in keinem Modul und ist deshalb
 // hier offengelegt – Quelle jeweils der Gesetzestext, nicht eine Sekundaer-
 // darstellung.
@@ -22,7 +22,7 @@ const eur2 = (n: number) => zahl(n, 2) + ' €';
 const pkt = (n: number) => zahl(n, 4);
 const proz = (n: number, d = 1) => zahl(n, d) + ' %';
 
-// --- Die Obergrenze des Jahres 2026 ---------------------------------------
+// --- Die Obergrenze des Jahres 2027 ---------------------------------------
 const MAX_PUNKTE = MAX_ENTGELTPUNKTE_JAHR;
 const entgeltFuerZweiPunkte = 2 * DURCHSCHNITTSENTGELT_VORLAEUFIG;
 const luecke = entgeltFuerZweiPunkte - BBG_RENTE_JAHR;
@@ -56,8 +56,8 @@ if (weitDarueber.entgeltpunkte !== anDerGrenze.entgeltpunkte
 }
 
 // --- Was ein Entgeltpunkt kostet ------------------------------------------
-// Beitragssatz der allgemeinen Rentenversicherung 2026: 18,6 % (Bekanntmachung
-// der Beitragssaetze 2026 – RVBeitrSBek 2026). Getragen wird er nach § 168
+// Beitragssatz der allgemeinen Rentenversicherung 2027: 18,6 % (Bekanntmachung
+// der Beitragssaetze 2027 – RVBeitrSBek 2027, BGBl. 2026 I Nr. 375). Getragen wird er nach § 168
 // Abs. 1 Nr. 1 SGB VI je zur Haelfte von Beschaeftigtem und Arbeitgeber.
 const BEITRAGSSATZ = BEITRAGSSAETZE.rentenversicherung;
 const preisJePunkt = Math.round(DURCHSCHNITTSENTGELT_VORLAEUFIG * BEITRAGSSATZ * 100) / 100;
@@ -66,20 +66,24 @@ const jahreBisRueckfluss = preisJePunkt / AKTUELLER_RENTENWERT / 12;
 const jahreBisRueckflussAN = anteilBeschaeftigter / AKTUELLER_RENTENWERT / 12;
 
 // --- Die historische Reihe ------------------------------------------------
-// Durchschnittsentgelte: Anlage 1 SGB VI. Die Werte fuer 2025 und 2026 sind
-// dort als vorlaeufig gekennzeichnet, alle frueheren sind endgueltig.
+// Durchschnittsentgelte: Anlage 1 SGB VI. Die Werte fuer 2026 und 2027 sind
+// vorlaeufig, alle frueheren endgueltig. Das endgueltige Durchschnittsentgelt
+// 2025 (49.147 €, vorlaeufig waren 50.493 €) und das vorlaeufige fuer 2027
+// (53.452 €) bestimmt die SVBezGrV 2027 (Werte laut BMAS).
 // Beitragsbemessungsgrenzen der allgemeinen Rentenversicherung: Anlage 2
 // SGB VI. Bis 2024 galt im Beitrittsgebiet nach Anlage 2a SGB VI eine eigene,
 // niedrigere Grenze; seit 2025 gilt bundesweit dieselbe.
 const DURCHSCHNITTSENTGELT: Record<number, number> = {
   2015: 35363, 2016: 36187, 2017: 37077, 2018: 38212, 2019: 39301, 2020: 39167,
-  2021: 40463, 2022: 42053, 2023: 44732, 2024: 47085, 2025: 50493, 2026: 51944,
+  2021: 40463, 2022: 42053, 2023: 44732, 2024: 47085, 2025: 49147, 2026: 51944,
+  2027: 53452,
 };
 const BEMESSUNGSGRENZE: Record<number, number> = {
   2015: 72600, 2016: 74400, 2017: 76200, 2018: 78000, 2019: 80400, 2020: 82800,
   2021: 85200, 2022: 84600, 2023: 87600, 2024: 90600, 2025: 96600, 2026: 101400,
+  2027: 106200,
 };
-const VORLAEUFIG = [2025, 2026];
+const VORLAEUFIG = [2026, 2027];
 
 const reihe = Object.keys(DURCHSCHNITTSENTGELT)
   .map(Number)
@@ -127,8 +131,15 @@ function wachstum(werte: Record<number, number>, jahr: number) {
 const wechseljahr = erstesJahrUnterZwei.jahr;
 const grenzeWachstumWechsel = wachstum(BEMESSUNGSGRENZE, wechseljahr);
 const entgeltWachstumWechsel = wachstum(DURCHSCHNITTSENTGELT, wechseljahr);
-const grenzeWachstum2026 = wachstum(BEMESSUNGSGRENZE, 2026);
-const entgeltWachstum2026 = wachstum(DURCHSCHNITTSENTGELT, 2026);
+const grenzeWachstumLetztes = wachstum(BEMESSUNGSGRENZE, letzte.jahr);
+const entgeltWachstumLetztes = wachstum(DURCHSCHNITTSENTGELT, letzte.jahr);
+
+// Zusicherung 6a: Der Absatz „Umgekehrt geht es genauso“ setzt voraus, dass
+// im letzten Jahr die Grenze schneller wuchs und der Hoechstwert stieg.
+if (!(grenzeWachstumLetztes > entgeltWachstumLetztes)
+  || !(letzte.hoechstpunkte > reihe[reihe.length - 2].hoechstpunkte)) {
+  throw new Error('Rentenpunkte-Artikel: Im letzten Jahr stieg der Hoechstwert nicht wie beschrieben.');
+}
 
 // Zusicherung 6: Die Ursache muss wirklich das schnellere Durchschnittsentgelt
 // sein und nicht etwas anderes. Das Verhaeltnis der Wachstumsfaktoren muss die
@@ -170,9 +181,9 @@ if (!(faktorEingetreten > faktorAngesetzt)) {
 }
 
 // --- Knappschaft ----------------------------------------------------------
-// § 4 Abs. 1 Nr. 2 SVBezGrV 2026: eigene Beitragsbemessungsgrenze der
-// knappschaftlichen Rentenversicherung, 124.800 € im Jahr.
-const BBG_KNAPPSCHAFT = 124800;
+// SVBezGrV 2027: eigene Beitragsbemessungsgrenze der knappschaftlichen
+// Rentenversicherung, 130.800 € im Jahr (BMAS).
+const BBG_KNAPPSCHAFT = 130800;
 const maxPunkteKnappschaft = Math.round((BBG_KNAPPSCHAFT / DURCHSCHNITTSENTGELT_VORLAEUFIG) * 1e4) / 1e4;
 ---
 <RechnerArtikel
@@ -186,10 +197,10 @@ const maxPunkteKnappschaft = Math.round((BBG_KNAPPSCHAFT / DURCHSCHNITTSENTGELT_
     { titel: '§ 69 SGB VI – Bestimmung des vorläufigen Durchschnittsentgelts', url: 'https://www.gesetze-im-internet.de/sgb_6/__69.html' },
     { titel: 'Anlage 1 SGB VI – Durchschnittsentgelte', url: 'https://www.gesetze-im-internet.de/sgb_6/anlage_1.html' },
     { titel: 'Anlage 2 SGB VI – Beitragsbemessungsgrenzen', url: 'https://www.gesetze-im-internet.de/sgb_6/anlage_2.html' },
-    { titel: '§ 3, § 4 SVBezGrV 2026 – Durchschnittsentgelt und Beitragsbemessungsgrenzen 2026', url: 'https://www.gesetze-im-internet.de/svbezgrv_2026/' },
+    { titel: 'BMAS – SVBezGrV 2027: Durchschnittsentgelt und Beitragsbemessungsgrenzen 2027', url: 'https://www.bmas.de/DE/Service/Gesetze-und-Gesetzesvorhaben/sozialversicherungs-rechengroessenverordnung-2027.html' },
     { titel: '§ 3 SVBezGrV 2024 – vorläufiges Durchschnittsentgelt 2024', url: 'https://www.gesetze-im-internet.de/svbezgrv_2024/__3.html' },
     { titel: '§ 1 RWBestV 2026 – aktueller Rentenwert ab 1. Juli 2026', url: 'https://www.gesetze-im-internet.de/rwbestv_2026/__1.html' },
-    { titel: 'RVBeitrSBek 2026 – Beitragssätze in der Rentenversicherung 2026', url: 'https://www.gesetze-im-internet.de/rvbeitrsbek_2026/BJNR1230A0025.html' },
+    { titel: 'RVBeitrSBek 2027 – Beitragssätze in der Rentenversicherung 2027', url: 'https://www.gesetze-im-internet.de/rvbeitrsbek_2027/BJNR1770A0026.html' },
   ]}
 >
   <h3>Die Obergrenze ist eine Division, keine politische Zahl</h3>
@@ -265,8 +276,8 @@ const maxPunkteKnappschaft = Math.round((BBG_KNAPPSCHAFT / DURCHSCHNITTSENTGELT_
   </table>
 
   <p class="ra-hinweis">
-    * Für {VORLAEUFIG.map((j) => String(j)).join(' und ')} weist Anlage 1 SGB VI bislang nur
-    ein vorläufiges Durchschnittsentgelt aus. Die Höchstpunkte dieser beiden Zeilen können
+    * Für {VORLAEUFIG.map((j) => String(j)).join(' und ')} gibt es bislang nur ein
+    vorläufiges Durchschnittsentgelt. Die Höchstpunkte dieser beiden Zeilen können
     sich deshalb noch verschieben. Alle früheren Werte sind endgültig.
   </p>
 
@@ -299,7 +310,7 @@ const maxPunkteKnappschaft = Math.round((BBG_KNAPPSCHAFT / DURCHSCHNITTSENTGELT_
 
   <p>
     Umgekehrt geht es genauso. {letzte.jahr} stieg die Bemessungsgrenze um
-    {' '}{proz(grenzeWachstum2026)}, das Durchschnittsentgelt nur um {proz(entgeltWachstum2026)} –
+    {' '}{proz(grenzeWachstumLetztes)}, das Durchschnittsentgelt nur um {proz(entgeltWachstumLetztes)} –
     und der Höchstwert kletterte von {pkt(reihe[reihe.length - 2].hoechstpunkte)} wieder auf
     {' '}{pkt(letzte.hoechstpunkte)}. Zwei Punkte sind damit trotzdem nicht erreicht.
   </p>
@@ -387,8 +398,8 @@ const maxPunkteKnappschaft = Math.round((BBG_KNAPPSCHAFT / DURCHSCHNITTSENTGELT_
   </p>
 
   <p>
-    <strong>Die knappschaftliche Rentenversicherung.</strong> Für sie gilt nach § 4 Abs. 1 Nr. 2
-    SVBezGrV 2026 eine eigene, höhere Beitragsbemessungsgrenze von {eur0(BBG_KNAPPSCHAFT)} im
+    <strong>Die knappschaftliche Rentenversicherung.</strong> Für sie gilt nach der
+    SVBezGrV {letzte.jahr} eine eigene, höhere Beitragsbemessungsgrenze von {eur0(BBG_KNAPPSCHAFT)} im
     Jahr. Dieselbe Division ergibt dort {pkt(maxPunkteKnappschaft)} Punkte. Der Rechner oben
     bildet die allgemeine Rentenversicherung ab.
   </p>

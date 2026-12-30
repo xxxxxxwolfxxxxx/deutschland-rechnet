@@ -61,8 +61,8 @@ export const ARTIKEL: Artikel[] = [
   },
   {
     slug: 'arbeitslosengeld-60-prozent-regel-bricht',
-    titel: 'Warum die 60-Prozent-Regel nur bis 5.812,50 Euro brutto stimmt',
-    teaser: 'Bei 3.000 € brutto liegt das Arbeitslosengeld nah an der bekannten 60-Prozent-Faustregel. Ab 5.812,50 € beginnt dieser Anteil zu sinken, und ab 8.450 € brutto steht das Arbeitslosengeld ganz still: Bei 15.000 € brutto ist es exakt derselbe Betrag wie bei 8.450 € – weil § 151 SGB III das Bemessungsentgelt an der Beitragsbemessungsgrenze der Arbeitslosenversicherung kappt.',
+    titel: 'Warum die 60-Prozent-Regel nur bis 6.375 Euro brutto stimmt',
+    teaser: 'Bei 3.000 € brutto liegt das Arbeitslosengeld nah an der bekannten 60-Prozent-Faustregel. Ab 6.375 € beginnt dieser Anteil zu sinken, und ab 8.850 € brutto steht das Arbeitslosengeld ganz still: Bei 15.000 € brutto ist es exakt derselbe Betrag wie bei 8.850 € – weil § 151 SGB III das Bemessungsentgelt an der Beitragsbemessungsgrenze der Arbeitslosenversicherung kappt.',
     datum: '2026-09-28',
     thema: 'Geld',
     rechner: ['arbeitslosengeld-rechner'],
@@ -151,7 +151,7 @@ export const ARTIKEL: Artikel[] = [
   },
   {
     slug: 'doppelte-rate-oder-doppelte-laufzeit',
-    titel: 'Doppelte Rate verdoppelt das Ergebnis – doppelte Laufzeit versechsfacht den Gewinn',
+    titel: 'Doppelte Rate verdoppelt das Ergebnis – doppelte Laufzeit versechsfacht bei 5 % Rendite den Gewinn',
     teaser: 'Wer die monatliche Sparrate verdoppelt, verdoppelt Endkapital und Gewinn – exakt, nicht ungefähr. Wer stattdessen doppelt so lange spart, bekommt bei 5 % Rendite nicht das Doppelte, sondern das 3,65-fache Kapital und das 6,05-fache im Gewinn. Der Grund: Die Rate steckt nur additiv in der Rechnung, die Laufzeit dagegen im Exponenten des Zinseszinses.',
     datum: '2026-09-23',
     thema: 'Geld',
@@ -224,7 +224,7 @@ export const ARTIKEL: Artikel[] = [
   {
     slug: 'zweiter-rentenpunkt-unerreichbar',
     titel: 'Die Obergrenze ist eine Division, keine politische Zahl',
-    teaser: 'Ein Entgeltpunkt kostet 51.944 € Bruttoentgelt, Beiträge werden aber nur bis 101.400 € erhoben. Daraus folgt eine Decke von 1,9521 Punkten im Jahr – die fehlenden 0,0479 sind mit keinem Gehalt zu bekommen. Bis 2022 war das anders. Warum der Wert 2023 unter zwei fiel, liegt an zwei Fortschreibungen, von denen eine mit dem Doppelten der Lohnveränderung rechnet.',
+    teaser: 'Ein Entgeltpunkt kostet 53.452 € Bruttoentgelt, Beiträge werden aber nur bis 106.200 € erhoben. Daraus folgt eine Decke von 1,9868 Punkten im Jahr – die fehlenden 0,0132 sind mit keinem Gehalt zu bekommen. Bis 2022 war das anders. Warum der Wert 2023 unter zwei fiel, liegt an zwei Fortschreibungen, von denen eine mit dem Doppelten der Lohnveränderung rechnet.',
     datum: '2026-09-23',
     thema: 'Familie',
     rechner: ['rentenpunkte-rechner'],
@@ -385,9 +385,9 @@ export const ARTIKEL: Artikel[] = [
   },
   {
     slug: 'schnellladen-gegen-benzin-schwelle',
-    titel: 'Am Schnelllader trennen Strom und Benzin vier Prozent',
-    teaser: 'Der Corsa verbraucht nach Norm 5,1 l Benzin oder 15,7 kWh Strom. Daraus folgt eine Schwelle von 62,37 ct je kWh: Mit Haushaltsstrom darf das E-Auto 69 % mehr verbrauchen und fährt trotzdem billiger, am Schnelllader nur noch 3,9 %. Keiner der 11 Ad-hoc-Preise, die der ADAC an Autobahnen erhoben hat, liegt unter der Schwelle.',
-    datum: '2026-09-17',
+    titel: 'Ohne Ladevertrag ist die Autobahn meist teurer als Benzin',
+    teaser: 'Der Corsa verbraucht nach Norm 5,1 l Benzin oder 15,7 kWh Strom. Bei 2,23 € je Liter folgt daraus eine Schwelle von 72,44 ct je kWh: Mit Haushaltsstrom darf das E-Auto 94 % mehr verbrauchen und fährt trotzdem billiger, am Schnelllader noch 21 %. Ohne Ladevertrag liegen aber nur 2 der 11 Ad-hoc-Preise, die der ADAC an Autobahnen erhoben hat, unter der Schwelle.',
+    datum: '2026-12-30',
     thema: 'Auto',
     rechner: ['spritkosten-vergleich', 'elektroauto-tco-rechner'],
     aufRechnerseite: true,
@@ -485,7 +485,7 @@ export const ARTIKEL: Artikel[] = [
   {
     slug: 'strompreis-zusammensetzung',
     titel: 'Woraus der Strompreis besteht – und warum ein Anbieterwechsel nur die Hälfte trifft',
-    teaser: 'Von 37,00 ct je Kilowattstunde entfallen 18,05 ct auf Beschaffung und Vertrieb – der einzige Teil, über den ein Tarifwechsel verhandelt. Die übrigen 51,2 Prozent stehen fest, bevor ein Vertrag unterschrieben ist: Ein Prozent Rabatt senkt die Jahresrechnung um 0,49 Prozent. Dazu die Frage, warum „34 Prozent Steuern und Abgaben" nicht heißt, dass der Staat 34 Prozent bekommt.',
+    teaser: 'Von 37,30 ct je Kilowattstunde entfallen 18,34 ct auf Beschaffung und Vertrieb – der einzige Teil, über den ein Tarifwechsel verhandelt. Die übrigen 50,8 Prozent stehen fest, bevor ein Vertrag unterschrieben ist: Ein Prozent Rabatt senkt die Jahresrechnung um 0,49 Prozent. Dazu die Frage, warum „34 Prozent Steuern und Abgaben" nicht heißt, dass der Staat 34 Prozent bekommt.',
     datum: '2026-08-27',
     thema: 'Energie',
     rechner: ['stromkosten-rechner', 'waermepumpe-rechner', 'stromspeicher-rechner'],
@@ -494,7 +494,7 @@ export const ARTIKEL: Artikel[] = [
   {
     slug: 'kindesunterhalt-volljaehrigkeit',
     titel: 'Kindesunterhalt: Warum der 18. Geburtstag den Zahlbetrag senkt',
-    teaser: 'Der Bedarf steigt, der überwiesene Betrag sinkt – in allen fünfzehn Einkommensgruppen, um 39,50 bis 77,50 € im Monat. Dazu die Spanne von 856 €, in der jeder zusätzliche Euro vollständig an die Kinder geht, und der Euro an der Gruppengrenze, der 1.080 € im Jahr auslöst.',
+    teaser: 'Der Bedarf steigt, der überwiesene Betrag sinkt – in allen fünfzehn Einkommensgruppen, um 39,50 bis 84,50 € im Monat. Dazu die Spanne von 882 €, in der jeder zusätzliche Euro vollständig an die Kinder geht, und der Euro an der Gruppengrenze, der 1.104 € im Jahr auslöst.',
     datum: '2026-08-27',
     thema: 'Familie',
     rechner: ['unterhaltsrechner', 'ehegattenunterhalt-rechner', 'kindergeld-rechner'],
@@ -530,7 +530,7 @@ export const ARTIKEL: Artikel[] = [
   {
     slug: 'pflegeversicherung-beitrag-und-luecke',
     titel: 'Pflegeversicherung: Der Beitrag ist die kleine Zahl',
-    teaser: 'Ein Kinderloser mit 3.000 € Monatsbrutto zahlt 72 € im Monat – im Pflegeheim bleiben ihm 3.364 € monatlich selbst. Beitrag, Leistung und Eigenanteil durchgerechnet, samt der Regel, nach der ein Heimplatz mit den Jahren billiger wird.',
+    teaser: 'Ein Kinderloser mit 3.000 € Monatsbrutto zahlt 81 € im Monat – im Pflegeheim bleiben ihm 3.364 € monatlich selbst. Beitrag, Leistung und Eigenanteil durchgerechnet, samt der Regel, nach der ein Heimplatz mit den Jahren billiger wird.',
     datum: '2026-08-15',
     thema: 'Versicherungen',
     rechner: ['pflege-rechner'],
@@ -548,7 +548,7 @@ export const ARTIKEL: Artikel[] = [
   {
     slug: 'photovoltaik-eigenverbrauch',
     titel: 'Photovoltaik: Der Eigenverbrauch entscheidet, nicht die Anlagengröße',
-    teaser: 'Eine selbst verbrauchte Kilowattstunde ist fast fünfmal so viel wert wie eine eingespeiste. Dieselbe Anlage bringt je nach Eigenverbrauchsquote ein Minus oder 27.000 € – und die größere Anlage ist bei gleichem Verbrauch die schlechtere.',
+    teaser: 'Eine selbst verbrauchte Kilowattstunde ist gut fünfmal so viel wert wie eine eingespeiste. Dieselbe Anlage bringt je nach Eigenverbrauchsquote ein Minus oder 27.000 € – und die größere Anlage ist bei gleichem Verbrauch die schlechtere.',
     datum: '2026-08-14',
     thema: 'Energie',
     rechner: ['photovoltaik-rechner', 'stromspeicher-rechner', 'solarspeicher-dimensionierung'],
@@ -566,7 +566,7 @@ export const ARTIKEL: Artikel[] = [
   {
     slug: 'elektroauto-gegen-verbrenner',
     titel: 'Elektroauto gegen Verbrenner: Die Rechnung entscheidet sich an der Steckdose',
-    teaser: 'Derselbe Opel Corsa mit zwei Antrieben, über acht Jahre gerechnet. Zu Hause geladen spart der Stromer vierstellig, öffentlich schnellgeladen kostet er drauf – plus das Detail, das die Steuerbefreiung nach § 3d KraftStG verkürzt.',
+    teaser: 'Derselbe Opel Corsa mit zwei Antrieben, über acht Jahre gerechnet. Zu Hause geladen spart der Stromer vierstellig, öffentlich schnellgeladen bleibt davon praktisch nichts – plus das Detail, das die Steuerbefreiung nach § 3d KraftStG verkürzt.',
     datum: '2026-08-14',
     thema: 'Auto',
     rechner: ['elektroauto-tco-rechner', 'spritkosten-vergleich', 'e-auto-leasing-kostenrechner'],
@@ -574,9 +574,9 @@ export const ARTIKEL: Artikel[] = [
   },
   {
     slug: 'gebrauchtwagen-alter-kosten',
-    titel: 'Der Wertverlust sinkt zwischen dem dritten und dem achten Jahr um ein Drittel – gerechnet aus 9.772 Gebrauchtwagenpreisen',
-    teaser: 'Ein Neuwagen verliert in den ersten beiden Jahren mehr als das Vierfache eines sieben Jahre alten Wagens. Eigene Auswertung der DAT-Preisnotierungen – und die Schwelle, bis zu der sich höhere Werkstattkosten eines Älteren rechnen.',
-    datum: '2026-08-14',
+    titel: 'Der Wertverlust sinkt zwischen dem dritten und dem siebten Jahr um mehr als ein Viertel – gerechnet aus 8.565 Gebrauchtwagenpreisen',
+    teaser: 'Ein Neuwagen verliert in den ersten beiden Jahren mehr als das Vierfache eines sechs Jahre alten Wagens. Eigene Auswertung der DAT-Preisnotierungen – und die Schwelle, bis zu der sich höhere Werkstattkosten eines Älteren rechnen.',
+    datum: '2026-12-29',
     thema: 'Auto',
     rechner: ['wartungskosten-auto', 'unterhaltskosten-auto'],
     aufRechnerseite: true,
@@ -584,8 +584,8 @@ export const ARTIKEL: Artikel[] = [
   {
     slug: 'autokosten-wertverlust',
     titel: 'Was ein Auto wirklich pro Kilometer kostet – und warum der Sprit der kleinere Posten ist',
-    teaser: 'Der Wertverlust macht 30 bis 57 Prozent der Autokosten aus, der Betrieb (Kraftstoff, Öl, Pflege) nur 14 bis 31. Fünf Modelle nach ADAC-Daten aufgeschlüsselt – samt der Rechnung, warum derselbe Golf als Diesel teurer ist.',
-    datum: '2026-08-14',
+    teaser: 'Der Wertverlust macht 31 bis 57 Prozent der Autokosten aus, der Betrieb (Kraftstoff, Öl, Pflege) nur 16 bis 34. Fünf Modelle nach ADAC-Daten aufgeschlüsselt – samt der Rechnung, warum derselbe Golf als Diesel teurer ist.',
+    datum: '2026-12-29',
     thema: 'Auto',
     rechner: ['km-kostenrechner', 'unterhaltskosten-auto'],
     aufRechnerseite: true,
@@ -601,7 +601,7 @@ export const ARTIKEL: Artikel[] = [
   },
   {
     slug: 'grunderwerbsteuer-bundeslaender',
-    titel: 'Grunderwerbsteuer 2026: Was ein Hauskauf in jedem Bundesland kostet',
+    titel: 'Grunderwerbsteuer 2027: Was ein Hauskauf in jedem Bundesland kostet',
     teaser: 'Alle 16 Sätze durchgerechnet für 400.000 € Kaufpreis – inklusive Gültigkeitsdaten, der Wirkung auf das Eigenkapital und der einen legalen Stellschraube.',
     datum: '2026-08-10',
     thema: 'Wohnen',
@@ -610,8 +610,8 @@ export const ARTIKEL: Artikel[] = [
   },
   {
     slug: 'zwei-beitragsgrenzen-heben-die-nettoquote',
-    titel: 'Ab 5.812,50 € brutto bleibt vom nächsten Euro plötzlich mehr netto übrig – nicht weniger',
-    teaser: 'Unmittelbar unterhalb der Beitragsbemessungsgrenze der Kranken- und Pflegeversicherung bleiben von einem zusätzlichen Euro 49,35 % netto übrig, unmittelbar darüber 55,90 % – obwohl der Steuersatz im selben Fenster gleichzeitig steigt. Bei 8.450 € wiederholt sich das Muster: von 46,78 % auf 53,00 %. Der Grund liegt nicht bei der Steuer, sondern darin, dass die Sozialversicherung in zwei Stufen aufhört, mitzuwachsen.',
+    titel: 'Ab 6.375 € brutto bleibt vom nächsten Euro plötzlich mehr netto übrig – nicht weniger',
+    teaser: 'Unmittelbar unterhalb der Beitragsbemessungsgrenze der Kranken- und Pflegeversicherung bleiben von einem zusätzlichen Euro 47,85 % netto übrig, unmittelbar darüber 54,16 % – obwohl der Steuersatz im selben Fenster gleichzeitig steigt. Bei 8.850 € wiederholt sich das Muster: von 46,70 % auf 53,00 %. Der Grund liegt nicht bei der Steuer, sondern darin, dass die Sozialversicherung in zwei Stufen aufhört, mitzuwachsen.',
     datum: '2026-09-28',
     thema: 'Geld',
     rechner: ['brutto-netto-rechner'],
@@ -645,7 +645,7 @@ export const ARTIKEL: Artikel[] = [
     aufRechnerseite: true,
   },
   {
-    slug: 'fuenf-euro-rate-entscheiden-ueber-nie-oder-25-jahre',
+    slug: 'fuenf-euro-rate-entscheiden-ueber-nie-oder-19-jahre',
     titel: '5 € mehr Rate machen aus „nie" 19,5 Jahre',
     teaser: 'Eine Schuld von 6.000 € zu 14 % kostet pro Monat exakt 70 € Zinsen. Wer genau diese 70 € als Rate ansetzt, zahlt 50 Jahre lang nur Zinsen und ist danach noch immer 6.000 € im Minus – ein einziger Euro mehr reicht zur vollständigen Tilgung, dauert aber 30,7 Jahre. Erst 5 € über der Zinsgrenze sinkt die Laufzeit auf 19,5 Jahre.',
     datum: '2026-09-28',

@@ -4,7 +4,7 @@ import CalculatorShell from '../../components/CalculatorShell.astro';
 import ArtikelPhotovoltaik from '../../components/artikel/photovoltaik-eigenverbrauch.astro';
 import { CALCULATORS, CATEGORIES } from '../../data/calculators';
 import { STROMPREIS_CENT_PRO_KWH, STROMPREIS_EURO_PRO_KWH } from '../../../public/scripts/strompreis.js';
-import { berechnePhotovoltaik } from '../../../public/scripts/photovoltaik.js';
+import { berechnePhotovoltaik, verguetungProKwh, VERGUETUNG_GUELTIG_BIS, LEISTUNGSGRENZE_KW } from '../../../public/scripts/photovoltaik.js';
 const calc = CALCULATORS.find(c => c.slug === 'photovoltaik-rechner')!;
 const cat = CATEGORIES[calc.category];
 const year = new Date().getFullYear();
@@ -24,10 +24,11 @@ const b = berechnePhotovoltaik(BEISPIEL);
 const amortJahre = [[5, 9000], [10, 17000]].map(([leistungKwp, investition]) =>
   berechnePhotovoltaik({ ...BEISPIEL, leistungKwp, investition }).amortJahre);
 const amortSpanne = `${Math.min(...amortJahre)} bis ${Math.max(...amortJahre)}`;
+const verguetungCent = verguetungProKwh(8)! * 100;
 ---
 <Layout
   title={`Photovoltaik-Rechner ${year}`}
-  description="PV-Anlage Wirtschaftlichkeit berechnen: Amortisationszeit, Jahresertrag und Überschuss nach 25 Jahren mit den EEG-Sätzen ab August 2026."
+  description="PV-Anlage Wirtschaftlichkeit berechnen: Amortisationszeit, Jahresertrag und Überschuss nach 25 Jahren mit der Einspeisevergütung nach EEG 2027."
   canonicalPath="/energie/photovoltaik-rechner/"
   categoryColor={cat.color}
   categoryLight={cat.colorLight}
@@ -39,13 +40,13 @@ const amortSpanne = `${Math.min(...amortJahre)} bis ${Math.max(...amortJahre)}`;
   </div>
   <CalculatorShell
     calculator={calc}
-    intro="Berechnen Sie Amortisationszeit, Jahresertrag und Überschuss Ihrer PV-Anlage über 25 Jahre – mit der Einspeisevergütung, die seit August 2026 gilt, und mit den laufenden Betriebskosten."
-    sourceNote={`950 kWh je kWp und Jahr; Einspeisevergütung nach § 21 Abs. 1 i. V. m. §§ 48, 49, 53 Abs. 1 EEG 2023 (Bundesnetzagentur) für Inbetriebnahmen vom 1. August bis 31. Dezember 2026 (7,70 ct/kWh bis 10 kWp), Betriebskosten 1 % der Investition pro Jahr. Der voreingestellte Strompreis von ${ct(STROMPREIS_CENT_PRO_KWH)} ct/kWh ist der Haushaltsdurchschnitt 2026 nach der BDEW-Strompreisanalyse April 2026 (Datenstand 04/2026, abgerufen am 12.08.2026).`}
-    explanation="Der Ertrag liegt im deutschen Mittel bei 950 kWh je kWp und Jahr. Die Einspeisevergütung zahlt der Netzbetreiber nach § 25 EEG 20 Jahre lang; danach bleibt nur noch die Ersparnis beim Stromzukauf. Die Sätze sinken nach § 49 EEG zum 1. Februar und 1. August um je 1 Prozent – maßgeblich ist der Satz bei Inbetriebnahme, der dann für die gesamten 20 Jahre gilt."
+    intro="Berechnen Sie Amortisationszeit, Jahresertrag und Überschuss Ihrer PV-Anlage unter 20 kWp über 25 Jahre – mit der Einspeisevergütung nach dem EEG 2027 für Inbetriebnahmen ab 1. Januar 2027 und mit den laufenden Betriebskosten."
+    sourceNote={`950 kWh je kWp und Jahr; Einspeisevergütung nach § 21 Abs. 1 Nr. 1, § 48 Abs. 2 und § 53 Abs. 2 EEG 2027 (BGBl. 2026 I Nr. 426) für Gebäudeanlagen unter ${LEISTUNGSGRENZE_KW} kWp mit Inbetriebnahme vom 1. Januar bis ${VERGUETUNG_GUELTIG_BIS}: ${ct(verguetungCent)} ct/kWh. Die Zahlung nach neuem Recht steht unter dem Vorbehalt der beihilferechtlichen Genehmigung der EU-Kommission (§ 104 EEG), die am 29.12.2026 noch nicht vorlag. Betriebskosten 1 % der Investition pro Jahr. Der voreingestellte Strompreis von ${ct(STROMPREIS_CENT_PRO_KWH)} ct/kWh ist der Haushaltsdurchschnitt 2026 nach der BDEW-Strompreisanalyse Oktober 2026 (Datenstand 10/2026, abgerufen am 29.12.2026).`}
+    explanation="Der Ertrag liegt im deutschen Mittel bei 950 kWh je kWp und Jahr. Die Einspeisevergütung zahlt der Netzbetreiber nach § 25 EEG 20 Jahre lang; danach bleibt nur noch die Ersparnis beim Stromzukauf. Ab 1. August 2027 sinkt der Satz für neue Anlagen nach § 49 EEG halbjährlich um 1 Prozent – maßgeblich ist der Satz bei Inbetriebnahme, der dann für die gesamten 20 Jahre gilt. Seit 2027 gibt es die feste Einspeisevergütung nur noch für Anlagen unter 20 kWp; größere Anlagen erhalten den Marktwert des Solarstroms."
     faqs={[
       { q: "Wie rechnet sich eine PV-Anlage wirtschaftlich?", a: `Eine 8-kWp-Anlage für ${euro(BEISPIEL.investition)} erzeugt rund ${kwh(b.jahresertragKwh)} im Jahr. Bei 30 % Eigenverbrauch (${kwh(b.eigenverbrauchKwh)}) und ${ct(STROMPREIS_CENT_PRO_KWH)} ct/kWh Strompreis spart sie ${euro(b.einsparungStrom)} Stromkosten, für die eingespeisten ${kwh(b.einspeisungKwh)} kommen ${euro(b.einspeiseerloese)} Vergütung dazu. Abzüglich rund ${euro(b.betriebskosten)} Betriebskosten bleiben ${euro(b.jahresueberschuss)} im Jahr – die Anlage ist nach ${b.amortJahre} Jahren bezahlt.` },
       { q: "Lohnt sich eine PV-Anlage für mein Dach?", a: `Ja, wenn: Dach südlich/westlich ausgerichtet, keine Verschattung (Bäume, Gebäude) und die Dachstatik reicht. Ost-West-Dächer liefern etwas weniger, dafür gleichmäßiger über den Tag. Ungünstig sind steile Norddächer und starke Verschattung. Auch kleine Anlagen ab 5 kWp können sich rechnen – bei ${ct(STROMPREIS_CENT_PRO_KWH)} ct/kWh Strompreis und 30 % Eigenverbrauch dauert die Amortisation ${amortSpanne} Jahre. Wer mehr Strom selbst verbraucht, ist schneller durch, wer weniger verbraucht, entsprechend langsamer.` },
-      { q: "Was ist der Unterschied zwischen Eigenverbrauch und Netzeinspeisung?", a: `Eigenverbrauch heißt: Sie nutzen den Strom selbst und sparen den Zukauf – jede Kilowattstunde ist so viel wert wie Ihr Strompreis, im Haushaltsdurchschnitt ${ct(STROMPREIS_CENT_PRO_KWH)} ct. Einspeisung bringt dagegen nur die EEG-Vergütung von 7,70 ct/kWh (Anlagen bis 10 kWp, Inbetriebnahme ab August 2026). Eigenverbrauch ist also fast fünfmal so viel wert. Ob sich dafür ein Speicher lohnt, hängt von seinem Preis ab.` },
+      { q: "Was ist der Unterschied zwischen Eigenverbrauch und Netzeinspeisung?", a: `Eigenverbrauch heißt: Sie nutzen den Strom selbst und sparen den Zukauf – jede Kilowattstunde ist so viel wert wie Ihr Strompreis, im Haushaltsdurchschnitt ${ct(STROMPREIS_CENT_PRO_KWH)} ct. Einspeisung bringt dagegen nur die EEG-Vergütung von ${ct(verguetungCent)} ct/kWh (Anlagen unter ${LEISTUNGSGRENZE_KW} kWp, Inbetriebnahme bis ${VERGUETUNG_GUELTIG_BIS}). Eigenverbrauch ist also gut fünfmal so viel wert. Ob sich dafür ein Speicher lohnt, hängt von seinem Preis ab.` },
       { q: "Brauche ich einen Stromspeicher (Batterie)?", a: `Nicht zwingend. Ohne Speicher liegt der Eigenverbrauch in diesem Beispiel bei 30 %, mit Speicher steigt er, weil Mittagsstrom abends genutzt wird. Jede gespeicherte Kilowattstunde bringt aber nur die Differenz zwischen Strompreis und entgangener Vergütung, abzüglich der Ladeverluste. Ob das den Kaufpreis einspielt, rechnet der Stromspeicher-Rechner auf dieser Website mit Ihren Zahlen.` },
       { q: "Wie lange leben Solarmodule?", a: `Viele Hersteller garantieren für 25 Jahre oder länger eine Mindestleistung; die Module arbeiten danach weiter, mit etwas geringerem Ertrag. Früher fällig wird meist der Wechselrichter. Der Rechner setzt jährlich 1 % der Investition als Betriebskosten an; einen Austausch sollten Sie zusätzlich einplanen.` },
       { q: "Welche staatlichen Zuschüsse gibt es?", a: "Der wichtigste Vorteil ist der Nullsteuersatz nach § 12 Abs. 3 UStG: Seit 1. Januar 2023 fällt auf Lieferung und Installation einer Anlage bis 30 kWp keine Umsatzsteuer an – gegenüber einem Preis mit 19 % Umsatzsteuer sind das rund 16 % weniger. Dazu kommen zinsgünstige KfW-Kredite und regionale Zuschüsse, die je nach Bundesland und Kommune stark schwanken. Vor der Beauftragung beim eigenen Netzbetreiber und der Kommune nachfragen." }
@@ -54,8 +55,8 @@ const amortSpanne = `${Math.min(...amortJahre)} bis ${Math.max(...amortJahre)}`;
     <div class="calc-form">
       <div class="calc-grid">
         <div class="calc-group">
-          <label for="leistung">Anlagenleistung (kWp)</label>
-          <input type="number" id="leistung" min="1" max="100" value="8" step="0.5" />
+          <label for="leistung">Anlagenleistung (kWp, unter 20)</label>
+          <input type="number" id="leistung" min="1" max="19.5" value="8" step="0.5" />
         </div>
         <div class="calc-group">
           <label for="investition">Investitionskosten (€)</label>
@@ -125,7 +126,14 @@ function berechne() {
   const investition = parseFloat(document.getElementById('investition').value)||14000;
   const strompreis = parseFloat(document.getElementById('strompreis').value)||STROMPREIS_EURO_PRO_KWH;
   const eigenverbrauchAnteil = (zahlOder(document.getElementById('eigenverbrauch').value, 30)) / 100;
-  const r = berechnePhotovoltaik({ leistungKwp, investition, strompreis, eigenverbrauchAnteil });
+  let r;
+  try {
+    r = berechnePhotovoltaik({ leistungKwp, investition, strompreis, eigenverbrauchAnteil });
+  } catch (fehler) {
+    document.getElementById('amort').textContent = '—';
+    document.getElementById('details').textContent = fehler.message;
+    return;
+  }
   document.getElementById('amort').textContent = r.amortJahre ? `${r.amortJahre} Jahre` : '> 30 Jahre';
   document.getElementById('details').innerHTML =
     `<span>Jahresertrag: <strong>${fmtKwh(r.jahresertragKwh)}</strong></span>` +
@@ -159,6 +167,10 @@ function zeigeEigenverbrauchKurve() {
   const anteil = (zahlOder(document.getElementById('eigenverbrauch').value, 30)) / 100;
   const eur0 = (n) => Math.round(n).toLocaleString('de-DE') + ' \u20ac';
   const bei = (a) => berechnePhotovoltaik({ leistungKwp, investition, strompreis, eigenverbrauchAnteil: a });
+  try { bei(anteil); } catch (fehler) {
+    document.getElementById('pv-text').textContent = fehler.message;
+    return;
+  }
   const punkte = D.reihe(0, 100, 5, (p) => ({ y: bei(p / 100).jahresueberschuss }));
   const hier = bei(anteil);
   const kein = bei(0), voll = bei(1);
